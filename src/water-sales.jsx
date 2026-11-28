@@ -2,35 +2,62 @@
 const {useState, useEffect} = React;
 
 
-// Every CTA label on this page must stay UNIQUE. Clarity aggregates clicks by
-// the text inside the element, so two buttons sharing a label are reported as
-// one number and cannot be told apart. Seven identical "Start Now" buttons is
-// why we previously had no idea which section was actually driving pricing
-// clicks. Keep these distinct (and distinct within the first ~25 characters,
-// since Clarity truncates and masks digits) whenever you add or reword one.
+// ── Trial CTAs ───────────────────────────────────────────────────────────────
+// Every trial button reads "Try ClearDeals Free" or "Start for Free" and goes to
+// the app's Create Account page (/signup: email or Google, 14 days, no card).
+// Clarity groups clicks by element text, so identical labels can't be told apart
+// by text alone: each button carries a `cta` name instead, sent as the Clarity
+// event `cta_<name>` and as `?cta=` on the signup link (stored on the workspace
+// as signup attribution). Filter Clarity on those events, not on button text.
 const CTA = {
-  nav:          'Start free trial',
-  navLogin:     'Log in',
-  hero:         'Start my 30-day free trial',
-  heroWatch:    'See it in action',
-  features:     'Start My Free Trial',
-  comparison:   'Claim my 30-day free trial',
-  steps:        'Start my free trial today',
-  integrations: 'Talk to us about setup',
-  faqDemo:      'Book a 30-min demo',
-  final:        'Get my free 30 days',
+  try:   'Try ClearDeals Free',
+  start: 'Start for Free',
+  login: 'Log in',
+  watch: 'See it in action',
 };
+const TRIAL_DAYS = 14;
+const TRIAL_LINE = `${TRIAL_DAYS} days free · No credit card required`;
 
-// The 30-day free trial is a limited offer: it ends Dec 31, 2026 (Eastern).
-// Every "ends Dec 31" line on the page checks this, so the deadline copy drops
-// off by itself on Jan 1 instead of promising an offer that's already over.
-const TRIAL_OFFER_ENDS = 'Dec 31, 2026';
-const TRIAL_OFFER_LIVE = Date.now() < new Date('2027-01-01T00:00:00-05:00').getTime();
-if (TRIAL_OFFER_LIVE) {
-  // The mobile sticky bar is static HTML in "Water Sales.html".
-  const stickySub = document.querySelector('.mobile-sticky-cta .scta-sub');
-  if (stickySub) stickySub.textContent = '30-day free trial · ends Dec 31';
+// Production sends people to the live app. Vercel previews / localhost send them
+// to the app's preview deploy so the whole signup flow can be tested end to end.
+const PROD_APP_ORIGIN = 'https://cleardeals.treatengine.com';
+const PREVIEW_APP_ORIGIN = 'https://treatprezi-git-feature-self-serve-signup-samirchibane-hashs-projects.vercel.app';
+const IS_PROD_SITE = /(^|\.)treatengine\.com$/i.test(location.hostname);
+const APP_ORIGIN = IS_PROD_SITE ? PROD_APP_ORIGIN : PREVIEW_APP_ORIGIN;
+const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'];
+
+function trialHref(cta, extra) {
+  const q = new URLSearchParams(location.search);
+  const out = new URLSearchParams();
+  ATTRIBUTION_KEYS.forEach(k => { if (q.get(k)) out.set(k, q.get(k)); });
+  out.set('cta', cta);
+  Object.entries(extra || {}).forEach(([k, v]) => v && out.set(k, v));
+  return `${APP_ORIGIN}/signup?${out.toString()}`;
 }
+
+// Same ad signals the pricing buttons used to send (Google Ads "CD | Opt-in" is
+// the YouTube campaign's primary conversion), now on every trial click — once
+// per page view so a double click isn't two conversions.
+let trialSignalSent = false;
+function onTrialClick(cta) {
+  try { if (window.clarity) window.clarity('event', 'cta_' + cta); } catch (e) {}
+  if (trialSignalSent) return;
+  trialSignalSent = true;
+  try { if (window.fbq) fbq('track', 'AddToCart', {content_name: 'ClearDeals trial', content_ids: ['cleardeals-trial'], content_type: 'product', value: 97, currency: 'USD'}); } catch (e) {}
+  try { if (window.gtag) gtag('event', 'conversion', {send_to: 'AW-16631843401/zwjCCIOq9YkdEMmU1_o9', value: 97, currency: 'USD'}); } catch (e) {}
+}
+
+function TrialButton({cta, label = CTA.try, className = 'v2-btn primary', extra, arrow = true}) {
+  return <a href={trialHref(cta, extra)} className={className} data-cta={cta} onClick={() => onTrialClick(cta)}>{label}{arrow ? ' →' : ''}</a>;
+}
+
+// The mobile sticky bar is static HTML in "Water Sales.html"; point it at signup.
+(() => {
+  const a = document.querySelector('.mobile-sticky-cta .scta-primary');
+  if (!a) return;
+  a.href = trialHref('sticky');
+  a.addEventListener('click', () => onTrialClick('sticky'));
+})();
 
 function useReveal() {
   useEffect(() => {
@@ -111,10 +138,10 @@ const APP = {
 
 /* Commers Water — confirmed lineup, every item over the $1,500 retail floor. */
 const WI_P = {
-  wwhs:   {name: 'Whole House System WWHS', category: 'Softeners', retail: 5799, img: 'uploads/whats-inside/wwhs.webp', ar: 420 / 740, care: 15.99},
-  croPro: {name: 'CRO PRO 20 R0', category: 'Reverse Osmosis', retail: 2999, img: 'uploads/whats-inside/cropro20.webp', ar: 541 / 783, care: 26.99},
-  vortex: {name: 'The Vortex', category: 'Softeners', retail: 4399, img: 'uploads/whats-inside/vortex.webp', ar: 420 / 859},
-  evolve: {name: 'Evolve Series Well Water Conditioner', category: 'Filters', retail: 4899, img: 'uploads/whats-inside/evolve.webp', ar: 420 / 813},
+  wwhs:   {name: 'Whole House System WWHS', category: 'Softeners', retail: 5799, img: '/uploads/whats-inside/wwhs.webp', ar: 420 / 740, care: 15.99},
+  croPro: {name: 'CRO PRO 20 R0', category: 'Reverse Osmosis', retail: 2999, img: '/uploads/whats-inside/cropro20.webp', ar: 541 / 783, care: 26.99},
+  vortex: {name: 'The Vortex', category: 'Softeners', retail: 4399, img: '/uploads/whats-inside/vortex.webp', ar: 420 / 859},
+  evolve: {name: 'Evolve Series Well Water Conditioner', category: 'Filters', retail: 4899, img: '/uploads/whats-inside/evolve.webp', ar: 420 / 813},
 };
 const WI_FIN = {partner: 'US Bank Avvance', apr: 9.99, months: 60};
 const WI_CUSTOMER = 'Sarah Mitchell';
@@ -1312,7 +1339,7 @@ function PaymentsBeat({beat, t}) {
               intro="Choose how you'd like to pay, then generate your agreement and sign it right here."/>
             <div style={{display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16}}>
               <div style={rise(t, 700, 12)}>
-                <MethodCard icon="Landmark" logo="uploads/whats-inside/us-bank-avvance.png" title={`Apply for financing with ${WI_FIN.partner}`}
+                <MethodCard icon="Landmark" logo="/uploads/whats-inside/us-bank-avvance.png" title={`Apply for financing with ${WI_FIN.partner}`}
                   detail={`About ${usd0(monthly(total))}/mo for ${WI_FIN.months} months`}
                   note="For illustration only — not an offer of credit. Subject to credit approval."/>
               </div>
@@ -1322,8 +1349,8 @@ function PaymentsBeat({beat, t}) {
             </div>
           </Phone>
         </div>
-        <PartnerBadge src="uploads/whats-inside/usbank-logo.png" alt="U.S. Bank" h={34} style={{right: 40, top: 100, transform: `scale(${pop(t, 500)})`}}/>
-        <PartnerBadge src="uploads/whats-inside/stripe-wordmark.svg" alt="Stripe" h={38} style={{right: 40, top: 180, padding: '10px 20px', transform: `scale(${pop(t, 750)})`}}/>
+        <PartnerBadge src="/uploads/whats-inside/usbank-logo.png" alt="U.S. Bank" h={34} style={{right: 40, top: 100, transform: `scale(${pop(t, 500)})`}}/>
+        <PartnerBadge src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe" h={38} style={{right: 40, top: 180, padding: '10px 20px', transform: `scale(${pop(t, 750)})`}}/>
         {t < 3300 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
       </>
     );
@@ -1350,7 +1377,7 @@ function PaymentsBeat({beat, t}) {
           </Scaled>
         </div>
         <div style={{position: 'absolute', left: 44, top: 540, display: 'flex', alignItems: 'center', gap: 10, fontSize: 17, fontWeight: 600, color: APP.mutedFg, ...rise(t, 400)}}>
-          Payments by <img loading="lazy" src="uploads/whats-inside/stripe-wordmark.svg" alt="Stripe" style={{height: 34}}/>
+          Payments by <img loading="lazy" src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe" style={{height: 34}}/>
         </div>
         {t < 2300 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
       </>
@@ -2210,7 +2237,6 @@ function Pricing() {
   // Straight to Stripe — no opt-in step. /api/checkout picks the real price and
   // attaches the 30-day trial; the page's UTMs and click IDs ride along into the
   // Stripe session metadata, and Stripe's back link returns here.
-  const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'];
   const startCheckout = async key => {
     if (pending) return;
     setPending(key);
@@ -2266,11 +2292,9 @@ function Pricing() {
   const billedFor = () => isYear ? 'Renews yearly' : 'Cancel anytime';
 
   const noteFor = key => {
-    // The 30-day trial is monthly-only, matching /sales/checkout-v2 — annual
-    // bills up front, so nothing here may promise a trial while isYear.
-    if(!isYear) return TRIAL_OFFER_LIVE
-      ? <><span className="pr-note-save">First 30 days free</span> · Offer ends Dec 31</>
-      : <span className="pr-note-save">First 30 days free</span>;
+    // Monthly = the no-card 14-day trial (app /signup). Annual is bought straight
+    // through Stripe and bills up front, so nothing here may promise a trial while isYear.
+    if(!isYear) return <><span className="pr-note-save">First {TRIAL_DAYS} days free</span> · No card needed</>;
     const perMonth = Math.round(PRICING_PLANS[key].year / 12);
     const saved = PRICING_PLANS[key].month * 12 - PRICING_PLANS[key].year;
     return (
@@ -2355,15 +2379,22 @@ function Pricing() {
               </div>
               <div className="pr-note">{noteFor(p.key)}</div>
 
-              <button
-                type="button"
-                className={`pr-btn solid${pending === p.key ? ' loading' : ''}`}
-                disabled={pending !== null}
-                onClick={() => startCheckout(p.key)}
-              >
-                <span className="pr-btn-text">{ctaFor(p.name)}</span>
-                <span className="pr-btn-spinner" aria-hidden="true"></span>
-              </button>
+              {isYear ? (
+                <button
+                  type="button"
+                  className={`pr-btn solid${pending === p.key ? ' loading' : ''}`}
+                  disabled={pending !== null}
+                  onClick={() => startCheckout(p.key)}
+                >
+                  <span className="pr-btn-text">{ctaFor(p.name)}</span>
+                  <span className="pr-btn-spinner" aria-hidden="true"></span>
+                </button>
+              ) : (
+                <a className="pr-btn solid" href={trialHref('pricing_' + p.key, {plan: p.key})} data-cta={'pricing_' + p.key}
+                  onClick={() => onTrialClick('pricing_' + p.key)}>
+                  <span className="pr-btn-text">{ctaFor(p.name)}</span>
+                </a>
+              )}
               <div className="pr-btn-note">{billedFor(p.key)}</div>
 
               <div className="pr-divider"></div>
@@ -2394,21 +2425,24 @@ function Footer() {
       <div className="footer-inner">
         <div className="footer-top">
           <div className="footer-brand">
-            <img loading="lazy" src="treat-engine-logo-white.png" alt="Treat Engine" />
-            <p>Sales & marketing growth engine for residential water treatment dealers.</p>
+            <img loading="lazy" src="/uploads/cleardeals-logo-white.png" alt="ClearDeals by Treat Engine" style={{height: 44, width: 'auto'}}/>
+            <p>Guided proposals, e-signatures and follow-up for residential water treatment dealers.</p>
           </div>
           <div className="footer-col">
-            <h4>Services</h4>
+            <h4>Product</h4>
+            {PRODUCT_MENU.map(m => <a key={m.href} href={m.href}>{m.title}</a>)}
+          </div>
+          <div className="footer-col">
+            <h4>ClearDeals</h4>
+            <a href="/sales/integrations">Integrations</a>
+            <a href="/sales/ai">ChatGPT + Claude</a>
+            <a href="/sales#pricing">Pricing</a>
+            <a href={trialHref('footer')} onClick={() => onTrialClick('footer')}>{CTA.start}</a>
+          </div>
+          <div className="footer-col">
+            <h4>Treat Engine</h4>
             <a href="/ads">Water Leads</a>
-            <a href="/sales">Water Sales</a>
-          </div>
-          <div className="footer-col">
-            <h4>Resources</h4>
             <a href="/blog">Blog</a>
-            <a href="/roi-calculator">Lead Gen ROI Calculator</a>
-          </div>
-          <div className="footer-col">
-            <h4>Contact</h4>
             <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
             <a href="tel:+16173156471">+1 (617) 315-6471</a>
           </div>
@@ -2450,26 +2484,132 @@ function V2Head({eyebrow, l1, l2, sub, center, dark}) {
   );
 }
 
-function V2Nav() {
+/* ═══════════════ ClearDeals site nav ═══════════════
+ * Product ▾ opens a mega menu (Close-style icon rows with one-line descriptions,
+ * plus an iClosed-style featured strip). Integrations, ChatGPT + Claude and
+ * Pricing are plain links. Phones get a full-height panel with the same items.
+ * Hover opens on desktop (with a short close delay so the pointer can travel),
+ * click/Enter toggles, Escape closes and returns focus to the trigger. */
+const PRODUCT_MENU = [
+  {href: '/sales/in-home',   icon: 'Tablet',         title: 'In-home proposals', sub: 'Close at the kitchen table on a tablet'},
+  {href: '/sales/remote',    icon: 'Send',           title: 'Remote proposals',  sub: 'One link. They choose, finance and sign'},
+  {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'Texts, calls and email, one thread per customer'},
+  {href: '/sales/reporting', icon: 'BarChart3',      title: 'Reporting',         sub: 'Pipelines, leaderboards and close rates'},
+];
+const NAV_LINKS = [
+  {href: '/sales/integrations', label: 'Integrations'},
+  {href: '/sales/ai',           label: 'ChatGPT + Claude'},
+  {href: '/sales#pricing',      label: 'Pricing'},
+];
+
+function CDNav() {
+  const {useRef} = React;
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);          // desktop Product menu
+  const [mobile, setMobile] = useState(false);      // phone panel
+  const [mobileProduct, setMobileProduct] = useState(true);
+  const closeTimer = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const path = location.pathname.replace(/\/+$/, '');
+
   useEffect(() => {
     const h = () => setScrolled(window.scrollY > 30);
-    window.addEventListener('scroll', h);
+    h();
+    window.addEventListener('scroll', h, {passive: true});
     return () => window.removeEventListener('scroll', h);
   }, []);
+
+  useEffect(() => {
+    if (!open && !mobile) return;
+    const esc = e => {
+      if (e.key !== 'Escape') return;
+      setOpen(false); setMobile(false);
+      if (triggerRef.current) triggerRef.current.focus();
+    };
+    const away = e => { if (open && menuRef.current && !menuRef.current.contains(e.target) && !triggerRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('keydown', esc);
+    document.addEventListener('pointerdown', away);
+    return () => { document.removeEventListener('keydown', esc); document.removeEventListener('pointerdown', away); };
+  }, [open, mobile]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobile ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobile]);
+
+  const hoverAt = useRef(0);
+  const hoverOpen = () => { clearTimeout(closeTimer.current); if (!open) hoverAt.current = Date.now(); setOpen(true); };
+  // The pointer's hover already opened it; a click a moment later must not close it again.
+  const toggle = () => setOpen(o => (o && Date.now() - hoverAt.current < 500) ? true : !o);
+  const hoverClose = () => { clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setOpen(false), 160); };
+  const productActive = PRODUCT_MENU.some(m => m.href === path);
+
   return (
-    <nav className={`nav v2-nav ${scrolled ? 'scrolled' : ''}`}>
+    <nav className={`nav v2-nav cd-nav ${scrolled ? 'scrolled' : ''}`} aria-label="ClearDeals">
       <div className="nav-inner">
-        <a href="/home"><img src="uploads/Treat Engine Logo .png" alt="Treat Engine" style={{height:30}}/></a>
-        <div className="nav-links">
-          <a href="/home">Home</a>
-          <a href="/ads">Water Leads</a>
-          <a href="/sales" className="active">Water Sales</a>
-          <a href="/blog">Blog</a>
+        <a href="/sales" className="cd-logo" aria-label="ClearDeals home"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals by Treat Engine" width="108" height="44"/></a>
+
+        <ul className="cd-links">
+          <li className="cd-has-menu" onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
+            <button type="button" ref={triggerRef} className={`cd-link${open || productActive ? ' on' : ''}`} aria-expanded={open} aria-controls="cd-product-menu"
+              onClick={toggle}>
+              Product <Ic n="ChevronDown" size={15} style={{transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none'}}/>
+            </button>
+            <div id="cd-product-menu" ref={menuRef} className={`cd-mega${open ? ' open' : ''}`} hidden={!open}>
+              <div className="cd-mega-eyebrow">The proposal engine for water treatment dealers</div>
+              <div className="cd-mega-grid">
+                {PRODUCT_MENU.map(m => (
+                  <a key={m.href} href={m.href} className={`cd-mega-item${m.href === path ? ' on' : ''}`}>
+                    <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
+                    <span><b>{m.title}</b><small>{m.sub}</small></span>
+                  </a>
+                ))}
+              </div>
+              <a href="/sales#demo" className="cd-mega-feature">
+                <img src="/uploads/hero/cleardeals-hero-poster.jpg" alt="" loading="lazy"/>
+                <span>
+                  <b>Watch a proposal get built in under a minute</b>
+                  <small>Water test, system, care plan, savings and signature, recorded in the real app.</small>
+                  <em>Watch the video →</em>
+                </span>
+              </a>
+            </div>
+          </li>
+          {NAV_LINKS.map(l => (
+            <li key={l.href}><a className={`cd-link${l.href === path ? ' on' : ''}`} href={l.href}>{l.label}</a></li>
+          ))}
+        </ul>
+
+        <div className="nav-actions cd-actions">
+          <a href={`${APP_ORIGIN}/auth`} className="nav-cta-ghost">{CTA.login}</a>
+          <TrialButton cta="nav" label={CTA.start} className="nav-cta"/>
         </div>
-        <div className="nav-actions">
-          <a href="https://cleardeals.treatengine.com" className="nav-cta-ghost">{CTA.navLogin}</a>
-          <a href="#plan-starter" className="nav-cta">{CTA.nav} →</a>
+
+        <button type="button" className="cd-burger" aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile} aria-controls="cd-mobile" onClick={() => setMobile(m => !m)}>
+          <Ic n={mobile ? 'X' : 'Menu'} size={22}/>
+        </button>
+      </div>
+
+      <div id="cd-mobile" className={`cd-mobile${mobile ? ' open' : ''}`} hidden={!mobile}>
+        <button type="button" className="cd-mobile-row" aria-expanded={mobileProduct} onClick={() => setMobileProduct(v => !v)}>
+          Product <Ic n="ChevronDown" size={18} style={{transform: mobileProduct ? 'rotate(180deg)' : 'none', transition: 'transform .2s'}}/>
+        </button>
+        {mobileProduct && (
+          <div className="cd-mobile-sub">
+            {PRODUCT_MENU.map(m => (
+              <a key={m.href} href={m.href} className="cd-mega-item">
+                <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
+                <span><b>{m.title}</b><small>{m.sub}</small></span>
+              </a>
+            ))}
+          </div>
+        )}
+        {NAV_LINKS.map(l => <a key={l.href} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
+        <div className="cd-mobile-foot">
+          <TrialButton cta="nav_mobile" label={CTA.try} className="v2-btn primary"/>
+          <a href={`${APP_ORIGIN}/auth`} className="v2-btn ghost">{CTA.login}</a>
+          <span>{TRIAL_LINE}</span>
         </div>
       </div>
     </nav>
@@ -2482,10 +2622,10 @@ function V2Nav() {
 function HeroClip() {
   const reduced = usePrefersReducedMotion();
   return (
-    <video className="v2-clip" poster="uploads/hero/cleardeals-hero-poster.jpg" autoPlay={!reduced} muted loop playsInline
+    <video className="v2-clip" poster="/uploads/hero/cleardeals-hero-poster.jpg" autoPlay={!reduced} muted loop playsInline
       preload={reduced ? 'none' : 'auto'} aria-label="ClearDeals in action: building a water treatment proposal, then the homeowner's guided proposal">
-      <source src="uploads/hero/cleardeals-hero.webm" type="video/webm"/>
-      <source src="uploads/hero/cleardeals-hero.mp4" type="video/mp4"/>
+      <source src="/uploads/hero/cleardeals-hero.webm" type="video/webm"/>
+      <source src="/uploads/hero/cleardeals-hero.mp4" type="video/mp4"/>
     </video>
   );
 }
@@ -2497,13 +2637,11 @@ function V2Hero() {
       <h1>Guided water proposals that<br/><em>close up to 30% more sales</em></h1>
       <p className="v2-hero-sub">In a few clicks, pull the water quality report, lay out system and service options, visualize the savings, and handle financing, invoicing and signatures — whether you're closing at the kitchen table or remotely.</p>
       <div className="v2-hero-ctas">
-        <a href="#plan-starter" className="v2-btn primary">{CTA.hero} →</a>
-        <a href="#demo" className="v2-btn ghost">▶&nbsp; {CTA.heroWatch}</a>
+        <TrialButton cta="hero"/>
+        <a href="#demo" className="v2-btn ghost">▶&nbsp; {CTA.watch}</a>
       </div>
       <div className="v2-hero-meta">
-        {TRIAL_OFFER_LIVE
-          ? <><strong className="v2-offer-ends">Free trial offer ends {TRIAL_OFFER_ENDS}</strong> · Cancel anytime</>
-          : 'Cancel anytime · Live in minutes'}
+        <strong>{TRIAL_LINE}</strong> · Live in minutes
       </div>
       <div className="v2-show" id="demo">
         <div className="v2-video">
@@ -2516,11 +2654,11 @@ function V2Hero() {
 
 function V2Proof() {
   const logos = [
-    ['Kinetico of SW Idaho', 'uploads/kinetico-sw-idaho.png'], ['Watersurgeon', 'uploads/watersurgeon.webp'],
-    ['Miami Alkaline Water', 'uploads/miami-alkaline.webp'], ['Lux Pure Alkaline', 'uploads/lux.webp', 1],
-    ['Culligan', 'uploads/culligan.webp'], ['Alka Magnum', 'uploads/alka-magnum.webp'],
-    ['One Green Filter', 'uploads/one-green-filter.webp'], ['Select Source Water', 'uploads/select-source.webp', 1],
-    ['Tarheel Pure Water', 'uploads/tarheel.webp', 1], ['Kevin’s Soft Water', 'uploads/kevins-soft-water.webp'],
+    ['Kinetico of SW Idaho', '/uploads/kinetico-sw-idaho.png'], ['Watersurgeon', '/uploads/watersurgeon.webp'],
+    ['Miami Alkaline Water', '/uploads/miami-alkaline.webp'], ['Lux Pure Alkaline', '/uploads/lux.webp', 1],
+    ['Culligan', '/uploads/culligan.webp'], ['Alka Magnum', '/uploads/alka-magnum.webp'],
+    ['One Green Filter', '/uploads/one-green-filter.webp'], ['Select Source Water', '/uploads/select-source.webp', 1],
+    ['Tarheel Pure Water', '/uploads/tarheel.webp', 1], ['Kevin’s Soft Water', '/uploads/kevins-soft-water.webp'],
   ];
   return (
     <section className="v2-proof">
@@ -2547,7 +2685,7 @@ function V2Ways() {
         </div>
         <div className="v2-ways">
           <div className="v2-way">
-            <div className="v2-way-media"><img loading="lazy" src="uploads/cleardeals-in-use.webp" alt="Water technician walking a homeowner through a ClearDeals proposal on a tablet"/></div>
+            <div className="v2-way-media"><img loading="lazy" src="/uploads/cleardeals-in-use.webp" alt="Water technician walking a homeowner through a ClearDeals proposal on a tablet"/></div>
             <div className="v2-way-body">
               <span className="v2-pill" style={{alignSelf:'flex-start',textTransform:'uppercase',letterSpacing:'.06em',fontSize:11}}>In the home</span>
               <h3>Close at the kitchen table</h3>
@@ -2561,7 +2699,7 @@ function V2Ways() {
             </div>
           </div>
           <div className="v2-way dark">
-            <div className="v2-way-media"><img loading="lazy" src="uploads/cleardeals-remote-proposal.webp" alt="A ClearDeals proposal open on a laptop and a phone"/></div>
+            <div className="v2-way-media"><img loading="lazy" src="/uploads/cleardeals-remote-proposal.webp" alt="A ClearDeals proposal open on a laptop and a phone"/></div>
             <div className="v2-way-body">
               <span className="v2-pill" style={{alignSelf:'flex-start',textTransform:'uppercase',letterSpacing:'.06em',fontSize:11}}>Remote</span>
               <h3>Close from three counties away</h3>
@@ -2634,7 +2772,7 @@ function V2Compare() {
             {rows.map(([, n]) => <div className="v2-cmp-row" key={n}><i>✓</i>{n}</div>)}
           </div>
         </div>
-        <div className="v2-center-cta"><a href="#plan-starter" className="v2-btn primary">{CTA.comparison} →</a></div>
+        <div className="v2-center-cta"><TrialButton cta="compare" label={CTA.start}/></div>
       </div>
     </section>
   );
@@ -2667,13 +2805,13 @@ function StepCatalog({t}) {
   return (
     <div className="sc">
       <div className={`sc-picker${picked ? ' picked' : ''}`}>
-        {picked ? <img loading="lazy" src="images/catalog/cul-smart-he.webp" alt=""/> : null}
+        {picked ? <img loading="lazy" src="/images/catalog/cul-smart-he.webp" alt=""/> : null}
         <span className="sc-pick-txt"><b>{picked ? 'Culligan' : 'Select your brand'}</b><small>{picked ? `${CAT_TOTAL} products` : '11 major brands + independent'}</small></span>
         <span className={`sc-chev${open ? ' up' : ''}`}>⌄</span>
       </div>
       <div className="sc-list" style={{opacity: open ? 1 : 0, transform: `translateY(${open ? 0 : -6}px)`}}>
         {CAT_BRANDS.map(([n, img], i) => (
-          <div className={`sc-opt${i === hl ? ' hl' : ''}`} key={n}><img loading="lazy" src={`images/catalog/${img}`} alt=""/>{n}</div>
+          <div className={`sc-opt${i === hl ? ' hl' : ''}`} key={n}><img loading="lazy" src={`/images/catalog/${img}`} alt=""/>{n}</div>
         ))}
       </div>
       <div className="sc-preview" style={{opacity: picked ? 1 : 0.35}}>
@@ -2688,7 +2826,7 @@ function StepCatalog({t}) {
             return (
               <div className={`sc-prod${on ? ' on' : ''}`} key={n}>
                 <span className="ok"/>
-                <div className="ph"><img loading="lazy" src={`images/catalog/${img}`} alt=""/></div>
+                <div className="ph"><img loading="lazy" src={`/images/catalog/${img}`} alt=""/></div>
                 <b>{n}</b>
               </div>
             );
@@ -2706,12 +2844,12 @@ function StepTemplates({t}) {
     <div className="stp">
       <div className="stp-main">
         {STYLES.map(([id, name], i) => (
-          <img loading="lazy" key={id} src={`uploads/presentation-styles/${id}/cover-sm.jpg`} alt={`${name} presentation template`} style={{opacity: i === sel ? 1 : 0, transform: `scale(${i === sel ? 1 : 1.03})`}}/>
+          <img loading="lazy" key={id} src={`/uploads/presentation-styles/${id}/cover-sm.jpg`} alt={`${name} presentation template`} style={{opacity: i === sel ? 1 : 0, transform: `scale(${i === sel ? 1 : 1.03})`}}/>
         ))}
         <span className="stp-name">{STYLES[sel][1]}</span>
       </div>
       <div className="stp-thumbs">
-        {STYLES.map(([id], i) => <img loading="lazy" key={id} className={i === sel ? 'on' : ''} src={`uploads/presentation-styles/${id}/cover-sm.jpg`} alt=""/>)}
+        {STYLES.map(([id], i) => <img loading="lazy" key={id} className={i === sel ? 'on' : ''} src={`/uploads/presentation-styles/${id}/cover-sm.jpg`} alt=""/>)}
       </div>
       <span className="v2-ui-note">✓ Your logo &amp; brand colors applied</span>
     </div>
@@ -2746,7 +2884,7 @@ function StepPayments({t}) {
   return (
     <div className="sp">
       <div className="v2-stripe">
-        <img loading="lazy" src="uploads/whats-inside/stripe-wordmark.svg" alt="Stripe"/>
+        <img loading="lazy" src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe"/>
         {state === 0 && <span className="sp-btn">Connect</span>}
         {state === 1 && <span className="sp-btn busy"><i className="spin"/>Connecting</span>}
         {state === 2 && <span className="v2-conn">● Connected</span>}
@@ -2755,7 +2893,7 @@ function StepPayments({t}) {
       <div className="v2-lenders">
         {LENDERS.map((l, i) => {
           const k = span(t, 1700 + i * 200, 350);
-          return <span key={l} style={{opacity: k, transform: `scale(${0.7 + k * 0.3})`}}><img loading="lazy" src={`uploads/lenders/${l}`} alt=""/></span>;
+          return <span key={l} style={{opacity: k, transform: `scale(${0.7 + k * 0.3})`}}><img loading="lazy" src={`/uploads/lenders/${l}`} alt=""/></span>;
         })}
       </div>
       <div className="sp-foot" style={{opacity: span(t, 3500, 400)}}>Offers show up in every proposal</div>
@@ -2822,7 +2960,7 @@ function V2Steps() {
         </div>
         <div className="v2-strip">
           <span>Sign up</span><span className="track"><span style={{width: `${fill * 100}%`}}/></span><span>First proposal sent — same day</span>
-          <a href="#plan-starter" className="v2-btn light" style={{padding:'11px 18px',fontSize:14}}>{CTA.steps} →</a>
+          <TrialButton cta="steps" label={CTA.start} className="v2-btn light"/>
         </div>
       </div>
     </section>
@@ -2849,10 +2987,10 @@ function V2Integrations() {
           sub="Leads come in from your CRM. Signed deals go back to it."/>
         <div className="v2-integ-grid">
           {tools.map(([f, name, cls]) => (
-            <div className="v2-integ" key={name}><img loading="lazy" src={`uploads/integrations/${f}`} alt={name} className={cls || ''}/></div>
+            <div className="v2-integ" key={name}><img loading="lazy" src={`/uploads/integrations/${f}`} alt={name} className={cls || ''}/></div>
           ))}
         </div>
-        <div className="v2-integ-foot">Running something else? We'll connect it through our API or webhooks. <a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost" style={{padding:'10px 16px',fontSize:14}}>{CTA.integrations} →</a></div>
+        <div className="v2-integ-foot">Running something else? We'll connect it for you. <a href="/sales/integrations" className="v2-btn ghost" style={{padding:'10px 16px',fontSize:14}}>See all integrations →</a></div>
       </div>
     </section>
   );
@@ -2867,7 +3005,7 @@ function V2Results() {
             <div className="mark">“</div>
             <blockquote>It's a game changer. This is what dealers and the industry have been missing.</blockquote>
             <div className="v2-who">
-              <span className="logo"><img loading="lazy" src="uploads/select-source.webp" alt="Select Source Water"/></span>
+              <span className="logo"><img loading="lazy" src="/uploads/select-source.webp" alt="Select Source Water"/></span>
               <div><b>Ryan Neill</b><span>Select Source Water</span></div>
             </div>
           </div>
@@ -2890,7 +3028,7 @@ function V2FAQ() {
         <div className="v2-faq-left">
           <V2Head eyebrow="Common questions" l1="Questions about" l2="ClearDeals."/>
           <p>Still deciding? See it run with your own catalog and pricing.</p>
-          <a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost" style={{padding:'11px 18px',fontSize:14}}>{CTA.faqDemo} →</a>
+          <a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost" style={{padding:'11px 18px',fontSize:14}}>Book a 30-min demo →</a>
         </div>
         <div className="faq-list">
           {FAQS.map((f, i) => (
@@ -2913,7 +3051,7 @@ function V2Final() {
     <section className="v2-final" id="book">
       <div className="v2-final-card">
         <div>
-          <img src="uploads/cleardeals-logo-white.png" alt="ClearDeals by Treat Engine" className="v2-final-logo" width="345" height="143"/>
+          <img src="/uploads/cleardeals-logo-white.png" alt="ClearDeals by Treat Engine" className="v2-final-logo" width="345" height="143"/>
           <h2>Turn every proposal<br/><em>into an install.</em></h2>
           <p>Five minutes at the kitchen table, or one link to an address nobody is driving to.</p>
           <ul className="v2-checks">
@@ -2924,13 +3062,268 @@ function V2Final() {
           </ul>
         </div>
         <div className="v2-final-go">
-          <a href="#plan-starter" className="v2-btn primary">{CTA.final} →</a>
-          <span>{TRIAL_OFFER_LIVE ? '30 days free · Offer ends Dec 31 · Cancel anytime' : '30 days free · Cancel anytime'}</span>
+          <TrialButton cta="final"/>
+          <span>{TRIAL_LINE} · Cancel anytime</span>
         </div>
       </div>
     </section>
   );
 }
+
+/* ═══════════════ Product pages (/sales/in-home, /remote, /inbox, /reporting) ═══════════════
+ * One template: hero (copy + media), four benefit points, then real-UI scene cards
+ * from the FEATURES library, then the shared closing card. Copy is plain and
+ * concrete; every claim maps to something that ships today. */
+const featureFor = (prop, beat) => FEATURES.find(f => f.prop === prop && f.beat === beat);
+
+const PRODUCT_PAGES = {
+  'in-home': {
+    title: 'In-home proposals', icon: 'Tablet',
+    h1: 'Close it at the kitchen table.', em: 'Before the truck leaves.',
+    sub: 'Your rep walks the homeowner through their water, the system, the monthly payment and the savings on a tablet. Then they get the signature and the deposit right there.',
+    media: {img: '/uploads/cleardeals-in-use.webp', alt: 'A water technician walking a homeowner through a ClearDeals proposal on a tablet'},
+    points: [
+      ['Droplets', 'Their water, on screen', 'The local water report for their ZIP loads on its own. Log your own test right on top.'],
+      ['Package', 'Build the system live', 'Add equipment, add-ons and a care plan. The monthly payment updates as you go.'],
+      ['ShieldCheck', 'Your price, every time', 'Red lines keep every rep above your floor. Nobody discounts away your margin.'],
+      ['PenLine', 'Signed and paid on the spot', 'E-signature, financing, or a card or bank deposit before you stand up.'],
+    ],
+    cards: [['presentation', 0], ['presentation', 1], ['presentation', 3], ['grow', 0], ['payments', 0], ['payments', 2]],
+    cardsHead: ['The appointment, step by step', 'Every screen your rep uses in the home.'],
+  },
+  remote: {
+    title: 'Remote proposals', icon: 'Send',
+    h1: 'Send one link.', em: 'Close from three counties away.',
+    sub: 'Build the proposal from the office and text or email it. They see their water report, compare your options, pick one, finance it and sign, all from their phone.',
+    media: {img: '/uploads/cleardeals-remote-proposal.webp', alt: 'A ClearDeals guided proposal open on a laptop and a phone'},
+    points: [
+      ['Smartphone', 'A guided proposal, not a PDF', 'The same walkthrough your best rep gives, in a link they can open anywhere.'],
+      ['Eye', 'Know when they open it', 'You get a heads-up the moment they open the proposal or the agreement.'],
+      ['Landmark', 'They can finance or pay', 'Monthly payments, lender applications and Stripe card or bank payments, built in.'],
+      ['RotateCcw', '"Let me think about it" gets a second shot', 'They can walk through the whole pitch again, on their own time.'],
+    ],
+    cards: [['virtual', 2], ['payments', 0], ['payments', 2], ['followup', 2]],
+    cardsHead: ['What the homeowner sees', 'One link, the whole sale.'],
+  },
+  inbox: {
+    title: 'Unified Inbox', icon: 'MessagesSquare',
+    h1: 'Every text, call and email.', em: 'One thread per customer.',
+    sub: 'Text and call homeowners from your business number, and email them from ClearDeals. Replies land in one shared inbox, right next to the deal they’re about.',
+    media: {card: ['followup', 0]},
+    points: [
+      ['MessageSquare', 'Texts and calls from your business number', 'Your reps never hand out their cell. We help you get the number set up.'],
+      ['Mail', 'Email from the deal', 'Send proposals, agreements and follow-ups without leaving the customer.'],
+      ['Users', 'Shared with your team', 'Anyone can pick up a conversation. Nothing lives on one rep’s phone.'],
+      ['CalendarDays', 'Book from the conversation', 'Water tests and installs land on your team calendar and sync to Google Calendar.'],
+    ],
+    cards: [['followup', 0], ['followup', 1]],
+    cardsHead: ['Follow-up that actually happens', 'Conversations and appointments in the same place as the deal.'],
+  },
+  reporting: {
+    title: 'Reporting', icon: 'BarChart3',
+    h1: 'See every deal.', em: 'Know who’s closing.',
+    sub: 'Pipelines move on their own when customers open, sign, pay or book. Leaderboards show revenue, deals and close rate by rep, for any month, quarter or year.',
+    media: {leaderboard: true},
+    points: [
+      ['Columns3', 'Pipelines that move themselves', 'Cards move when customers open, sign, pay or book. Nobody drags cards around.'],
+      ['Trophy', 'Leaderboards by period', 'Revenue, deals and close rate by rep. Export it whenever you need to.'],
+      ['Bell', 'Know the moment a deal closes', 'Owners and managers get notified on every signed deal.'],
+      ['Mic', 'Coach with scored recordings', 'Record the appointment and AI scores the pitch with next steps.'],
+    ],
+    cards: [['followup', 2], ['grow', 3], ['pricing', 1]],
+    cardsHead: ['Run the team from one screen', 'What owners and managers check every morning.'],
+  },
+};
+
+/* Illustrative leaderboard (names and figures are sample data, like the scene library). */
+function LeaderboardMock() {
+  const rows = [['JR', 'Jake Reynolds', '$21,480', 6, '46%'], ['MC', 'Maria Chen', '$16,250', 5, '42%'], ['TB', 'Tyler Brooks', '$11,190', 3, '33%']];
+  return (
+    <div className="cd-lb" role="img" aria-label="Sample leaderboard: revenue, deals closed and close rate by rep for this month">
+      <div className="cd-lb-head"><b>Leaderboard</b><span className="cd-lb-tabs"><i className="on">Month</i><i>Quarter</i><i>Year</i></span></div>
+      <div className="cd-lb-kpis">
+        <div><small>Revenue</small><b>$48,920</b><em>▲ 18% vs last month</em></div>
+        <div><small>Deals closed</small><b>14</b><em>▲ 3</em></div>
+        <div><small>Close rate</small><b>41%</b><em>▲ 6 pts</em></div>
+      </div>
+      <ol className="cd-lb-rows">
+        {rows.map(([ini, name, rev, deals, rate], i) => (
+          <li key={name}><span className="cd-lb-rank">{i + 1}</span><span className="cd-lb-av">{ini}</span><span className="cd-lb-name">{name}</span>
+            <span className="cd-lb-num">{deals} deals</span><span className="cd-lb-num">{rate}</span><b className="cd-lb-num">{rev}</b></li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function PageHero({icon, eyebrow, h1, em, sub, media, badge, secondary}) {
+  return (
+    <header className={`cd-hero${media ? '' : ' no-media'}`}>
+      <div className="cd-hero-copy">
+        <span className="cd-eyebrow"><Ic n={icon} size={15}/>{eyebrow}{badge && <i className="cd-soon">{badge}</i>}</span>
+        <h1>{h1}<br/><em>{em}</em></h1>
+        <p>{sub}</p>
+        <div className="v2-hero-ctas cd-hero-ctas">
+          <TrialButton cta={'page_' + eyebrow.toLowerCase().replace(/[^a-z]+/g, '_')}/>
+          {secondary || <a href="/sales#pricing" className="v2-btn ghost">See pricing</a>}
+        </div>
+        <div className="cd-hero-meta">{TRIAL_LINE} · Cancel anytime</div>
+      </div>
+      {media && <div className="cd-hero-media">{media}</div>}
+    </header>
+  );
+}
+
+function Points({points}) {
+  return (
+    <section className="v2-sec white cd-points-sec">
+      <div className="v2-in cd-points">
+        {points.map(([icon, title, text]) => (
+          <div className="cd-point reveal" key={title}>
+            <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProductPage({page}) {
+  const cfg = PRODUCT_PAGES[page];
+  const m = cfg.media;
+  const media = m.img
+    ? <img src={m.img} alt={m.alt} className="cd-hero-img"/>
+    : m.card
+      ? <div className="cd-hero-card"><WiCard f={featureFor(...m.card)}/></div>
+      : <LeaderboardMock/>;
+  return (
+    <>
+      <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} media={media}/>
+      <Points points={cfg.points}/>
+      <section className="features-section v2-features cd-cards">
+        <div className="section-inner">
+          <V2Head center eyebrow={cfg.title} l1={cfg.cardsHead[0]} sub={cfg.cardsHead[1]}/>
+          <div className="wig">
+            {cfg.cards.map(([prop, beat]) => <WiCard key={prop + beat} f={featureFor(prop, beat)}/>)}
+          </div>
+        </div>
+      </section>
+      <MorePages current={page}/>
+      <V2Final/>
+    </>
+  );
+}
+
+function MorePages({current}) {
+  return (
+    <section className="v2-sec cream cd-more">
+      <div className="v2-in">
+        <div className="cd-more-head">Everything else in ClearDeals</div>
+        <div className="cd-more-grid">
+          {PRODUCT_MENU.filter(m => m.href !== '/sales/' + current).map(m => (
+            <a key={m.href} href={m.href} className="cd-mega-item cd-more-item">
+              <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
+              <span><b>{m.title}</b><small>{m.sub}</small></span>
+            </a>
+          ))}
+          <a href="/sales/integrations" className="cd-mega-item cd-more-item">
+            <span className="cd-mega-ic"><Ic n="Plug" size={18}/></span>
+            <span><b>Integrations</b><small>Hooks up to the tools you already use</small></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════ /sales/integrations ═══════════════ */
+function IntegrationsPage() {
+  const crm = [['servicetitan.svg', 'ServiceTitan'], ['housecall-pro.webp', 'Housecall Pro', 'dim'], ['jobber.svg', 'Jobber'], ['highlevel.svg', 'HighLevel'], ['hubspot.svg', 'HubSpot'], ['zapier.svg', 'Zapier']];
+  const lenders = [['usbank-mark.png', 'U.S. Bank'], ['goodleap-logo.jpg', 'GoodLeap'], ['foundation-finance-mark.png', 'Foundation Finance'], ['aqua-finance-mark.png', 'Aqua Finance'], ['greensky-mark.png', 'GreenSky'], ['synchrony-mark.png', 'Synchrony'], ['service-finance-mark.png', 'Service Finance'], ['wisetack-mark.png', 'Wisetack']];
+  const Group = ({title, sub, children}) => (
+    <div className="cd-int-group reveal">
+      <div className="cd-int-head"><h3>{title}</h3><p>{sub}</p></div>
+      <div className="v2-integ-grid cd-int-grid">{children}</div>
+    </div>
+  );
+  return (
+    <>
+      <PageHero icon="Plug" eyebrow="Integrations" h1="Works with the tools" em="you already run."
+        sub="Leads come in from your CRM, signed deals go back to it, payments go through Stripe and financing goes to your lender. We set it up for you."
+        secondary={<a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost">Talk to us about setup</a>}/>
+      <section className="v2-sec white">
+        <div className="v2-in">
+          <Group title="Your CRM" sub="New leads land in ClearDeals. Signed deals go back with the agreement attached.">
+            {crm.map(([f, n, cls]) => <div className="v2-integ" key={n}><img loading="lazy" src={`/uploads/integrations/${f}`} alt={n} className={cls || ''}/></div>)}
+          </Group>
+          <Group title="Payments" sub="Card and bank payments, deposits and invoices through your own Stripe account.">
+            <div className="v2-integ"><img loading="lazy" src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe"/></div>
+          </Group>
+          <Group title="Financing" sub="Show a monthly payment in every proposal and send customers straight to your lender’s application.">
+            {lenders.map(([f, n]) => <div className="v2-integ cd-lender" key={n}><img loading="lazy" src={`/uploads/lenders/${f}`} alt=""/><span>{n}</span></div>)}
+          </Group>
+          <Group title="Calendar" sub="Water tests and installs sync both ways with your team’s Google Calendar.">
+            <div className="v2-integ cd-int-text"><Ic n="CalendarDays" size={22}/>Google Calendar</div>
+          </Group>
+        </div>
+      </section>
+      <section className="v2-sec cream">
+        <div className="v2-in cd-int-band reveal">
+          <div>
+            <h2>Running something else?</h2>
+            <p>Tell us what you use. Our team connects ClearDeals to it for you, so your office keeps working the way it does today.</p>
+          </div>
+          <a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn primary">Book a setup call →</a>
+        </div>
+      </section>
+      <V2Final/>
+    </>
+  );
+}
+
+/* ═══════════════ /sales/ai — ChatGPT + Claude ═══════════════
+ * Not shipped yet: the page says "Coming soon" and only shows AI that exists today
+ * (pitch coaching, the in-app help assistant). Update when the connector ships. */
+function AIPage() {
+  const chat = [
+    {me: true, text: 'Which proposals did customers open this week but not sign?'},
+    {me: false, text: <>Three, worth <b>$19,640</b> together:<ul><li><b>Dana Whitfield</b> · Softener + RO · opened twice, last on Tuesday</li><li><b>Marcus Hale</b> · Whole-home filter · opened Monday</li><li><b>The Ortegas</b> · Softener · opened yesterday evening</li></ul>Want me to draft a follow-up text for each?</>},
+  ];
+  return (
+    <>
+      <PageHero icon="Sparkles" eyebrow="ChatGPT + Claude" badge="Coming soon" h1="Ask ChatGPT or Claude" em="about your deals."
+        sub="Soon you’ll connect ClearDeals to ChatGPT or Claude and ask in plain English: who’s closing, which proposals are waiting, and who to follow up with today."
+        secondary={<a href="mailto:Info@TreatLeads.com?subject=ClearDeals%20%2B%20ChatGPT%2FClaude%20early%20access" className="v2-btn ghost">Get early access</a>}
+        media={
+          <div className="cd-chat" role="img" aria-label="Example: asking an AI assistant which proposals were opened but not signed">
+            <div className="cd-chat-bar"><span/><span/><span/><b>Your AI assistant + ClearDeals</b></div>
+            {chat.map((m, i) => <div key={i} className={`cd-chat-msg${m.me ? ' me' : ''}`}>{m.text}</div>)}
+            <div className="cd-chat-input">Ask about your pipeline…<Ic n="ArrowUp" size={16}/></div>
+          </div>
+        }/>
+      <section className="v2-sec white">
+        <div className="v2-in">
+          <V2Head center eyebrow="Available today" l1="AI that’s already" l2="inside ClearDeals."/>
+          <div className="cd-points cd-points-2">
+            <div className="cd-point reveal"><span className="cd-point-ic"><Ic n="Mic" size={20}/></span><h3>AI pitch coaching</h3><p>Record the appointment. AI transcribes it, scores the pitch and lists next steps in about 30 seconds.</p></div>
+            <div className="cd-point reveal"><span className="cd-point-ic"><Ic n="LifeBuoy" size={20}/></span><h3>Ask for help, any time</h3><p>Stuck on a setting? Ask the built-in assistant in plain English and it walks you to the right screen.</p></div>
+          </div>
+          <div className="wig cd-ai-card"><WiCard f={featureFor('grow', 3)}/></div>
+        </div>
+      </section>
+      <V2Final/>
+    </>
+  );
+}
+
+const PAGE_TITLES = {
+  'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox', reporting: 'Reporting',
+  integrations: 'Integrations', ai: 'ChatGPT + Claude',
+};
+const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
+if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ClearDeals`;
 
 // ── Social proof: dealers on ClearDeals ──────────────────────────────────────
 // Bottom-left on desktop, just above the sticky CTA on phones. Real dealerships from
@@ -3027,23 +3420,31 @@ function SignupToast() {
 
 function App() {
   useReveal();
+  const body = PAGE && PRODUCT_PAGES[PAGE] ? <ProductPage page={PAGE}/>
+    : PAGE === 'integrations' ? <IntegrationsPage/>
+    : PAGE === 'ai' ? <AIPage/>
+    : (
+      <>
+        <V2Hero/>
+        <V2Proof/>
+        <V2Ways/>
+        <V2Audiences/>
+        <WhatsInside/>
+        <V2Compare/>
+        <V2Steps/>
+        <V2Integrations/>
+        <V2Results/>
+        <Pricing/>
+        <V2FAQ/>
+        <V2Final/>
+      </>
+    );
   return (
     <>
-      <V2Nav/>
-      <V2Hero/>
-      <V2Proof/>
-      <V2Ways/>
-      <V2Audiences/>
-      <WhatsInside/>
-      <V2Compare/>
-      <V2Steps/>
-      <V2Integrations/>
-      <V2Results/>
-      <Pricing/>
-      <V2FAQ/>
-      <V2Final/>
+      <CDNav/>
+      {body}
       <Footer/>
-      <SignupToast/>
+      {!PAGE && <SignupToast/>}
     </>
   );
 }
