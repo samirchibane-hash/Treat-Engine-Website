@@ -7,7 +7,7 @@
   const NAV_LINKS = [
     { href: '/home',     label: 'Home',           match: /home\.html$|^\/home\b/i },
     { href: '/ads',      label: 'Water Leads',    match: /water leads\.html$|^\/ads\b/i },
-    { href: '/sales',    label: 'Water Sales',    match: /water sales\.html$|^\/sales\b/i },
+    { href: '/sales',    label: 'ClearDeals',     match: /water sales\.html$|^\/sales\b/i },
     { href: '/blog',     label: 'Blog',           match: /^\/blog(\.html)?\b|^\/blog\//i },
   ];
 
@@ -30,7 +30,7 @@
       <div class="mobile-drawer-scrim" data-close></div>
       <aside class="mobile-drawer-panel" role="dialog" aria-label="Menu">
         <div class="mobile-drawer-head">
-          <a href="/home"><img src="uploads/Treat Engine Logo .png" alt="Treat Engine"/></a>
+          <a href="/home"><img src="/uploads/Treat Engine Logo .png" alt="Treat Engine"/></a>
           <button class="mobile-drawer-close" aria-label="Close menu" data-close>
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
               <path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>

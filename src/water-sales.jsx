@@ -2515,9 +2515,9 @@ function CDNav() {
   const {useRef} = React;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);          // desktop Product menu
-  const [mobile, setMobile] = useState(false);      // phone panel
-  const [mobileProduct, setMobileProduct] = useState(true);
+  const [mobile, setMobile] = useState(false);      // phone ClearDeals panel
   const closeTimer = useRef(null);
+  const hoverAt = useRef(0);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
   const path = location.pathname.replace(/\/+$/, '');
@@ -2547,73 +2547,83 @@ function CDNav() {
     return () => { document.body.style.overflow = ''; };
   }, [mobile]);
 
-  const hoverAt = useRef(0);
   const hoverOpen = () => { clearTimeout(closeTimer.current); if (!open) hoverAt.current = Date.now(); setOpen(true); };
+  const hoverClose = () => { clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setOpen(false), 160); };
   // The pointer's hover already opened it; a click a moment later must not close it again.
   const toggle = () => setOpen(o => (o && Date.now() - hoverAt.current < 500) ? true : !o);
-  const hoverClose = () => { clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setOpen(false), 160); };
   const productActive = PRODUCT_MENU.some(m => m.href === path);
 
   return (
-    <nav className={`nav v2-nav cd-nav ${scrolled ? 'scrolled' : ''}`} aria-label="ClearDeals">
+    <nav className={`nav v2-nav cd-nav ${scrolled ? 'scrolled' : ''}`} aria-label="Main">
+      {/* Bar 1: the Treat Engine site menu, same as every other page. */}
       <div className="nav-inner">
-        <a href="/sales" className="cd-logo" aria-label="ClearDeals home"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals by Treat Engine" width="108" height="44"/></a>
-
-        <ul className="cd-links">
-          <li className="cd-has-menu" onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
-            <button type="button" ref={triggerRef} className={`cd-link${open || productActive ? ' on' : ''}`} aria-expanded={open} aria-controls="cd-product-menu"
-              onClick={toggle}>
-              Product <Ic n="ChevronDown" size={15} style={{transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none'}}/>
-            </button>
-            <div id="cd-product-menu" ref={menuRef} className={`cd-mega${open ? ' open' : ''}`} hidden={!open}>
-              <div className="cd-mega-eyebrow">The proposal engine for water treatment dealers</div>
-              <div className="cd-mega-grid">
-                {PRODUCT_MENU.map(m => (
-                  <a key={m.href} href={m.href} className={`cd-mega-item${m.href === path ? ' on' : ''}`}>
-                    <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
-                    <span><b>{m.title}</b><small>{m.sub}</small></span>
-                  </a>
-                ))}
-              </div>
-              <a href="/sales#demo" className="cd-mega-feature">
-                <img src="/uploads/hero/cleardeals-hero-poster.jpg" alt="" loading="lazy"/>
-                <span>
-                  <b>Watch a proposal get built in under a minute</b>
-                  <small>Water test, system, care plan, savings and signature, recorded in the real app.</small>
-                  <em>Watch the video →</em>
-                </span>
-              </a>
-            </div>
-          </li>
-          {NAV_LINKS.map(l => (
-            <li key={l.href}><a className={`cd-link${l.href === path ? ' on' : ''}`} href={l.href}>{l.label}</a></li>
-          ))}
-        </ul>
-
-        <div className="nav-actions cd-actions">
+        <a href="/home"><img src="/uploads/Treat Engine Logo .png" alt="Treat Engine" style={{height: 30}}/></a>
+        <div className="nav-links">
+          <a href="/home">Home</a>
+          <a href="/ads">Water Leads</a>
+          <a href="/sales" className="active">ClearDeals</a>
+          <a href="/blog">Blog</a>
+        </div>
+        <div className="nav-actions">
           <a href={`${APP_ORIGIN}/auth`} className="nav-cta-ghost">{CTA.login}</a>
           <TrialButton cta="nav" label={CTA.start} className="nav-cta"/>
         </div>
+      </div>
 
-        <button type="button" className="cd-burger" aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile} aria-controls="cd-mobile" onClick={() => setMobile(m => !m)}>
-          <Ic n={mobile ? 'X' : 'Menu'} size={22}/>
-        </button>
+      {/* Bar 2: the ClearDeals product menu. */}
+      <div className="cd-sub" role="navigation" aria-label="ClearDeals">
+        <div className="cd-sub-inner">
+          <a href="/sales" className={`cd-sub-brand${path === '/sales' ? ' on' : ''}`} aria-label="ClearDeals overview">
+            <img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="78" height="32"/>
+          </a>
+          <span className="cd-sub-div" aria-hidden="true"/>
+          <ul className="cd-links">
+            <li className="cd-has-menu" onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
+              <button type="button" ref={triggerRef} className={`cd-link${open || productActive ? ' on' : ''}`} aria-expanded={open} aria-controls="cd-product-menu" onClick={toggle}>
+                Product <Ic n="ChevronDown" size={15} style={{transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none'}}/>
+              </button>
+              <div id="cd-product-menu" ref={menuRef} className={`cd-mega${open ? ' open' : ''}`} hidden={!open}>
+                <div className="cd-mega-eyebrow">The proposal engine for water treatment dealers</div>
+                <div className="cd-mega-grid">
+                  {PRODUCT_MENU.map(m => (
+                    <a key={m.href} href={m.href} className={`cd-mega-item${m.href === path ? ' on' : ''}`}>
+                      <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
+                      <span><b>{m.title}</b><small>{m.sub}</small></span>
+                    </a>
+                  ))}
+                </div>
+                <a href="/sales#demo" className="cd-mega-feature">
+                  <img src="/uploads/hero/cleardeals-hero-poster.jpg" alt="" loading="lazy"/>
+                  <span>
+                    <b>Watch a proposal get built in under a minute</b>
+                    <small>Water test, system, care plan, savings and signature, recorded in the real app.</small>
+                    <em>Watch the video →</em>
+                  </span>
+                </a>
+              </div>
+            </li>
+            {NAV_LINKS.map(l => (
+              <li key={l.href}><a className={`cd-link${l.href === path ? ' on' : ''}`} href={l.href}>{l.label}</a></li>
+            ))}
+          </ul>
+          <TrialButton cta="subnav" label={CTA.try} className={`cd-sub-cta${scrolled ? ' show' : ''}`}/>
+          <button type="button" className="cd-burger" aria-label={mobile ? 'Close ClearDeals menu' : 'Open ClearDeals menu'} aria-expanded={mobile} aria-controls="cd-mobile" onClick={() => setMobile(m => !m)}>
+            {mobile ? 'Close' : 'Menu'} <Ic n="ChevronDown" size={16} style={{transform: mobile ? 'rotate(180deg)' : 'none', transition: 'transform .2s'}}/>
+          </button>
+        </div>
       </div>
 
       <div id="cd-mobile" className={`cd-mobile${mobile ? ' open' : ''}`} hidden={!mobile}>
-        <button type="button" className="cd-mobile-row" aria-expanded={mobileProduct} onClick={() => setMobileProduct(v => !v)}>
-          Product <Ic n="ChevronDown" size={18} style={{transform: mobileProduct ? 'rotate(180deg)' : 'none', transition: 'transform .2s'}}/>
-        </button>
-        {mobileProduct && (
-          <div className="cd-mobile-sub">
-            {PRODUCT_MENU.map(m => (
-              <a key={m.href} href={m.href} className="cd-mega-item">
-                <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
-                <span><b>{m.title}</b><small>{m.sub}</small></span>
-              </a>
-            ))}
-          </div>
-        )}
+        <div className="cd-mobile-label">Product</div>
+        <div className="cd-mobile-sub">
+          {PRODUCT_MENU.map(m => (
+            <a key={m.href} href={m.href} className={`cd-mega-item${m.href === path ? ' on' : ''}`}>
+              <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
+              <span><b>{m.title}</b><small>{m.sub}</small></span>
+            </a>
+          ))}
+        </div>
+        <a href="/sales" className="cd-mobile-row" onClick={() => setMobile(false)}>Overview</a>
         {NAV_LINKS.map(l => <a key={l.href} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
         <div className="cd-mobile-foot">
           <TrialButton cta="nav_mobile" label={CTA.try} className="v2-btn primary"/>
