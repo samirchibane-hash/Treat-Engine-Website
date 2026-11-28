@@ -2650,6 +2650,23 @@ function HeroClip() {
   );
 }
 
+/* Real-app recording for a product page (made with /cd-website-animations in the Tarheel demo
+ * workspace). Same treatment as the main hero: browser frame, muted loop, poster for
+ * reduced motion. `clip` = 'in-home/cd-in-home' → /uploads/in-home/cd-in-home.{webm,mp4} + -poster.jpg. */
+function ProductClip({clip, label}) {
+  const reduced = usePrefersReducedMotion();
+  return (
+    <div className="cd-clip">
+      <div className="cd-clip-bar" aria-hidden="true"><i/><i/><i/><span>cleardeals.treatengine.com</span></div>
+      <video className="v2-clip" poster={`/uploads/${clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
+        preload={reduced ? 'none' : 'auto'} aria-label={label}>
+        <source src={`/uploads/${clip}.webm`} type="video/webm"/>
+        <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
+      </video>
+    </div>
+  );
+}
+
 function V2Hero() {
   return (
     <header className="v2-hero">
@@ -3101,7 +3118,7 @@ const PRODUCT_PAGES = {
     title: 'In-home proposals', icon: 'Tablet',
     h1: 'Close it at the kitchen table.', em: 'Before the truck leaves.',
     sub: 'Your rep walks the homeowner through their water, the system, the monthly payment and the savings on a tablet. Then they get the signature and the deposit right there.',
-    media: {img: '/uploads/cleardeals-in-use.webp', alt: 'A water technician walking a homeowner through a ClearDeals proposal on a tablet'},
+    media: {clip: 'in-home/cd-in-home', label: 'A sales rep building a water treatment proposal in ClearDeals: water quality, system and add-ons, savings, financing and a discount'},
     points: [
       ['Droplets', 'Their water, on screen', 'The local water report for their ZIP loads on its own. Log your own test right on top.'],
       ['Package', 'Build the system live', 'Add equipment, add-ons and a care plan. The monthly payment updates as you go.'],
@@ -3176,9 +3193,9 @@ function LeaderboardMock() {
   );
 }
 
-function PageHero({icon, eyebrow, h1, em, sub, media, badge, secondary}) {
+function PageHero({icon, eyebrow, h1, em, sub, media, badge, secondary, stacked}) {
   return (
-    <header className={`cd-hero${media ? '' : ' no-media'}`}>
+    <header className={`cd-hero${media ? '' : ' no-media'}${stacked ? ' stacked' : ''}`}>
       <div className="cd-hero-copy">
         <span className="cd-eyebrow"><Ic n={icon} size={15}/>{eyebrow}{badge && <i className="cd-soon">{badge}</i>}</span>
         <h1>{h1}<br/><em>{em}</em></h1>
@@ -3213,14 +3230,16 @@ function Points({points}) {
 function ProductPage({page}) {
   const cfg = PRODUCT_PAGES[page];
   const m = cfg.media;
-  const media = m.img
+  const media = m.clip
+    ? <ProductClip clip={m.clip} label={m.label}/>
+    : m.img
     ? <img src={m.img} alt={m.alt} className="cd-hero-img"/>
     : m.card
       ? <div className="cd-hero-card"><WiCard f={featureFor(...m.card)}/></div>
       : <LeaderboardMock/>;
   return (
     <>
-      <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} media={media}/>
+      <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} media={media} stacked={!!m.clip}/>
       <Points points={cfg.points}/>
       <section className="features-section v2-features cd-cards">
         <div className="section-inner">
