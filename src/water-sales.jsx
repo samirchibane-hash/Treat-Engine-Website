@@ -2554,29 +2554,27 @@ function CDNav() {
   const productActive = PRODUCT_MENU.some(m => m.href === path);
 
   return (
-    <nav className={`nav v2-nav cd-nav ${scrolled ? 'scrolled' : ''}`} aria-label="Main">
-      {/* Bar 1: the Treat Engine site menu, same as every other page. */}
-      <div className="nav-inner">
-        <a href="/home"><img src="/uploads/Treat Engine Logo .png" alt="Treat Engine" style={{height: 30}}/></a>
-        <div className="nav-links">
-          <a href="/home">Home</a>
-          <a href="/ads">Water Leads</a>
-          <a href="/sales" className="active">ClearDeals</a>
-          <a href="/blog">Blog</a>
+    <header className={`cd-header${scrolled && !mobile && !open ? ' scrolled' : ''}`}>
+      {/* Treat Engine company strip: slim and quiet. Tucks away once the page scrolls. */}
+      <nav className="cd-global" aria-label="Treat Engine">
+        <div className="cd-global-in">
+          <a href="/home" className="cd-global-logo" aria-label="Treat Engine home"><img src="/treat-engine-logo-white.png" alt="Treat Engine"/></a>
+          <div className="cd-global-links">
+            <a href="/home">Home</a>
+            <a href="/ads">Water Leads</a>
+            <a href="/sales" className="on" aria-current="page">ClearDeals</a>
+            <a href="/blog">Blog</a>
+          </div>
+          <span className="cd-global-end" aria-hidden="true"/>
         </div>
-        <div className="nav-actions">
-          <a href={`${APP_ORIGIN}/auth`} className="nav-cta-ghost">{CTA.login}</a>
-          <TrialButton cta="nav" label={CTA.start} className="nav-cta"/>
-        </div>
-      </div>
+      </nav>
 
-      {/* Bar 2: the ClearDeals product menu. */}
-      <div className="cd-sub" role="navigation" aria-label="ClearDeals">
-        <div className="cd-sub-inner">
-          <a href="/sales" className={`cd-sub-brand${path === '/sales' ? ' on' : ''}`} aria-label="ClearDeals overview">
-            <img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="78" height="32"/>
+      {/* ClearDeals product bar: logo left, links dead center, Log in + trial right. */}
+      <nav className="cd-bar" aria-label="ClearDeals">
+        <div className="cd-bar-in">
+          <a href="/sales" className="cd-bar-brand" aria-label="ClearDeals overview">
+            <img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="98" height="40"/>
           </a>
-          <span className="cd-sub-div" aria-hidden="true"/>
           <ul className="cd-links">
             <li className="cd-has-menu" onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
               <button type="button" ref={triggerRef} className={`cd-link${open || productActive ? ' on' : ''}`} aria-expanded={open} aria-controls="cd-product-menu" onClick={toggle}>
@@ -2606,12 +2604,15 @@ function CDNav() {
               <li key={l.href}><a className={`cd-link${l.href === path ? ' on' : ''}`} href={l.href}>{l.label}</a></li>
             ))}
           </ul>
-          <TrialButton cta="subnav" label={CTA.try} className={`cd-sub-cta${scrolled ? ' show' : ''}`}/>
-          <button type="button" className="cd-burger" aria-label={mobile ? 'Close ClearDeals menu' : 'Open ClearDeals menu'} aria-expanded={mobile} aria-controls="cd-mobile" onClick={() => setMobile(m => !m)}>
-            {mobile ? 'Close' : 'Menu'} <Ic n="ChevronDown" size={16} style={{transform: mobile ? 'rotate(180deg)' : 'none', transition: 'transform .2s'}}/>
-          </button>
+          <div className="cd-bar-actions">
+            <a href={`${APP_ORIGIN}/auth`} className="cd-login">{CTA.login}</a>
+            <TrialButton cta="nav" label={CTA.start} className="cd-cta"/>
+            <button type="button" className="cd-burger" aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile} aria-controls="cd-mobile" onClick={() => setMobile(m => !m)}>
+              <Ic n={mobile ? 'X' : 'Menu'} size={20}/>
+            </button>
+          </div>
         </div>
-      </div>
+      </nav>
 
       <div id="cd-mobile" className={`cd-mobile${mobile ? ' open' : ''}`} hidden={!mobile}>
         <div className="cd-mobile-label">Product</div>
@@ -2631,7 +2632,7 @@ function CDNav() {
           <span>{TRIAL_LINE}</span>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
 
