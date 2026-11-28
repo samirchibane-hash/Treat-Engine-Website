@@ -18,12 +18,21 @@ const CTA = {
 const TRIAL_DAYS = 14;
 const TRIAL_LINE = `${TRIAL_DAYS} days free · No credit card required`;
 
-// Production sends people to the live app. Vercel previews / localhost send them
-// to the app's preview deploy so the whole signup flow can be tested end to end.
+// Production always sends people to the live app. On a Vercel preview or
+// localhost, `?app=https://<app-preview>.vercel.app` points every signup button
+// at an app preview instead (remembered for the tab), so the whole flow can be
+// tested before either side ships. Only *.vercel.app / localhost are accepted.
 const PROD_APP_ORIGIN = 'https://cleardeals.treatengine.com';
-const PREVIEW_APP_ORIGIN = 'https://treatprezi-git-feature-self-serve-signup-samirchibane-hashs-projects.vercel.app';
 const IS_PROD_SITE = /(^|\.)treatengine\.com$/i.test(location.hostname);
-const APP_ORIGIN = IS_PROD_SITE ? PROD_APP_ORIGIN : PREVIEW_APP_ORIGIN;
+const APP_ORIGIN = (() => {
+  if (IS_PROD_SITE) return PROD_APP_ORIGIN;
+  try {
+    const fromUrl = new URLSearchParams(location.search).get('app');
+    if (fromUrl) sessionStorage.setItem('cd_app_origin', fromUrl);
+    const o = new URL(fromUrl || sessionStorage.getItem('cd_app_origin') || PROD_APP_ORIGIN).origin;
+    return /^https:\/\/[a-z0-9-]+\.vercel\.app$|^http:\/\/localhost(:\d+)?$/.test(o) ? o : PROD_APP_ORIGIN;
+  } catch (e) { return PROD_APP_ORIGIN; }
+})();
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'];
 
 function trialHref(cta, extra) {
