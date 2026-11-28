@@ -2653,15 +2653,28 @@ function HeroClip() {
 /* Real-app recording for a product page (made with /cd-website-animations in the Tarheel demo
  * workspace). Same treatment as the main hero: browser frame, muted loop, poster for
  * reduced motion. `clip` = 'in-home/cd-in-home' → /uploads/in-home/cd-in-home.{webm,mp4} + -poster.jpg. */
-function ProductClip({clip, label}) {
+function ProductClip({clip, label, phone}) {
   const reduced = usePrefersReducedMotion();
+  if (phone) return (
+    <div className="cd-phone">
+      <div className="cd-phone-status" aria-hidden="true">
+        <b>9:41</b><span className="cd-phone-notch"/>
+        <span className="cd-phone-icons"><i/><i/><i/><em/></span>
+      </div>
+      <video className="cd-phone-clip" poster={`/uploads/${clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
+        preload={reduced ? 'none' : 'auto'} aria-label={label}>
+        <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
+        <source src={`/uploads/${clip}.webm`} type="video/webm"/>
+      </video>
+    </div>
+  );
   return (
     <div className="cd-clip">
       <div className="cd-clip-bar" aria-hidden="true"><i/><i/><i/><span>cleardeals.treatengine.com</span></div>
       <video className="v2-clip" poster={`/uploads/${clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
         preload={reduced ? 'none' : 'auto'} aria-label={label}>
-        <source src={`/uploads/${clip}.webm`} type="video/webm"/>
         <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
+        <source src={`/uploads/${clip}.webm`} type="video/webm"/>
       </video>
     </div>
   );
@@ -3132,7 +3145,7 @@ const PRODUCT_PAGES = {
     title: 'Remote proposals', icon: 'Send',
     h1: 'Send one link.', em: 'Close from three counties away.',
     sub: 'Build the proposal from the office and text or email it. They see their water report, compare your options, pick one, finance it and sign, all from their phone.',
-    media: {img: '/uploads/cleardeals-remote-proposal.webp', alt: 'A ClearDeals guided proposal open on a laptop and a phone'},
+    media: {clip: 'remote/cd-remote', phone: true, label: 'A homeowner on her phone walking her Guided Proposal: her water test, her recommended system, costs and savings, then financing and signing'},
     points: [
       ['Smartphone', 'A guided proposal, not a PDF', 'The same walkthrough your best rep gives, in a link they can open anywhere.'],
       ['Eye', 'Know when they open it', 'You get a heads-up the moment they open the proposal or the agreement.'],
@@ -3146,7 +3159,7 @@ const PRODUCT_PAGES = {
     title: 'Unified Inbox', icon: 'MessagesSquare',
     h1: 'Every text, call and email.', em: 'One thread per customer.',
     sub: 'Text and call homeowners from your business number, and email them from ClearDeals. Replies land in one shared inbox, right next to the deal they’re about.',
-    media: {card: ['followup', 0]},
+    media: {clip: 'inbox/cd-inbox', label: 'A sales rep opening a customer conversation in the ClearDeals inbox and texting back the monthly payment'},
     points: [
       ['MessageSquare', 'Texts and calls from your business number', 'Your reps never hand out their cell. We help you get the number set up.'],
       ['Mail', 'Email from the deal', 'Send proposals, agreements and follow-ups without leaving the customer.'],
@@ -3160,7 +3173,7 @@ const PRODUCT_PAGES = {
     title: 'Reporting', icon: 'BarChart3',
     h1: 'See every deal.', em: 'Know who’s closing.',
     sub: 'Pipelines move on their own when customers open, sign, pay or book. Leaderboards show revenue, deals and close rate by rep, for any month, quarter or year.',
-    media: {leaderboard: true},
+    media: {clip: 'reporting/cd-reporting', label: 'A sales manager checking the ClearDeals pipeline board, then re-ranking the leaderboard by close rate'},
     points: [
       ['Columns3', 'Pipelines that move themselves', 'Cards move when customers open, sign, pay or book. Nobody drags cards around.'],
       ['Trophy', 'Leaderboards by period', 'Revenue, deals and close rate by rep. Export it whenever you need to.'],
@@ -3231,7 +3244,7 @@ function ProductPage({page}) {
   const cfg = PRODUCT_PAGES[page];
   const m = cfg.media;
   const media = m.clip
-    ? <ProductClip clip={m.clip} label={m.label}/>
+    ? <ProductClip clip={m.clip} label={m.label} phone={m.phone}/>
     : m.img
     ? <img src={m.img} alt={m.alt} className="cd-hero-img"/>
     : m.card
@@ -3239,7 +3252,7 @@ function ProductPage({page}) {
       : <LeaderboardMock/>;
   return (
     <>
-      <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} media={media} stacked={!!m.clip}/>
+      <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} media={media} stacked={!!m.clip && !m.phone}/>
       <Points points={cfg.points}/>
       <section className="features-section v2-features cd-cards">
         <div className="section-inner">
