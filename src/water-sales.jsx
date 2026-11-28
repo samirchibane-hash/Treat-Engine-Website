@@ -3304,26 +3304,200 @@ function IntegrationsPage() {
 }
 
 /* ═══════════════ /sales/ai — ChatGPT + Claude ═══════════════
- * Not shipped yet: the page says "Coming soon" and only shows AI that exists today
- * (pitch coaching, the in-app help assistant). Update when the connector ships. */
+ * Not shipped yet: the page says "Coming soon" and only lists AI that exists today
+ * (pitch coaching, the in-app help assistant) as available. The hero is an
+ * illustrative loop (sample customers and figures, like the rest of the scene
+ * library): a question types itself into Claude / ChatGPT / Gemini, ClearDeals
+ * looks it up, and a results card lands row by row. Update when the connector ships. */
+const AI_BRANDS = [
+  {key: 'claude',  name: 'Claude',     icon: 'claude',        color: '#D97757'},
+  {key: 'chatgpt', name: 'ChatGPT',    icon: 'openai',        color: '#0f0f0f'},
+  {key: 'gemini',  name: 'Gemini',     icon: 'googlegemini',  color: '#8E75B2'},
+  {key: 'perplexity', name: 'Perplexity', icon: 'perplexity', color: '#1FB8CD'},
+  {key: 'meta',    name: 'Meta AI',    icon: 'meta',          color: '#0467DF'},
+  {key: 'zapier',  name: 'Zapier',     icon: 'zapier',        color: '#FF4F00'},
+  {key: 'make',    name: 'Make',       icon: 'make',          color: '#6D00CC'},
+  {key: 'n8n',     name: 'n8n',        icon: 'n8n',           color: '#EA4B71'},
+];
+const aiBrand = (key) => AI_BRANDS.find(b => b.key === key);
+
+function AiMark({brand, size = 18}) {
+  // Simple Icons SVGs are single-color; tint them with the brand color via a mask.
+  const url = `url(/uploads/ai/${brand.icon}.svg)`;
+  return <span className="ai-mark" aria-hidden="true" style={{width: size, height: size, background: brand.color, WebkitMaskImage: url, maskImage: url}}/>;
+}
+
+const AI_SCENES = [
+  {
+    brand: 'claude', q: 'Which deals are closing this month?', step: 'Looking up open proposals',
+    title: 'Proposals likely to close', total: '4 proposals · $26,940',
+    cols: ['Customer', 'Stage', 'Value', 'Rep'],
+    rows: [
+      ['Dana Whitfield', 'Softener + RO', ['Agreement sent', 'amber'], '$7,898', 'Maria'],
+      ['The Ortegas', 'Whole-home softener', ['Financing approved', 'green'], '$5,799', 'Jake'],
+      ['Marcus Hale', 'Whole-home filter', ['Opened twice', 'blue'], '$6,450', 'Tyler'],
+      ['Priya Shah', 'Softener + care plan', ['Presented', 'gray'], '$6,793', 'Jake'],
+    ],
+  },
+  {
+    brand: 'chatgpt', q: 'Who opened their proposal but hasn’t signed?', step: 'Checking proposal views',
+    title: 'Opened, not signed', total: '3 customers · $19,640',
+    cols: ['Customer', 'Last opened', 'Value', 'Rep'],
+    rows: [
+      ['Dana Whitfield', 'Softener + RO', ['Tuesday · 2 views', 'blue'], '$7,898', 'Maria'],
+      ['Marcus Hale', 'Whole-home filter', ['Monday', 'blue'], '$6,450', 'Tyler'],
+      ['Ben Carter', 'Drinking water RO', ['Yesterday', 'blue'], '$5,292', 'Jake'],
+    ],
+  },
+  {
+    brand: 'gemini', q: 'How did my reps do this month?', step: 'Reading the leaderboard',
+    title: 'November leaderboard', total: '14 deals · $48,920',
+    cols: ['Rep', 'Close rate', 'Revenue', 'Deals'],
+    rows: [
+      ['Jake Reynolds', '6 deals signed', ['46%', 'green'], '$21,480', '6'],
+      ['Maria Chen', '5 deals signed', ['42%', 'green'], '$16,250', '5'],
+      ['Tyler Brooks', '3 deals signed', ['33%', 'amber'], '$11,190', '3'],
+    ],
+  },
+];
+const AI_SCENE_MS = 8200;
+const AI_T = {type: 250, perChar: 38, step: 400, done: 1200, card: 1400, row: 260};
+
+function useAiClock(paused) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (paused) return;
+    let raf, start = performance.now() - now, last = 0;
+    const tick = (t) => {
+      if (t - last > 33) { last = t; setNow(Math.max(0, t - start)); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [paused]);
+  return now;
+}
+
+function AiChatDemo() {
+  const reduced = usePrefersReducedMotion();
+  const [picked, setPicked] = useState(null);           // a clicked tab pins that scene
+  const clock = useAiClock(reduced || picked !== null);
+  const auto = Math.floor(clock / AI_SCENE_MS) % AI_SCENES.length;
+  const idx = picked !== null ? picked : auto;
+  const sc = AI_SCENES[idx];
+  const brand = aiBrand(sc.brand);
+  // Elapsed time inside the scene; a pinned or reduced-motion scene shows its finished state.
+  const t = (reduced || picked !== null) ? 99999 : clock % AI_SCENE_MS;
+  const typeEnd = AI_T.type + sc.q.length * AI_T.perChar;
+  const sentAt = typeEnd + 250;
+  const stepAt = sentAt + AI_T.step;
+  const doneAt = stepAt + AI_T.done;
+  const cardAt = doneAt + 200;
+  const fadeOut = !reduced && picked === null && t > AI_SCENE_MS - 450;
+  const typed = t < sentAt ? sc.q.slice(0, Math.max(0, Math.floor((t - AI_T.type) / AI_T.perChar))) : '';
+
+  return (
+    <div className="ai-demo" role="img" aria-label={`Example: asking ${brand.name} "${sc.q}" and ClearDeals answering with a list from your pipeline`}>
+      <div className="ai-demo-top">
+        <span className="ai-dots"><i/><i/><i/></span>
+        <div className="ai-tabs" role="tablist" aria-label="AI assistant">
+          {AI_SCENES.map((s, i) => {
+            const b = aiBrand(s.brand);
+            return (
+              <button key={b.key} type="button" role="tab" aria-selected={i === idx} className={`ai-tab${i === idx ? ' on' : ''}`}
+                onClick={() => setPicked(i)}><AiMark brand={b} size={15}/>{b.name}</button>
+            );
+          })}
+        </div>
+        <span className="ai-conn"><i className="ai-dot"/><span className="ai-cd-ic" aria-hidden="true"><Ic n="Droplets" size={11}/></span><b>ClearDeals</b><span className="ai-conn-state">· Connected</span></span>
+      </div>
+
+      <div className={`ai-demo-body${fadeOut ? ' out' : ''}`}>
+        {t >= sentAt && <div className="ai-q" style={land(easeOut(prog(t, sentAt, 320)))}>{sc.q}</div>}
+
+        {t >= stepAt && (
+          <div className="ai-step" style={{opacity: easeOut(prog(t, stepAt, 300))}}>
+            <span className="ai-cd-ic" aria-hidden="true"><Ic n="Droplets" size={12}/></span>
+            <span><b>ClearDeals</b> · {sc.step}</span>
+            {t < doneAt ? <i className="ai-spin" aria-hidden="true"/> : <b className="ai-check">✓</b>}
+          </div>
+        )}
+
+        {t >= cardAt && (
+          <div className="ai-card" style={land(easeOut(prog(t, cardAt, 380)))}>
+            <div className="ai-card-head"><b>{sc.title}</b><span>{sc.total}</span></div>
+            <div className="ai-row ai-row-head">{sc.cols.map(c => <span key={c}>{c}</span>)}</div>
+            {sc.rows.map((r, i) => {
+              const at = cardAt + 260 + i * AI_T.row;
+              if (t < at) return null;
+              const [name, sub, [pill, tone], value, owner] = r;
+              return (
+                <div className="ai-row" key={name} style={land(easeOut(prog(t, at, 300)))}>
+                  <span className="ai-name"><b>{name}</b><small>{sub}</small></span>
+                  <span><em className={`ai-pill ${tone}`}>{pill}</em></span>
+                  <span className="ai-val">{value}</span>
+                  <span className="ai-owner"><i>{owner.slice(0, 1)}</i>{owner}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="ai-input">
+        <span className="ai-plus">+</span>
+        <span className={typed ? 'ai-typed' : 'ai-ph'}>{typed || `Ask ${brand.name} about your pipeline…`}{typed && <i className="ai-caret"/>}</span>
+        <span className={`ai-send${typed ? ' on' : ''}`}><Ic n="ArrowUp" size={15}/></span>
+      </div>
+    </div>
+  );
+}
+
+function AiLogoRow() {
+  return (
+    <div className="ai-logos">
+      {AI_BRANDS.map(b => (
+        <span className="ai-logo" key={b.key}><span className="ai-logo-ic"><AiMark brand={b} size={20}/></span>{b.name}</span>
+      ))}
+      <span className="ai-logo ai-logo-any">+ any AI app with connectors</span>
+    </div>
+  );
+}
+
 function AIPage() {
-  const chat = [
-    {me: true, text: 'Which proposals did customers open this week but not sign?'},
-    {me: false, text: <>Three, worth <b>$19,640</b> together:<ul><li><b>Dana Whitfield</b> · Softener + RO · opened twice, last on Tuesday</li><li><b>Marcus Hale</b> · Whole-home filter · opened Monday</li><li><b>The Ortegas</b> · Softener · opened yesterday evening</li></ul>Want me to draft a follow-up text for each?</>},
-  ];
   return (
     <>
-      <PageHero icon="Sparkles" eyebrow="ChatGPT + Claude" badge="Coming soon" h1="Ask ChatGPT or Claude" em="about your deals."
-        sub="Soon you’ll connect ClearDeals to ChatGPT or Claude and ask in plain English: who’s closing, which proposals are waiting, and who to follow up with today."
-        secondary={<a href="mailto:Info@TreatLeads.com?subject=ClearDeals%20%2B%20ChatGPT%2FClaude%20early%20access" className="v2-btn ghost">Get early access</a>}
-        media={
-          <div className="cd-chat" role="img" aria-label="Example: asking an AI assistant which proposals were opened but not signed">
-            <div className="cd-chat-bar"><span/><span/><span/><b>Your AI assistant + ClearDeals</b></div>
-            {chat.map((m, i) => <div key={i} className={`cd-chat-msg${m.me ? ' me' : ''}`}>{m.text}</div>)}
-            <div className="cd-chat-input">Ask about your pipeline…<Ic n="ArrowUp" size={16}/></div>
-          </div>
-        }/>
+      <header className="ai-hero">
+        <span className="cd-eyebrow"><Ic n="Sparkles" size={15}/>ChatGPT + Claude<i className="cd-soon">Coming soon</i></span>
+        <h1>Ask your AI about your deals.<br/><em>ClearDeals answers.</em></h1>
+        <p>Connect ClearDeals to Claude, ChatGPT, Gemini and more. Ask in plain English who’s closing, who opened their proposal, and how your reps are doing. The answer comes straight from your pipeline.</p>
+        <div className="v2-hero-ctas">
+          <TrialButton cta="page_chatgpt_claude"/>
+          <a href="mailto:Info@TreatLeads.com?subject=ClearDeals%20%2B%20ChatGPT%2FClaude%20early%20access" className="v2-btn ghost">Get early access</a>
+        </div>
+        <div className="cd-hero-meta">{TRIAL_LINE} · Cancel anytime</div>
+        <div className="ai-stage"><AiChatDemo/></div>
+        <div className="ai-works">Works with the AI your team already uses</div>
+        <AiLogoRow/>
+      </header>
+
       <section className="v2-sec white">
+        <div className="v2-in">
+          <V2Head center eyebrow="What you can ask" l1="Your whole pipeline," l2="one question away."/>
+          <div className="cd-points">
+            {[
+              ['Target', 'Who should I call today?', 'Customers who opened a proposal, or whose financing came back, and haven’t signed.'],
+              ['TrendingUp', 'What’s closing this month?', 'Open proposals with their stage, value and rep, sorted by what’s likely to close.'],
+              ['Trophy', 'How are my reps doing?', 'Revenue, deals and close rate by rep for any month, quarter or year.'],
+              ['MessageSquare', 'Write my follow-up', 'Draft a text or email for a customer using what’s already in their proposal.'],
+            ].map(([icon, title, text]) => (
+              <div className="cd-point reveal" key={title}><span className="cd-point-ic"><Ic n={icon} size={20}/></span><h3>{title}</h3><p>{text}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="v2-sec cream">
         <div className="v2-in">
           <V2Head center eyebrow="Available today" l1="AI that’s already" l2="inside ClearDeals."/>
           <div className="cd-points cd-points-2">
