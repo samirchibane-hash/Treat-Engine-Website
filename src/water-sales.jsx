@@ -2273,7 +2273,7 @@ function Pricing() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({service: 'sales', plan: key, interval: billing, attribution, return_path: '/sales'}),
+        body: JSON.stringify({service: 'sales', plan: key, interval: billing, attribution, return_path: '/sales/pricing'}),
       });
       const {url, error} = await res.json();
       if (error || !url) throw new Error(error || 'No checkout URL returned');
@@ -2445,7 +2445,7 @@ function Footer() {
             <h4>ClearDeals</h4>
             <a href="/sales/integrations">Integrations</a>
             <a href="/sales/ai">ChatGPT + Claude</a>
-            <a href="/sales#pricing">Pricing</a>
+            <a href="/sales/pricing">Pricing</a>
             <a href={trialHref('footer')} onClick={() => onTrialClick('footer')}>{CTA.start}</a>
           </div>
           <div className="footer-col">
@@ -2508,7 +2508,7 @@ const PRODUCT_MENU = [
 const NAV_LINKS = [
   {href: '/sales/integrations', label: 'Integrations'},
   {href: '/sales/ai',           label: 'ChatGPT + Claude'},
-  {href: '/sales#pricing',      label: 'Pricing'},
+  {href: '/sales/pricing',      label: 'Pricing'},
 ];
 
 function CDNav() {
@@ -3215,7 +3215,7 @@ function PageHero({icon, eyebrow, h1, em, sub, media, badge, secondary, stacked}
         <p>{sub}</p>
         <div className="v2-hero-ctas cd-hero-ctas">
           <TrialButton cta={'page_' + eyebrow.toLowerCase().replace(/[^a-z]+/g, '_')}/>
-          {secondary || <a href="/sales#pricing" className="v2-btn ghost">See pricing</a>}
+          {secondary || <a href="/sales/pricing" className="v2-btn ghost">See pricing</a>}
         </div>
         <div className="cd-hero-meta">{TRIAL_LINE} · Cancel anytime</div>
       </div>
@@ -3290,6 +3290,181 @@ function MorePages({current}) {
   );
 }
 
+/* ═══════════════ Integrations hero: "ClearDeals is the missing middle" ═══════════════
+ * Act 1 (the gap): CRMs on the left, payments/financing/calendar on the right, and a dashed
+ * hole in the middle where the sale happens. A lead flows in and stalls.
+ * Act 2: ClearDeals snaps into the hole (frames from the real in-home + Guided Proposal
+ * recordings), the lead flows through, steps tick, the signed deal flows out and every
+ * destination lights up. One clock, loops; reduced motion shows the finished state. */
+const GF_LOOP = 13000;
+const GF = {gapIn: 400, stall: 1400, fill: 2300, leadIn: 3000, leadAt: 4100, ticks: [4500, 5400, 6300], out: 7400, badges: 8000, fade: 12400};
+const GF_SRC = [
+  ['/uploads/integrations/servicetitan.svg', 'ServiceTitan'], ['/uploads/integrations/highlevel.svg', 'HighLevel'],
+  ['/uploads/integrations/hubspot.svg', 'HubSpot'], ['/uploads/integrations/jobber.svg', 'Jobber'], ['/uploads/integrations/zapier.svg', 'Zapier'],
+];
+const GF_DST = [
+  {logo: '/uploads/whats-inside/stripe-wordmark.svg', name: 'Stripe', badge: 'Deposit paid', wordmark: true},
+  {logo: '/uploads/lenders/aqua-finance-mark.png', name: 'Aqua Finance', badge: 'Application sent', mark: true},
+  {logo: '/uploads/lenders/goodleap-logo.jpg', name: 'GoodLeap', badge: 'Financing options', mark: true},
+  {icon: 'CalendarDays', name: 'Google Calendar', badge: 'Install booked'},
+  {icon: 'RefreshCw', name: 'Back to your CRM', badge: 'Deal synced'},
+];
+const GF_W = 1080, GF_H = 520, GF_ROWS = [92, 170, 248, 326, 404], GF_HUB = {x: 330, y: 50, w: 420, h: 420};
+const GF_HUB_CY = GF_HUB.y + GF_HUB.h / 2;
+const bez = (p0, p1, p2, p3, t) => {
+  const u = 1 - t; return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3;
+};
+const leftPath = (y) => [[250, y], [295, y], [290, GF_HUB_CY], [GF_HUB.x, GF_HUB_CY]];
+const rightPath = (y) => [[GF_HUB.x + GF_HUB.w, GF_HUB_CY], [GF_HUB.x + GF_HUB.w + 40, GF_HUB_CY], [785, y], [830, y]];
+const ptOn = (pts, t) => [bez(pts[0][0], pts[1][0], pts[2][0], pts[3][0], t), bez(pts[0][1], pts[1][1], pts[2][1], pts[3][1], t)];
+const dOf = (pts) => `M${pts[0][0]},${pts[0][1]} C${pts[1][0]},${pts[1][1]} ${pts[2][0]},${pts[2][1]} ${pts[3][0]},${pts[3][1]}`;
+const GF_TICKS = ['Water test & savings shown', 'Financing applied', 'Signed · $10,135'];
+
+function useGapClock(reduced) {
+  const [t, setT] = useState(reduced ? GF.fade - 1 : 0);
+  useEffect(() => {
+    if (reduced) { setT(GF.fade - 1); return; }
+    let raf, start = performance.now(), last = 0;
+    const tick = (now) => {
+      if (now - last > 33) { last = now; setT(Math.max(0, now - start) % GF_LOOP); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduced]);
+  return t;
+}
+
+function GapHub({t, compact}) {
+  const fill = easeOut(prog(t, GF.fill, 700));
+  const gapOp = 1 - prog(t, GF.fill - 200, 400);
+  const activeMode = t >= GF.ticks[1] && t < GF.ticks[2] ? 'remote' : t >= GF.ticks[0] ? 'home' : null;
+  return (
+    <div className={`gf-hub${compact ? ' compact' : ''}`} style={{'--fill': fill}}>
+      {/* Act 1: the hole */}
+      <div className="gf-gap" style={{opacity: gapOp}}>
+        <span className="gf-gap-eyebrow">The sale</span>
+        <b>Where most deals stall</b>
+        {['Paper quotes & PDFs', 'Price changes rep to rep', '“Let me think about it”'].map((x, i) => (
+          <span key={x} className="gf-x" style={{opacity: easeOut(prog(t, GF.gapIn + i * 220, 400))}}><i>✕</i>{x}</span>
+        ))}
+      </div>
+      {/* Act 2: ClearDeals */}
+      <div className="gf-cd" style={{opacity: fill, transform: `scale(${0.94 + 0.06 * fill})`}}>
+        <div className="gf-cd-head">
+          <img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals"/>
+          <span>In the home + by link</span>
+        </div>
+        <div className="gf-devices">
+          <figure className={`gf-tablet${activeMode === 'home' ? ' on' : ''}`}>
+            <img src="/uploads/in-home/cd-in-home-poster.jpg" alt=""/>
+            <figcaption><Ic n="Tablet" size={12}/>In-home presentation</figcaption>
+          </figure>
+          <figure className={`gf-phone${activeMode === 'remote' ? ' on' : ''}`}>
+            <img src="/uploads/remote/cd-remote-poster.jpg" alt=""/>
+            <figcaption><Ic n="Send" size={12}/>Remote proposal</figcaption>
+          </figure>
+        </div>
+        <ul className="gf-ticks">
+          {GF_TICKS.map((x, i) => {
+            const on = t >= GF.ticks[i];
+            return <li key={x} className={on ? 'on' : ''}><span style={{transform: `scale(${on ? 0.6 + 0.4 * pop(t, GF.ticks[i]) : 1})`}}>{on ? '✓' : ''}</span>{x}</li>;
+          })}
+        </ul>
+        <div className="gf-deal" style={{opacity: easeOut(prog(t, GF.ticks[2] + 150, 450)), transform: `translateY(${(1 - easeOut(prog(t, GF.ticks[2] + 150, 450))) * 8}px)`}}>
+          <span className="gf-deal-av">SM</span>
+          <span><b>Sarah Mitchell</b><small>Terminator + RO · signed today</small></span>
+          <em>$148.83<small>/mo</small></em>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GapFlow() {
+  const {useRef} = React;
+  const reduced = usePrefersReducedMotion();
+  const raw = useGapClock(reduced);
+  const t = raw;
+  const ref = useRef(null);
+  const w = useWidth(ref, GF_W);
+  const mobile = w < 760;
+  const k = Math.min(1, w / GF_W);
+  const filled = t >= GF.fill;
+  const lit = easeOut(prog(t, GF.fill, 700));
+
+  // Act 1 packet: ServiceTitan → hub edge, then stalls.
+  const stallP = easeOut(prog(t, GF.gapIn, 1000));
+  const showStall = !filled && t >= GF.gapIn;
+  // Act 2 packet: lead in, deal out.
+  const leadP = easeOut(prog(t, GF.leadIn, GF.leadAt - GF.leadIn));
+  const showLead = t >= GF.leadIn && t < GF.leadAt + 350;
+  const outP = (j) => easeOut(prog(t, GF.out + j * 140, 650));
+  const badgeOn = (j) => t >= GF.badges + j * 420;
+  const opacity = reduced ? 1 : prog(t, 0, 300) * (1 - prog(t, GF.fade, 500));
+
+  if (mobile) {
+    return (<div className="gf-wrap" ref={ref}>
+      <div className="gf gf-m" style={{opacity}} role="img" aria-label="ClearDeals fills the gap between your CRM and your payments, financing and scheduling: the sale itself, in the home or by link.">
+        <div className="gf-m-label">Your CRM &amp; lead sources</div>
+        <div className="gf-m-row">{GF_SRC.map(([src, n]) => <span className="gf-chip sm" key={n}><img src={src} alt={n}/></span>)}</div>
+        <div className={`gf-m-arrow${filled ? ' lit' : ''}`}><Ic n="ArrowDown" size={18}/>{showStall && !filled && <em>Lead goes cold</em>}</div>
+        <GapHub t={t} compact/>
+        <div className={`gf-m-arrow${t >= GF.out ? ' lit' : ''}`}><Ic n="ArrowDown" size={18}/></div>
+        <div className="gf-m-label">Payments, financing &amp; scheduling</div>
+        <div className="gf-m-dst">
+          {GF_DST.map((d, j) => (
+            <span className={`gf-chip sm dst${badgeOn(j) ? ' done' : ''}`} key={d.name}>
+              {d.logo ? <img src={d.logo} alt={d.wordmark ? d.name : ''} className={d.mark ? 'mark' : ''}/> : <Ic n={d.icon} size={16}/>}{!d.wordmark && <b>{d.name}</b>}
+              {badgeOn(j) && <em>✓ {d.badge}</em>}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>);
+  }
+
+  const leadPt = ptOn(leftPath(GF_ROWS[0]), leadP);
+  const stallPt = ptOn(leftPath(GF_ROWS[0]), stallP);
+  return (<div className="gf-wrap" ref={ref}>
+    <div className="gf" style={{height: GF_H * k, opacity}} role="img" aria-label="ClearDeals fills the gap between your CRM and your payments, financing and scheduling: the sale itself, in the home or by link.">
+      <div className="gf-stage" style={{transform: `scale(${k})`}}>
+        <div className="gf-col-label" style={{left: 20}}>Your CRM &amp; lead sources</div>
+        <div className="gf-col-label" style={{left: 830}}>Payments, financing &amp; scheduling</div>
+
+        <svg className="gf-svg" width={GF_W} height={GF_H} viewBox={`0 0 ${GF_W} ${GF_H}`} aria-hidden="true">
+          {GF_ROWS.map((y, i) => <path key={'l' + i} d={dOf(leftPath(y))} className={`gf-line${filled ? ' lit' : ''}`} style={{opacity: 0.35 + 0.65 * (filled ? lit : 0.4)}}/>)}
+          {GF_ROWS.map((y, j) => <path key={'r' + j} d={dOf(rightPath(y))} className={`gf-line${t >= GF.out ? ' lit' : ''}`} style={{opacity: t >= GF.out ? 1 : filled ? 0.5 : 0.25}}/>)}
+          {/* outbound packets */}
+          {t >= GF.out && GF_ROWS.map((y, j) => { const p = outP(j); if (p >= 1) return null; const [x, yy] = ptOn(rightPath(y), p); return <circle key={'o' + j} cx={x} cy={yy} r="6" className="gf-dot"/>; })}
+        </svg>
+
+        {GF_SRC.map(([src, n], i) => (
+          <span className="gf-chip" key={n} style={{left: 20, top: GF_ROWS[i] - 26}}><img src={src} alt={n}/></span>
+        ))}
+        {GF_DST.map((d, j) => (
+          <span className={`gf-chip dst${badgeOn(j) ? ' done' : ''}`} key={d.name} style={{left: 830, top: GF_ROWS[j] - 26}}>
+            {d.logo ? <img src={d.logo} alt={d.wordmark ? d.name : ''} className={d.mark ? 'mark' : ''}/> : <Ic n={d.icon} size={18}/>}{!d.wordmark && <b>{d.name}</b>}
+            {badgeOn(j) && <em style={{transform: `scale(${0.7 + 0.3 * pop(t, GF.badges + j * 420)})`}}>✓ {d.badge}</em>}
+          </span>
+        ))}
+
+        {showStall && (
+          <span className="gf-pill cold" style={{left: stallPt[0], top: stallPt[1], opacity: stallP < 1 ? 1 : 1 - prog(t, GF.stall + 400, 500)}}>
+            {stallP < 1 ? 'New lead' : 'Lead goes cold'}
+          </span>
+        )}
+        {showLead && <span className="gf-pill" style={{left: leadPt[0], top: leadPt[1], opacity: 1 - prog(t, GF.leadAt, 350)}}>New lead · Sarah Mitchell</span>}
+        {t >= GF.out - 300 && t < GF.out + 900 && (
+          <span className="gf-pill out" style={{left: GF_HUB.x + GF_HUB.w + 6, top: GF_HUB_CY - 34, opacity: Math.min(1, prog(t, GF.out - 300, 300)) * (1 - prog(t, GF.out + 600, 300))}}>Signed · $10,135</span>
+        )}
+
+        <div style={{position: 'absolute', left: GF_HUB.x, top: GF_HUB.y, width: GF_HUB.w, height: GF_HUB.h}}><GapHub t={t}/></div>
+      </div>
+    </div>
+  </div>);
+}
+
 /* ═══════════════ /sales/integrations ═══════════════ */
 function IntegrationsPage() {
   const crm = [['servicetitan.svg', 'ServiceTitan'], ['housecall-pro.webp', 'Housecall Pro', 'dim'], ['jobber.svg', 'Jobber'], ['highlevel.svg', 'HighLevel'], ['hubspot.svg', 'HubSpot'], ['zapier.svg', 'Zapier']];
@@ -3302,9 +3477,10 @@ function IntegrationsPage() {
   );
   return (
     <>
-      <PageHero icon="Plug" eyebrow="Integrations" h1="Works with the tools" em="you already run."
-        sub="Leads come in from your CRM, signed deals go back to it, payments go through Stripe and financing goes to your lender. We set it up for you."
-        secondary={<a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost">Talk to us about setup</a>}/>
+      <PageHero icon="Plug" eyebrow="Integrations" h1="The missing middle" em="of your sales stack."
+        sub="Your CRM brings the lead. Stripe and your lender handle the money. ClearDeals is the part in between where the sale actually happens, at the kitchen table or by link, and it hooks into the rest. We set it up for you."
+        secondary={<a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost">Talk to us about setup</a>}
+        media={<GapFlow/>} stacked/>
       <section className="v2-sec white">
         <div className="v2-in">
           <Group title="Your CRM" sub="New leads land in ClearDeals. Signed deals go back with the agreement attached.">
@@ -3544,9 +3720,39 @@ function AIPage() {
   );
 }
 
+/* ═══════════════ /sales/pricing ═══════════════ */
+function PricingPage() {
+  return (
+    <>
+      <div className="cd-pricing-page"><Pricing/></div>
+      <V2FAQ/>
+      <V2Final/>
+    </>
+  );
+}
+
+/* One line on the main page pointing to /sales/pricing (the plans moved to their own page). */
+function PricingTeaser() {
+  return (
+    <section className="v2-sec white cd-price-teaser">
+      <div className="v2-in cd-int-band reveal">
+        <div>
+          <div className="eyebrow">Pricing</div>
+          <h2>Plans from $97/mo. Free for 14 days.</h2>
+          <p>Starter for one office and a small team, Pro for multiple offices, commercial and rentals. Every plan includes 10 document credits a month.</p>
+        </div>
+        <div className="cd-price-teaser-go">
+          <TrialButton cta="pricing_teaser"/>
+          <a href="/sales/pricing" className="v2-btn ghost">Compare plans</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const PAGE_TITLES = {
   'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox', reporting: 'Reporting',
-  integrations: 'Integrations', ai: 'ChatGPT + Claude',
+  integrations: 'Integrations', ai: 'ChatGPT + Claude', pricing: 'Pricing',
 };
 const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
 if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ClearDeals`;
@@ -3649,6 +3855,7 @@ function App() {
   const body = PAGE && PRODUCT_PAGES[PAGE] ? <ProductPage page={PAGE}/>
     : PAGE === 'integrations' ? <IntegrationsPage/>
     : PAGE === 'ai' ? <AIPage/>
+    : PAGE === 'pricing' ? <PricingPage/>
     : (
       <>
         <V2Hero/>
@@ -3660,7 +3867,7 @@ function App() {
         <V2Steps/>
         <V2Integrations/>
         <V2Results/>
-        <Pricing/>
+        <PricingTeaser/>
         <V2FAQ/>
         <V2Final/>
       </>
