@@ -2189,9 +2189,10 @@ function PrIco({kind}) {
   );
 }
 
-// "10 credits included every month" with an (i) that says what a credit buys.
-// Opens on hover, focus or tap; Escape or tapping away closes it.
-function CreditsIncluded() {
+// "250 credits a month · about 100 proposals" with an (i) that says what credits
+// buy. Opens on hover, focus or tap; Escape or tapping away closes it.
+// Mirrors the app's credit costs (treatprezi src/lib/credits.ts).
+function CreditsIncluded({credits, proposals}) {
   const [open, setOpen] = useState(false);
   const wrap = React.useRef(null);
   useEffect(() => {
@@ -2204,7 +2205,7 @@ function CreditsIncluded() {
   }, [open]);
   return (
     <>
-      <span className="pr-lead">10 credits</span> included every month
+      <span className="pr-lead">{credits} credits</span> a month · about {proposals} proposals
       <span className="pr-info-wrap" ref={wrap} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         <button
           type="button"
@@ -2219,12 +2220,13 @@ function CreditsIncluded() {
         </button>
         {open && (
           <span className="pr-info-pop" role="tooltip">
-            Credits pay for the custom documents you make for each customer. Unused credits carry over.
+            Credits pay for the custom documents you make for each customer. An average proposal uses about 2.5.
             <ul>
-              <li><b>Presentation · 1 credit</b> — made for every proposal you start</li>
+              <li><b>Presentation · 2 credits</b> — made for every proposal you start</li>
               <li><b>Agreement · 1 credit</b> — only when you generate one to close the deal</li>
               <li><b>Install document · 1 credit</b> — only when you generate one for the install</li>
             </ul>
+            Unused credits carry over for up to two months.
           </span>
         )}
       </span>
@@ -2313,7 +2315,7 @@ function Pricing() {
 
   const starterFeatures = [
     {kind:'head', text:"What's included"},
-    {kind:'yes',  text:<CreditsIncluded/>},
+    {kind:'yes',  text:<CreditsIncluded credits="250" proposals="100"/>},
     {kind:'yes',  text:<><span className="pr-lead">Residential</span> sales flow</>},
     {kind:'lim',  text:<><span className="pr-lead">1</span> office</>},
     {kind:'lim',  text:<>Up to <span className="pr-lead">5</span> users</>},
@@ -2324,7 +2326,7 @@ function Pricing() {
   ];
   const proFeatures = [
     {kind:'head', text:'Everything in Starter, plus'},
-    {kind:'yes',  text:<CreditsIncluded/>},
+    {kind:'plus', text:<CreditsIncluded credits="1,000" proposals="400"/>},
     {kind:'plus', text:<><span className="pr-lead">Unlimited</span> users</>},
     {kind:'plus', text:<><span className="pr-lead">Unlimited</span> offices</>},
     {kind:'plus', text:<><span className="pr-lead">Commercial</span> sales flow</>},
@@ -2418,7 +2420,7 @@ function Pricing() {
 
         <div className="pr-foot reveal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ink-muted)" strokeWidth="1.5"><circle cx="7" cy="7" r="6"/><path d="M7 5v3"/><circle cx="7" cy="9.5" r=".5" fill="var(--ink-muted)"/></svg>
-          <span>Every plan includes 10 credits a month. Need more? Credit packs start at 10 for $35, or turn on auto-reload and we'll add 10 for $35 whenever you run low. Credits never expire, and you can upgrade, downgrade or cancel any time.</span>
+          <span>Starter includes 250 credits a month (about 100 proposals), Pro 1,000 (about 400). The free trial includes 25 (about 10). Need more? Packs start at 50 credits for $25, or turn on auto-reload and we'll add 50 for $25 whenever you run low. Pack credits never expire, and you can upgrade, downgrade or cancel any time.</span>
         </div>
       </div>
     </section>
@@ -3739,7 +3741,7 @@ function PricingTeaser() {
         <div>
           <div className="eyebrow">Pricing</div>
           <h2>Plans from $97/mo. Free for 14 days.</h2>
-          <p>Starter for one office and a small team, Pro for multiple offices, commercial and rentals. Every plan includes 10 document credits a month.</p>
+          <p>Starter for one office and a small team, Pro for multiple offices, commercial and rentals. Starter covers about 100 proposals a month, Pro about 400.</p>
         </div>
         <div className="cd-price-teaser-go">
           <TrialButton cta="pricing_teaser"/>
