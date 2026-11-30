@@ -2226,7 +2226,7 @@ function CreditsIncluded({credits, proposals}) {
               <li><b>Agreement · 1 credit</b> — only when you generate one to close the deal</li>
               <li><b>Install document · 1 credit</b> — only when you generate one for the install</li>
             </ul>
-            Unused credits carry over for up to two months.
+            Plan credits refresh every month. Credits you buy never expire.
           </span>
         )}
       </span>
@@ -2420,7 +2420,7 @@ function Pricing() {
 
         <div className="pr-foot reveal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ink-muted)" strokeWidth="1.5"><circle cx="7" cy="7" r="6"/><path d="M7 5v3"/><circle cx="7" cy="9.5" r=".5" fill="var(--ink-muted)"/></svg>
-          <span>Starter includes 250 credits a month (about 100 proposals), Pro 1,000 (about 400). The free trial includes 25 (about 10). Need more? Packs start at 50 credits for $25, or turn on auto-reload and we'll add 50 for $25 whenever you run low. Pack credits never expire, and you can upgrade, downgrade or cancel any time.</span>
+          <span>Starter includes 250 credits a month (about 100 proposals), Pro 1,000 (about 400). The free trial includes 25 (about 10). Need more? Packs start at 50 credits for $25, or turn on auto-reload and we'll add 50 for $25 whenever you run low. Plan credits refresh monthly; pack credits never expire. Upgrade, downgrade or cancel any time.</span>
         </div>
       </div>
     </section>
