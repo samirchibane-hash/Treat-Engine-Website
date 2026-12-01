@@ -2686,7 +2686,7 @@ function V2Hero() {
   return (
     <header className="v2-hero">
       <span className="v2-badge">#1 proposal &amp; sales tool for water treatment dealers</span>
-      <h1 className="v2-hero-oneline">Stop losing water deals to <em>“we’ll think about it”</em></h1>
+      <h1>Stop losing water deals to<br/><em>“we’ll think about it”</em></h1>
       <p className="v2-hero-sub">Show the water results, the savings and the monthly payment, then get it signed before you leave.</p>
       <div className="v2-hero-ctas">
         <TrialButton cta="hero"/>
