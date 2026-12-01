@@ -2686,8 +2686,8 @@ function V2Hero() {
   return (
     <header className="v2-hero">
       <span className="v2-badge">#1 proposal &amp; sales tool for water treatment dealers</span>
-      <h1>Guided water proposals that<br/><em>close up to 30% more sales</em></h1>
-      <p className="v2-hero-sub">In a few clicks, pull the water quality report, lay out system and service options, visualize the savings, and handle financing, invoicing and signatures — whether you're closing at the kitchen table or remotely.</p>
+      <h1 className="v2-hero-oneline">Stop losing water deals to <em>“we’ll think about it”</em></h1>
+      <p className="v2-hero-sub">Show the water results, the savings and the monthly payment, then get it signed before you leave.</p>
       <div className="v2-hero-ctas">
         <TrialButton cta="hero"/>
       </div>
