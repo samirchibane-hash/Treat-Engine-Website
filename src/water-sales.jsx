@@ -3898,7 +3898,7 @@ const WHY_MOMENTS = [
   {icon: 'Send', eyebrow: 'By link', title: 'The same pitch, without the rep.',
     crm: 'A spouse who wasn’t home gets an emailed estimate. No story, no reasons, just a total.',
     cd: 'They get one link to your branded proposal: the presentation, their water, the options, monthly payments, then sign and pay a deposit from the couch.',
-    clip: 'remote/cd-remote', href: '/sales/remote'},
+    clip: 'remote/cd-remote', phone: true, href: '/sales/remote'},
   {icon: 'MessageSquareReply', eyebrow: 'After the appointment', title: 'Follow-up that still sells.',
     crm: '“Just checking in on that estimate.” A reminder that points back to a price they already said “let me think about it” to.',
     cd: 'Your follow-up text sends them back to the full proposal, so the pitch is still doing the work. You see when they open it and call while they’re looking.',
@@ -3914,7 +3914,7 @@ const WHY_FAQS = [
 
 /* Real-app clip that only downloads and plays while on screen (three on one page would
  * otherwise pull ~9 MB up front). Reduced motion keeps the poster. */
-function LazyClip({clip}) {
+function LazyClip({clip, phone}) {
   const ref = React.useRef(null);
   const reduced = usePrefersReducedMotion();
   useEffect(() => {
@@ -3927,11 +3927,22 @@ function LazyClip({clip}) {
     io.observe(v);
     return () => io.disconnect();
   }, [reduced]);
-  return (
-    <video ref={ref} poster={`/uploads/${clip}-poster.jpg`} muted loop playsInline preload="none" aria-hidden="true">
+  const video = (
+    <video ref={ref} className={phone ? 'cd-phone-clip' : undefined} poster={`/uploads/${clip}-poster.jpg`} muted loop playsInline preload="none" aria-hidden="true">
       <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
       <source src={`/uploads/${clip}.webm`} type="video/webm"/>
     </video>
+  );
+  if (!phone) return video;
+  // Homeowner's view: same iPhone frame as /sales/remote, so it reads as "on their phone".
+  return (
+    <div className="cd-phone why-phone">
+      <div className="cd-phone-status" aria-hidden="true">
+        <b>9:41</b><span className="cd-phone-notch"/>
+        <span className="cd-phone-icons"><i/><i/><i/><em/></span>
+      </div>
+      {video}
+    </div>
   );
 }
 
@@ -3967,7 +3978,7 @@ function WhyPage() {
           <div className="why-moments">
             {WHY_MOMENTS.map(m => (
               <article className="why-moment reveal" key={m.eyebrow}>
-                <a href={m.href} className="why-shot" aria-label={`See ${m.eyebrow.toLowerCase()} in ClearDeals`}><LazyClip clip={m.clip}/></a>
+                <a href={m.href} className={`why-shot${m.phone ? ' phone' : ''}`} aria-label={`See ${m.eyebrow.toLowerCase()} in ClearDeals`}><LazyClip clip={m.clip} phone={m.phone}/></a>
                 <div className="why-moment-copy">
                   <span className="why-eyebrow"><Ic n={m.icon} size={14}/>{m.eyebrow}</span>
                   <h3>{m.title}</h3>
