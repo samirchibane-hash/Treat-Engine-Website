@@ -2446,7 +2446,7 @@ function Footer() {
           <div className="footer-col">
             <h4>ClearDeals</h4>
             <a href="/sales/integrations">Integrations</a>
-            <a href="/sales/ai">ChatGPT + Claude</a>
+            <a href="/sales/ai">ChatGPT, Claude + Grok</a>
             <a href="/sales/pricing">Pricing</a>
             <a href={trialHref('footer')} onClick={() => onTrialClick('footer')}>{CTA.start}</a>
           </div>
@@ -2497,7 +2497,7 @@ function V2Head({eyebrow, l1, l2, sub, center, dark}) {
 
 /* ═══════════════ ClearDeals site nav ═══════════════
  * Product ▾ opens a mega menu (Close-style icon rows with one-line descriptions,
- * plus an iClosed-style featured strip). Integrations, ChatGPT + Claude and
+ * plus an iClosed-style featured strip). Integrations, AI assistants and
  * Pricing are plain links. Phones get a full-height panel with the same items.
  * Hover opens on desktop (with a short close delay so the pointer can travel),
  * click/Enter toggles, Escape closes and returns focus to the trigger. */
@@ -2509,7 +2509,7 @@ const PRODUCT_MENU = [
 ];
 const NAV_LINKS = [
   {href: '/sales/integrations', label: 'Integrations'},
-  {href: '/sales/ai',           label: 'ChatGPT + Claude'},
+  {href: '/sales/ai',           label: 'AI assistants'},
   {href: '/sales/pricing',      label: 'Pricing'},
 ];
 
@@ -3513,21 +3513,19 @@ function IntegrationsPage() {
   );
 }
 
-/* ═══════════════ /sales/ai — ChatGPT + Claude ═══════════════
- * Not shipped yet: the page says "Coming soon" and only lists AI that exists today
- * (pitch coaching, the in-app help assistant) as available. The hero is an
- * illustrative loop (sample customers and figures, like the rest of the scene
- * library): a question types itself into Claude / ChatGPT / Gemini, ClearDeals
- * looks it up, and a results card lands row by row. Update when the connector ships. */
+/* ═══════════════ /sales/ai — ChatGPT, Claude + Grok ═══════════════
+ * Live since 2026-11-30: the ClearDeals MCP server (app repo: supabase/functions/mcp,
+ * tools in _shared/mcp/). Dealers connect ChatGPT, Claude or Grok from Settings →
+ * Integrations by signing in (OAuth); admins and managers only. Every claim on this
+ * page maps to a real tool: pipeline questions (search_deals, get_deal,
+ * pipeline_report, list_appointments) and catalog setup (products, Brand Library,
+ * add-ons, packages, maintenance plans, discounts), whose writes preview first and
+ * save only after the user agrees. The hero is an illustrative loop with sample
+ * customers and figures, like the rest of the scene library. */
 const AI_BRANDS = [
-  {key: 'claude',  name: 'Claude',     icon: 'claude',        color: '#D97757'},
   {key: 'chatgpt', name: 'ChatGPT',    icon: 'openai',        color: '#0f0f0f'},
-  {key: 'gemini',  name: 'Gemini',     icon: 'googlegemini',  color: '#8E75B2'},
-  {key: 'perplexity', name: 'Perplexity', icon: 'perplexity', color: '#1FB8CD'},
-  {key: 'meta',    name: 'Meta AI',    icon: 'meta',          color: '#0467DF'},
-  {key: 'zapier',  name: 'Zapier',     icon: 'zapier',        color: '#FF4F00'},
-  {key: 'make',    name: 'Make',       icon: 'make',          color: '#6D00CC'},
-  {key: 'n8n',     name: 'n8n',        icon: 'n8n',           color: '#EA4B71'},
+  {key: 'claude',  name: 'Claude',     icon: 'claude',        color: '#D97757'},
+  {key: 'grok',    name: 'Grok',       icon: 'grok',          color: '#0f0f0f'},
 ];
 const aiBrand = (key) => AI_BRANDS.find(b => b.key === key);
 
@@ -3550,17 +3548,17 @@ const AI_SCENES = [
     ],
   },
   {
-    brand: 'chatgpt', q: 'Who opened their proposal but hasn’t signed?', step: 'Checking proposal views',
-    title: 'Opened, not signed', total: '3 customers · $19,640',
-    cols: ['Customer', 'Last opened', 'Value', 'Rep'],
+    brand: 'chatgpt', q: 'Raise every RO system 5% and show me first.', step: 'Checking your catalog',
+    title: 'Price changes · preview', total: 'Nothing saved until you say yes',
+    cols: ['Product', 'Change', 'New price', 'Was'], plainLast: true,
     rows: [
-      ['Dana Whitfield', 'Softener + RO', ['Tuesday · 2 views', 'blue'], '$7,898', 'Maria'],
-      ['Marcus Hale', 'Whole-home filter', ['Monday', 'blue'], '$6,450', 'Tyler'],
-      ['Ben Carter', 'Drinking water RO', ['Yesterday', 'blue'], '$5,292', 'Jake'],
+      ['Drinking Water RO', 'Under sink', ['+5%', 'green'], '$1,889', '$1,799'],
+      ['RO + Remineralizer', 'Under sink', ['+5%', 'green'], '$2,309', '$2,199'],
+      ['Whole-home RO', 'Whole home', ['+5%', 'green'], '$8,399', '$7,999'],
     ],
   },
   {
-    brand: 'gemini', q: 'How did my reps do this month?', step: 'Reading the leaderboard',
+    brand: 'grok', q: 'How did my reps do this month?', step: 'Running your pipeline report',
     title: 'November leaderboard', total: '14 deals · $48,920',
     cols: ['Rep', 'Close rate', 'Revenue', 'Deals'],
     rows: [
@@ -3646,7 +3644,9 @@ function AiChatDemo() {
                   <span className="ai-name"><b>{name}</b><small>{sub}</small></span>
                   <span><em className={`ai-pill ${tone}`}>{pill}</em></span>
                   <span className="ai-val">{value}</span>
-                  <span className="ai-owner"><i>{owner.slice(0, 1)}</i>{owner}</span>
+                  {sc.plainLast
+                    ? <span className="ai-owner ai-was">{owner}</span>
+                    : <span className="ai-owner"><i>{owner.slice(0, 1)}</i>{owner}</span>}
                 </div>
               );
             })}
@@ -3669,7 +3669,7 @@ function AiLogoRow() {
       {AI_BRANDS.map(b => (
         <span className="ai-logo" key={b.key}><span className="ai-logo-ic"><AiMark brand={b} size={20}/></span>{b.name}</span>
       ))}
-      <span className="ai-logo ai-logo-any">+ any AI app with connectors</span>
+      <span className="ai-logo ai-logo-any">+ any AI app that supports MCP connectors</span>
     </div>
   );
 }
@@ -3678,12 +3678,12 @@ function AIPage() {
   return (
     <>
       <header className="ai-hero">
-        <span className="cd-eyebrow"><Ic n="Sparkles" size={15}/>ChatGPT + Claude<i className="cd-soon">Coming soon</i></span>
+        <span className="cd-eyebrow"><Ic n="Sparkles" size={15}/>ChatGPT · Claude · Grok<i className="cd-soon">New</i></span>
         <h1>Ask your AI about your deals.<br/><em>ClearDeals answers.</em></h1>
-        <p>Connect ClearDeals to Claude, ChatGPT, Gemini and more. Ask in plain English who’s closing, who opened their proposal, and how your reps are doing. The answer comes straight from your pipeline.</p>
+        <p>Connect ClearDeals to ChatGPT, Claude or Grok. Ask in plain English who’s closing and how your reps are doing, or have it set up your products, prices, packages and discounts. Answers come straight from your pipeline, and it shows you every change before anything is saved.</p>
         <div className="v2-hero-ctas">
           <TrialButton cta="page_chatgpt_claude"/>
-          <a href="mailto:Info@TreatLeads.com?subject=ClearDeals%20%2B%20ChatGPT%2FClaude%20early%20access" className="v2-btn ghost">Get early access</a>
+          <a href="#connect" className="v2-btn ghost">How to connect</a>
         </div>
         <div className="cd-hero-meta">{TRIAL_LINE} · Cancel anytime</div>
         <div className="ai-stage"><AiChatDemo/></div>
@@ -3693,13 +3693,13 @@ function AIPage() {
 
       <section className="v2-sec white">
         <div className="v2-in">
-          <V2Head center eyebrow="What you can ask" l1="Your whole pipeline," l2="one question away."/>
+          <V2Head center eyebrow="Ask about your pipeline" l1="Your whole pipeline," l2="one question away."/>
           <div className="cd-points">
             {[
-              ['Target', 'Who should I call today?', 'Customers who opened a proposal, or whose financing came back, and haven’t signed.'],
-              ['TrendingUp', 'What’s closing this month?', 'Open proposals with their stage, value and rep, sorted by what’s likely to close.'],
-              ['Trophy', 'How are my reps doing?', 'Revenue, deals and close rate by rep for any month, quarter or year.'],
-              ['MessageSquare', 'Write my follow-up', 'Draft a text or email for a customer using what’s already in their proposal.'],
+              ['Target', 'Who should I follow up with?', 'Open proposals that haven’t moved in a week, with the customer, value and rep.'],
+              ['TrendingUp', 'What’s closing this month?', 'Open deals by stage, with what was quoted and how they’re paying.'],
+              ['Trophy', 'How are my reps doing?', 'New deals, closed deals, revenue and close rate by rep, for any month or year.'],
+              ['CalendarDays', 'Prep me for my appointment', 'The customer, what was quoted, notes, agreement and invoices, plus questions to ask.'],
             ].map(([icon, title, text]) => (
               <div className="cd-point reveal" key={title}><span className="cd-point-ic"><Ic n={icon} size={20}/></span><h3>{title}</h3><p>{text}</p></div>
             ))}
@@ -3709,7 +3709,40 @@ function AIPage() {
 
       <section className="v2-sec cream">
         <div className="v2-in">
-          <V2Head center eyebrow="Available today" l1="AI that’s already" l2="inside ClearDeals."/>
+          <V2Head center eyebrow="Set up by chat" l1="Tell it what you sell." l2="It builds your catalog."/>
+          <div className="cd-points">
+            {[
+              ['Library', 'Add products in seconds', '“Add the Clack WS1 softeners at $2,499.” It pulls photos and details from the Brand Library and prices them.'],
+              ['Tag', 'Change prices in bulk', '“Raise every RO system 5%.” Retail, install and rental prices, red lines and sizes.'],
+              ['Package', 'Build packages and add-ons', '“Make Good, Better, Best packages with the UV light included in Best.”'],
+              ['BadgePercent', 'Plans and discounts', 'Maintenance plan rates, and discounts like $300 off softeners through January.'],
+            ].map(([icon, title, text]) => (
+              <div className="cd-point reveal" key={title}><span className="cd-point-ic"><Ic n={icon} size={20}/></span><h3>{title}</h3><p>{text}</p></div>
+            ))}
+          </div>
+          <p className="ai-trust reveal"><Ic n="ShieldCheck" size={18}/><span><b>You approve every change.</b> It shows the exact before and after, saves only when you say yes, never deletes anything, and proposals already sent keep their prices.</span></p>
+        </div>
+      </section>
+
+      <section className="v2-sec white" id="connect">
+        <div className="v2-in">
+          <V2Head center eyebrow="How to connect" l1="Connected in" l2="about two minutes."/>
+          <div className="cd-points cd-points-3">
+            {[
+              ['1', 'Pick your AI', 'In ClearDeals, open Settings → Integrations and choose ChatGPT, Claude or Grok.'],
+              ['2', 'Add ClearDeals to it', 'Paste the ClearDeals link into your AI app’s connectors. No API keys to copy.'],
+              ['3', 'Sign in and allow', 'Log in to ClearDeals, click Allow access, and start asking.'],
+            ].map(([n, title, text]) => (
+              <div className="cd-point reveal" key={n}><span className="cd-point-ic ai-step-n">{n}</span><h3>{title}</h3><p>{text}</p></div>
+            ))}
+          </div>
+          <p className="ai-fine">Owners, admins and managers can connect. Custom connectors may need a paid plan of your AI app. Disconnect any time in Settings.</p>
+        </div>
+      </section>
+
+      <section className="v2-sec cream">
+        <div className="v2-in">
+          <V2Head center eyebrow="Also built in" l1="More AI" l2="inside ClearDeals."/>
           <div className="cd-points cd-points-2">
             <div className="cd-point reveal"><span className="cd-point-ic"><Ic n="Mic" size={20}/></span><h3>AI pitch coaching</h3><p>Record the appointment. AI transcribes it, scores the pitch and lists next steps in about 30 seconds.</p></div>
             <div className="cd-point reveal"><span className="cd-point-ic"><Ic n="LifeBuoy" size={20}/></span><h3>Ask for help, any time</h3><p>Stuck on a setting? Ask the built-in assistant in plain English and it walks you to the right screen.</p></div>
@@ -3754,7 +3787,7 @@ function PricingTeaser() {
 
 const PAGE_TITLES = {
   'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox', reporting: 'Reporting',
-  integrations: 'Integrations', ai: 'ChatGPT + Claude', pricing: 'Pricing',
+  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing',
 };
 const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
 if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ClearDeals`;
