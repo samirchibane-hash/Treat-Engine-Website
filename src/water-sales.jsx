@@ -3877,6 +3877,7 @@ const NO = null;   // "Not built in" (water-specific rows only)
 const WHY_ROWS = [
   {label: 'Built for', cd: 'Water treatment dealers, and nothing else',
     st: 'HVAC, plumbing and electrical', ghl: 'Marketing agencies and lead nurture', hcp: 'Home service trades in general'},
+  {group: 'What the homeowner experiences'},
   {label: 'What the homeowner sees in the home', cd: 'A guided presentation on a tablet: their water, the fix, the savings, then options, financing and a signature',
     st: 'A good / better / best estimate on a tablet', ghl: 'A proposal or estimate document', hcp: 'A good / better / best estimate (Sales Proposal Tool)'},
   {label: 'Their water test + local water data', cd: 'Your test results and EPA data for their ZIP, right in the proposal',
@@ -3887,6 +3888,14 @@ const WHY_ROWS = [
     st: 'An online estimate to review and approve', ghl: 'A document to sign and pay', hcp: 'An online estimate to approve'},
   {label: 'After the appointment', cd: 'The whole presentation stays with them to reread, compare, finance and sign. You see when they open it',
     st: 'Follow-up messages that point back to the estimate', ghl: 'Automated follow-up campaigns (its strength)', hcp: 'Follow-up messages that point back to the estimate'},
+  {group: 'Running your sales team'},
+  {label: 'Pricing guardrails', cd: 'Set a red line per product. Reps price above it and can’t go under',
+    st: 'Price-edit permissions and minimum margins', ghl: 'Products and price lists', hcp: 'Price book; techs can edit line-item prices'},
+  {label: 'Record and coach the pitch', cd: 'One tap to record on the tablet, then an AI transcript and coaching notes on the deal',
+    st: 'Field Pro recording and AI coaching (top-tier plan)', ghl: 'Phone-call recording, not in the home', hcp: 'No in-home pitch recording'},
+  {label: 'Roll out add-ons and maintenance plans', cd: 'Add it once and every rep offers it on the next deal. Plans priced per system, billed on their own link',
+    st: 'Price book add-ons and memberships', ghl: 'Recurring products and payment links', hcp: 'Price book add-ons and service plans'},
+  {group: null},
   {label: 'Works alongside it', cd: 'Leads come in from your CRM, signed deals go back. We connect it for you', st: '—', ghl: '—', hcp: '—'},
 ];
 
@@ -3996,7 +4005,7 @@ function WhyPage() {
       <section className="v2-sec cream" id="compare">
         <div className="v2-in">
           <V2Head center eyebrow="Side by side" l1="ClearDeals vs. ServiceTitan," l2="GoHighLevel and Housecall Pro."
-            sub="Compared on what the homeowner experiences. Not on funnels, dispatch or marketing, where those tools do the job well."/>
+            sub="Compared on what the homeowner experiences and on running a water sales team. Not on funnels, dispatch or marketing, where those tools do the job well."/>
           <div className="why-table-wrap" tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways on small screens">
             <table className="why-table">
               <thead>
@@ -4007,7 +4016,10 @@ function WhyPage() {
                 </tr>
               </thead>
               <tbody>
-                {WHY_ROWS.map(row => (
+                {WHY_ROWS.map((row, k) => 'group' in row ? (
+                  row.group ? <tr key={'g' + k} className="why-group"><th colSpan={2 + RIVALS.length} scope="colgroup">{row.group}</th></tr>
+                    : <tr key={'g' + k} className="why-group why-group-end" aria-hidden="true"><td colSpan={2 + RIVALS.length}/></tr>
+                ) : (
                   <tr key={row.label}>
                     <th scope="row">{row.label}</th>
                     <td className="why-cd-col"><WhyCell v={row.cd} cd/></td>

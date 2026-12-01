@@ -537,3 +537,7 @@ b.cd-lb-num{color:#0f1c2e;min-width:72px;}
 .why-phone .cd-phone-icons em{width:18px;height:9px;}
 .why-shot.phone video.cd-phone-clip{aspect-ratio:690/1494;object-fit:cover;object-position:top;border-radius:0 0 31px 31px;}
 @media (max-width:900px){ .why-shot.phone .why-phone{width:220px;} }
+/* /sales/why table: section labels ("What the homeowner experiences" / "Running your sales team") */
+.why-table tr.why-group th{padding:22px 18px 10px;background:var(--cream);font:700 12px/1 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark);border-top:1px solid var(--cream-dark);}
+.why-table tr.why-group-end td{padding:0;height:10px;background:var(--cream);border-top:1px solid var(--cream-dark);}
+.why-table tr.why-group + tr th,.why-table tr.why-group + tr td{border-top:0;}
