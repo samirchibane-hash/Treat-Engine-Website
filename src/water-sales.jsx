@@ -2462,6 +2462,7 @@ function Footer() {
           </div>
           <div className="footer-col">
             <h4>ClearDeals</h4>
+            <a href="/sales/why">Why ClearDeals</a>
             <a href="/sales/integrations">Integrations</a>
             <a href="/sales/ai">ChatGPT, Claude + Grok</a>
             <a href="/sales/pricing">Pricing</a>
@@ -2533,9 +2534,14 @@ const RESOURCE_TABS = [
   {id: 'help',       icon: 'LifeBuoy',   title: 'Help Articles',    sub: 'Step-by-step answers for every screen'},
 ];
 const RESOURCES_MENU = RESOURCE_TABS.map(t => ({...t, href: '/sales/resources#' + t.id}));
+/* Platform rows sit under the four product pages in the Product menu (Integrations answers
+ * "does it work with my CRM?", so it stays one click from every page). */
+const PLATFORM_MENU = [
+  {href: '/sales/integrations', icon: 'Plug',     title: 'Integrations',           sub: 'Works with ServiceTitan, GoHighLevel and more'},
+  {href: '/sales/ai',           icon: 'Sparkles', title: 'ChatGPT, Claude + Grok', sub: 'Ask your AI about your deals'},
+];
 const NAV_LINKS = [
-  {href: '/sales/integrations', label: 'Integrations'},
-  {href: '/sales/ai',           label: 'AI assistants'},
+  {href: '/sales/why', label: 'Why ClearDeals'},
 ];
 const NAV_END = [{href: '/sales/pricing', label: 'Pricing'}];
 
@@ -2591,7 +2597,7 @@ function CDNav() {
   const hoverClose = () => { clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setOpen(null), 160); };
   // The pointer's hover already opened it; a click a moment later must not close it again.
   const toggle = (k) => setOpen(o => (o === k && Date.now() - hoverAt.current < 500) ? k : (o === k ? null : k));
-  const productActive = PRODUCT_MENU.some(m => m.href === path);
+  const productActive = [...PRODUCT_MENU, ...PLATFORM_MENU].some(m => m.href === path);
   const resourcesActive = path === '/sales/resources';
 
   const menu = (k, label, active, wide, children) => (
@@ -2635,6 +2641,10 @@ function CDNav() {
               <div className="cd-mega-grid">
                 {PRODUCT_MENU.map(m => <MegaItem key={m.href} m={m} on={m.href === path}/>)}
               </div>
+              <div className="cd-mega-eyebrow cd-mega-sub">Platform</div>
+              <div className="cd-mega-grid">
+                {PLATFORM_MENU.map(m => <MegaItem key={m.href} m={m} on={m.href === path}/>)}
+              </div>
               <a href="/sales#demo" className="cd-mega-feature">
                 <img src="/uploads/hero/cleardeals-hero-poster.jpg" alt="" loading="lazy"/>
                 <span>
@@ -2664,7 +2674,7 @@ function CDNav() {
       <div id="cd-mobile" className={`cd-mobile${mobile ? ' open' : ''}`} hidden={!mobile}>
         <div className="cd-mobile-label">Product</div>
         <div className="cd-mobile-sub">
-          {PRODUCT_MENU.map(m => <MegaItem key={m.href} m={m} on={m.href === path}/>)}
+          {[...PRODUCT_MENU, ...PLATFORM_MENU].map(m => <MegaItem key={m.href} m={m} on={m.href === path}/>)}
         </div>
         <a href="/sales" className="cd-mobile-row" onClick={() => setMobile(false)}>Overview</a>
         {[...NAV_LINKS, ...NAV_END].map(l => <a key={l.href} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
@@ -2882,6 +2892,7 @@ function V2Compare() {
           </div>
         </div>
         <div className="v2-center-cta"><TrialButton cta="compare" label={CTA.start}/></div>
+        <div className="why-cmp-link"><a href="/sales/why#compare">See how we compare to ServiceTitan, GoHighLevel and Housecall Pro →</a></div>
       </div>
     </section>
   );
@@ -3142,18 +3153,18 @@ function V2Results() {
   );
 }
 
-function V2FAQ() {
+function V2FAQ({items = FAQS, l2 = 'ClearDeals.'}) {
   const [open, setOpen] = useState(0);
   return (
     <section className="v2-sec cream" id="faq">
       <div className="v2-in v2-faq">
         <div className="v2-faq-left">
-          <V2Head eyebrow="Common questions" l1="Questions about" l2="ClearDeals."/>
+          <V2Head eyebrow="Common questions" l1="Questions about" l2={l2}/>
           <p>Still deciding? See it run with your own catalog and pricing.</p>
           <a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost" style={{padding:'11px 18px',fontSize:14}}>Book a 30-min demo →</a>
         </div>
         <div className="faq-list">
-          {FAQS.map((f, i) => (
+          {items.map((f, i) => (
             <div key={i} className={`faq-item ${open === i ? 'open' : ''}`}>
               <div className="faq-q" onClick={() => setOpen(open === i ? null : i)}>
                 <span className="faq-q-text">{f.q}</span>
@@ -3852,6 +3863,161 @@ function PricingTeaser() {
   );
 }
 
+/* ═══════════════ /sales/why — ClearDeals vs. ServiceTitan, GoHighLevel, Housecall Pro ═══════════════
+ * Positioning: those tools run the business (leads, scheduling, dispatch, nurture) and we don't
+ * compete there. We win on what the HOMEOWNER experiences: in the home, by link, and after the
+ * appointment. Competitor cells say what each tool does offer (checked against their public help
+ * docs, Dec 2026); "Not built in" is only used for water-specific features. Keep it that way. */
+const RIVALS = [
+  {key: 'st',  name: 'ServiceTitan',  logo: '/uploads/integrations/servicetitan.svg'},
+  {key: 'ghl', name: 'GoHighLevel',   logo: '/uploads/integrations/highlevel.svg'},
+  {key: 'hcp', name: 'Housecall Pro', logo: '/uploads/integrations/housecall-pro.webp', dim: true},
+];
+const NO = null;   // "Not built in" (water-specific rows only)
+const WHY_ROWS = [
+  {label: 'Built for', cd: 'Water treatment dealers, and nothing else',
+    st: 'HVAC, plumbing and electrical', ghl: 'Marketing agencies and lead nurture', hcp: 'Home service trades in general'},
+  {label: 'What the homeowner sees in the home', cd: 'A guided presentation on a tablet: their water, the fix, the savings, then options, financing and a signature',
+    st: 'A good / better / best estimate on a tablet', ghl: 'A proposal or estimate document', hcp: 'A good / better / best estimate (Sales Proposal Tool)'},
+  {label: 'Their water test + local water data', cd: 'Your test results and EPA data for their ZIP, right in the proposal',
+    st: NO, ghl: NO, hcp: NO},
+  {label: 'What bad water costs them, and the savings', cd: 'Monthly comparison and a 20-year cost chart, built from their numbers',
+    st: NO, ghl: NO, hcp: NO},
+  {label: 'What a remote homeowner gets', cd: 'One branded link they walk through: presentation, water results, options, financing, sign and pay',
+    st: 'An online estimate to review and approve', ghl: 'A document to sign and pay', hcp: 'An online estimate to approve'},
+  {label: 'After the appointment', cd: 'The whole presentation stays with them to reread, compare, finance and sign. You see when they open it',
+    st: 'Follow-up messages that point back to the estimate', ghl: 'Automated follow-up campaigns (its strength)', hcp: 'Follow-up messages that point back to the estimate'},
+  {label: 'Works alongside it', cd: 'Leads come in from your CRM, signed deals go back. We connect it for you', st: '—', ghl: '—', hcp: '—'},
+];
+
+const WHY_MOMENTS = [
+  {icon: 'Tablet', eyebrow: 'In the home', title: 'A presentation, not a price sheet.',
+    crm: 'The rep opens an estimate. The homeowner sees line items and three prices, and starts doing math.',
+    cd: 'The rep walks them through their own water results, what it’s costing them, the system that fixes it and the savings. Then options, financing and a signature, on the same tablet.',
+    clip: 'in-home/cd-in-home', href: '/sales/in-home'},
+  {icon: 'Send', eyebrow: 'By link', title: 'The same pitch, without the rep.',
+    crm: 'A spouse who wasn’t home gets an emailed estimate. No story, no reasons, just a total.',
+    cd: 'They get one link to your branded proposal: the presentation, their water, the options, monthly payments, then sign and pay a deposit from the couch.',
+    clip: 'remote/cd-remote', href: '/sales/remote'},
+  {icon: 'MessageSquareReply', eyebrow: 'After the appointment', title: 'Follow-up that still sells.',
+    crm: '“Just checking in on that estimate.” A reminder that points back to a price they already said “let me think about it” to.',
+    cd: 'Your follow-up text sends them back to the full proposal, so the pitch is still doing the work. You see when they open it and call while they’re looking.',
+    clip: 'inbox/cd-inbox', href: '/sales/inbox'},
+];
+
+const WHY_FAQS = [
+  {q: 'Do we have to leave ServiceTitan, GoHighLevel or Housecall Pro?', a: 'No. Keep running your leads, scheduling, dispatch and marketing where they are. ClearDeals handles the sale itself: the appointment, the proposal link and the follow-up. Leads come in from your CRM and signed deals go back to it, and we set up the connection for you.'},
+  {q: 'ServiceTitan and Housecall Pro already show good / better / best options. What’s different?', a: 'Options are the last step of a water sale, not the whole thing. Homeowners buy when they see what’s in their water, what it’s costing them and what they save. ClearDeals puts their test results, local water data, a savings comparison and your branded presentation in front of the options, in the home and in the link you send.'},
+  {q: 'Isn’t this just another CRM?', a: 'No. ClearDeals doesn’t try to replace your CRM’s funnels, campaigns or dispatch board. It’s the proposal, signature, financing and payment piece that CRMs leave as a generic estimate.'},
+  {q: 'How long does it take to get running?', a: 'Most dealers send their first proposal the day they sign up. Import your equipment from our brand catalog, add your logo, and your presentation and agreement are branded for you.'},
+];
+
+/* Real-app clip that only downloads and plays while on screen (three on one page would
+ * otherwise pull ~9 MB up front). Reduced motion keeps the poster. */
+function LazyClip({clip}) {
+  const ref = React.useRef(null);
+  const reduced = usePrefersReducedMotion();
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || reduced || !('IntersectionObserver' in window)) return;
+    v.muted = true; v.setAttribute('muted', '');
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+    }, {threshold: 0.35});
+    io.observe(v);
+    return () => io.disconnect();
+  }, [reduced]);
+  return (
+    <video ref={ref} poster={`/uploads/${clip}-poster.jpg`} muted loop playsInline preload="none" aria-hidden="true">
+      <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
+      <source src={`/uploads/${clip}.webm`} type="video/webm"/>
+    </video>
+  );
+}
+
+function WhyCell({v, cd}) {
+  if (v === NO) return <span className="why-no"><i aria-hidden="true">–</i>Not built in</span>;
+  if (cd) return <span className="why-yes"><i aria-hidden="true">✓</i>{v}</span>;
+  return <span>{v}</span>;
+}
+
+function WhyPage() {
+  return (
+    <>
+      <header className="ai-hero why-hero">
+        <span className="cd-eyebrow"><Ic n="Scale" size={15}/>Why ClearDeals</span>
+        <h1>Your CRM runs the business.<br/><em>ClearDeals wins the sale.</em></h1>
+        <p>ServiceTitan, GoHighLevel and Housecall Pro are great at leads, scheduling and follow-up campaigns. None of them were built for the hour at a homeowner’s kitchen table, or the week after it. That’s the part ClearDeals does.</p>
+        <div className="v2-hero-ctas">
+          <TrialButton cta="page_why"/>
+          <a href="#compare" className="v2-btn ghost">See the comparison</a>
+        </div>
+        <div className="cd-hero-meta">{TRIAL_LINE} · Works with the CRM you already have</div>
+        <div className="why-keep">
+          <span>Keep your</span>
+          {RIVALS.map(r => <img key={r.key} src={r.logo} alt={r.name} loading="lazy" className={r.dim ? 'dim' : ''}/>)}
+          <span>Add the sale.</span>
+        </div>
+      </header>
+
+      <section className="v2-sec white">
+        <div className="v2-in">
+          <V2Head center eyebrow="Where deals are won or lost" l1="Three moments your CRM" l2="hands the homeowner a price."
+            sub="Most water deals aren’t lost on price. They’re lost when the homeowner gets a number without the reason behind it."/>
+          <div className="why-moments">
+            {WHY_MOMENTS.map(m => (
+              <article className="why-moment reveal" key={m.eyebrow}>
+                <a href={m.href} className="why-shot" aria-label={`See ${m.eyebrow.toLowerCase()} in ClearDeals`}><LazyClip clip={m.clip}/></a>
+                <div className="why-moment-copy">
+                  <span className="why-eyebrow"><Ic n={m.icon} size={14}/>{m.eyebrow}</span>
+                  <h3>{m.title}</h3>
+                  <div className="why-vs">
+                    <div className="why-old"><b>In a typical CRM</b><p>{m.crm}</p></div>
+                    <div className="why-new"><b>In ClearDeals</b><p>{m.cd}</p></div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="v2-sec cream" id="compare">
+        <div className="v2-in">
+          <V2Head center eyebrow="Side by side" l1="ClearDeals vs. ServiceTitan," l2="GoHighLevel and Housecall Pro."
+            sub="Compared on what the homeowner experiences. Not on funnels, dispatch or marketing, where those tools do the job well."/>
+          <div className="why-table-wrap" tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways on small screens">
+            <table className="why-table">
+              <thead>
+                <tr>
+                  <th scope="col"><span className="sr-only">Feature</span></th>
+                  <th scope="col" className="why-cd-col"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals"/></th>
+                  {RIVALS.map(r => <th scope="col" key={r.key}><img src={r.logo} alt={r.name} loading="lazy" className={r.dim ? 'dim' : ''}/></th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {WHY_ROWS.map(row => (
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
+                    <td className="why-cd-col"><WhyCell v={row.cd} cd/></td>
+                    {RIVALS.map(r => <td key={r.key}><WhyCell v={row[r.key]}/></td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="why-fine">Based on each company’s public product pages and help docs, December 2026. Features vary by plan. ServiceTitan, HighLevel and Housecall Pro are trademarks of their owners; ClearDeals isn’t affiliated with them.</p>
+          <div className="v2-center-cta"><TrialButton cta="why_table" label={CTA.start}/></div>
+        </div>
+      </section>
+
+      <V2Results/>
+      <V2FAQ items={WHY_FAQS} l2="switching to ClearDeals."/>
+      <V2Final/>
+    </>
+  );
+}
+
 /* ═══════════════ /sales/resources ═══════════════
  * One page, three tabs (Video Tutorials · Dev & API Docs · Help Articles), driven by the URL
  * hash so the Resources menu can deep-link (#videos, #developers, #help, #help/<article-id>).
@@ -4071,7 +4237,7 @@ function ResourcesPage() {
 
 const PAGE_TITLES = {
   'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox', reporting: 'Reporting',
-  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing', resources: 'Resources',
+  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing', resources: 'Resources', why: 'Why ClearDeals',
 };
 const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
 if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ClearDeals`;
@@ -4176,6 +4342,7 @@ function App() {
     : PAGE === 'ai' ? <AIPage/>
     : PAGE === 'pricing' ? <PricingPage/>
     : PAGE === 'resources' ? <ResourcesPage/>
+    : PAGE === 'why' ? <WhyPage/>
     : (
       <>
         <V2Hero/>
