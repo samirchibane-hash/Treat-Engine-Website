@@ -65,6 +65,7 @@
     { "src": "/termsofservice",        "dest": "/terms-of-service.html" },
     { "src": "/blog/water-treatment-sales-follow-up-customer-proposal-link", "status": 301, "headers": { "Location": "/blog/interactive-proposals-for-water-treatment-sales" } },
     { "src": "/blog/cleardeals-fall-2026-texting-calendar-deal-board", "dest": "/blog/cleardeals-fall-2026-texting-calendar-deal-board.html" },
+    { "src": "/blog/cleardeals-november-2026-chatgpt-claude-grok", "dest": "/blog/cleardeals-november-2026-chatgpt-claude-grok.html" },
     { "src": "/blog/presentation-styles-for-water-treatment-proposals", "dest": "/blog/presentation-styles-for-water-treatment-proposals.html" },
     { "src": "/blog/why-water-reps-hear-well-think-about-it", "dest": "/blog/why-water-reps-hear-well-think-about-it.html" },
     { "src": "/blog/interactive-proposals-for-water-treatment-sales", "dest": "/blog/interactive-proposals-for-water-treatment-sales.html" },
