@@ -68,6 +68,23 @@ function TrialButton({cta, label = CTA.try, className = 'v2-btn primary', extra,
   a.addEventListener('click', () => onTrialClick('sticky'));
 })();
 
+// Phones: the sticky bar stays hidden until the whole hero (incl. the demo clip) has
+// scrolled off the top. Pages with no hero show it once the page has rendered.
+(() => {
+  const root = document.getElementById('root');
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const hero = document.querySelector('.v2-hero, .cd-hero');
+    const on = hero ? hero.getBoundingClientRect().bottom <= 0 : !!(root && root.firstElementChild);
+    document.body.classList.toggle('sticky-cta-on', on);
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  ['scroll', 'resize', 'popstate'].forEach(e => window.addEventListener(e, schedule, {passive: true}));
+  if (root && window.MutationObserver) new MutationObserver(schedule).observe(root, {childList: true, subtree: true});
+  schedule();
+})();
+
 function useReveal() {
   useEffect(() => {
     const obs = new IntersectionObserver(entries => {
@@ -2642,10 +2659,24 @@ function CDNav() {
  * Puronics softener + RO with an add-on → care plan → Guided Proposal → costs & savings. Muted,
  * looping, no controls; reduced-motion visitors get the first frame as a still. */
 function HeroClip() {
-  const reduced = usePrefersReducedMotion();
+  // Always autoplays, phones included (same as desktop). iOS only autoplays when the
+  // `muted` ATTRIBUTE is present, and React sets it as a property only, so we set both
+  // and call play(). Low Power Mode still blocks it: retry on the first touch/scroll.
+  const ref = React.useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    const tryPlay = () => { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+    tryPlay();
+    const evts = ['touchstart', 'scroll', 'click'];
+    const onFirst = () => { tryPlay(); evts.forEach(e => window.removeEventListener(e, onFirst)); };
+    evts.forEach(e => window.addEventListener(e, onFirst, {passive: true}));
+    return () => evts.forEach(e => window.removeEventListener(e, onFirst));
+  }, []);
   return (
-    <video className="v2-clip" poster="/uploads/hero/cleardeals-hero-poster.jpg" autoPlay={!reduced} muted loop playsInline
-      preload={reduced ? 'none' : 'auto'} aria-label="ClearDeals in action: building a water treatment proposal, then the homeowner's guided proposal">
+    <video ref={ref} className="v2-clip" poster="/uploads/hero/cleardeals-hero-poster.jpg" autoPlay muted loop playsInline
+      preload="auto" aria-label="ClearDeals in action: building a water treatment proposal, then the homeowner's guided proposal">
       <source src="/uploads/hero/cleardeals-hero.webm" type="video/webm"/>
       <source src="/uploads/hero/cleardeals-hero.mp4" type="video/mp4"/>
     </video>
