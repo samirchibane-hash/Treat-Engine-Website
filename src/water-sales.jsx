@@ -2690,7 +2690,6 @@ function V2Hero() {
       <p className="v2-hero-sub">In a few clicks, pull the water quality report, lay out system and service options, visualize the savings, and handle financing, invoicing and signatures — whether you're closing at the kitchen table or remotely.</p>
       <div className="v2-hero-ctas">
         <TrialButton cta="hero"/>
-        <a href="#demo" className="v2-btn ghost">▶&nbsp; {CTA.watch}</a>
       </div>
       <div className="v2-hero-meta">
         <strong>{TRIAL_LINE}</strong> · Live in minutes
@@ -3208,7 +3207,7 @@ function LeaderboardMock() {
   );
 }
 
-function PageHero({icon, eyebrow, h1, em, sub, media, badge, secondary, stacked}) {
+function PageHero({icon, eyebrow, h1, em, sub, media, badge, stacked}) {
   return (
     <header className={`cd-hero${media ? '' : ' no-media'}${stacked ? ' stacked' : ''}`}>
       <div className="cd-hero-copy">
@@ -3217,7 +3216,6 @@ function PageHero({icon, eyebrow, h1, em, sub, media, badge, secondary, stacked}
         <p>{sub}</p>
         <div className="v2-hero-ctas cd-hero-ctas">
           <TrialButton cta={'page_' + eyebrow.toLowerCase().replace(/[^a-z]+/g, '_')}/>
-          {secondary || <a href="/sales/pricing" className="v2-btn ghost">See pricing</a>}
         </div>
         <div className="cd-hero-meta">{TRIAL_LINE} · Cancel anytime</div>
       </div>
@@ -3481,7 +3479,6 @@ function IntegrationsPage() {
     <>
       <PageHero icon="Plug" eyebrow="Integrations" h1="The missing middle" em="of your sales stack."
         sub="Your CRM brings the lead. Stripe and your lender handle the money. ClearDeals is the part in between where the sale actually happens, at the kitchen table or by link, and it hooks into the rest. We set it up for you."
-        secondary={<a href="/sales/demo" target="_blank" rel="noopener" className="v2-btn ghost">Talk to us about setup</a>}
         media={<GapFlow/>} stacked/>
       <section className="v2-sec white">
         <div className="v2-in">
@@ -3683,7 +3680,6 @@ function AIPage() {
         <p>Connect ClearDeals to ChatGPT, Claude or Grok. Ask in plain English who’s closing and how your reps are doing, or have it set up your products, prices, packages and discounts. Answers come straight from your pipeline, and it shows you every change before anything is saved.</p>
         <div className="v2-hero-ctas">
           <TrialButton cta="page_chatgpt_claude"/>
-          <a href="#connect" className="v2-btn ghost">How to connect</a>
         </div>
         <div className="cd-hero-meta">{TRIAL_LINE} · Cancel anytime</div>
         <div className="ai-stage"><AiChatDemo/></div>
