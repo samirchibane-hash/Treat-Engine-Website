@@ -2465,6 +2465,8 @@ function Footer() {
             <a href="/sales/integrations">Integrations</a>
             <a href="/sales/ai">ChatGPT, Claude + Grok</a>
             <a href="/sales/pricing">Pricing</a>
+            <a href="/sales/resources#videos">Video Tutorials</a>
+            <a href="/sales/resources#help">Help Articles</a>
             <a href={trialHref('footer')} onClick={() => onTrialClick('footer')}>{CTA.start}</a>
           </div>
           <div className="footer-col">
@@ -2524,21 +2526,35 @@ const PRODUCT_MENU = [
   {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'Texts, calls and email, one thread per customer'},
   {href: '/sales/reporting', icon: 'BarChart3',      title: 'Reporting',         sub: 'Pipelines, leaderboards and close rates'},
 ];
+/* Resources ▾: one page (/sales/resources) with three tabs; the menu deep-links to each tab. */
+const RESOURCE_TABS = [
+  {id: 'videos',     icon: 'PlayCircle', title: 'Video Tutorials',  sub: 'Short walkthroughs of setup and selling'},
+  {id: 'developers', icon: 'Code2',      title: 'Dev & API Docs',   sub: 'API keys, webhooks and AI assistant connections'},
+  {id: 'help',       icon: 'LifeBuoy',   title: 'Help Articles',    sub: 'Step-by-step answers for every screen'},
+];
+const RESOURCES_MENU = RESOURCE_TABS.map(t => ({...t, href: '/sales/resources#' + t.id}));
 const NAV_LINKS = [
   {href: '/sales/integrations', label: 'Integrations'},
   {href: '/sales/ai',           label: 'AI assistants'},
-  {href: '/sales/pricing',      label: 'Pricing'},
 ];
+const NAV_END = [{href: '/sales/pricing', label: 'Pricing'}];
+
+const MegaItem = ({m, on, onClick}) => (
+  <a href={m.href} className={`cd-mega-item${on ? ' on' : ''}`} onClick={onClick}>
+    <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
+    <span><b>{m.title}</b><small>{m.sub}</small></span>
+  </a>
+);
 
 function CDNav() {
   const {useRef} = React;
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);          // desktop Product menu
+  const [open, setOpen] = useState(null);           // desktop menu: 'product' | 'resources' | null
   const [mobile, setMobile] = useState(false);      // phone ClearDeals panel
   const closeTimer = useRef(null);
   const hoverAt = useRef(0);
-  const triggerRef = useRef(null);
-  const menuRef = useRef(null);
+  const triggers = useRef({});
+  const menus = useRef({});
   const path = location.pathname.replace(/\/+$/, '');
 
   useEffect(() => {
@@ -2552,10 +2568,15 @@ function CDNav() {
     if (!open && !mobile) return;
     const esc = e => {
       if (e.key !== 'Escape') return;
-      setOpen(false); setMobile(false);
-      if (triggerRef.current) triggerRef.current.focus();
+      const t = open && triggers.current[open];
+      setOpen(null); setMobile(false);
+      if (t) t.focus();
     };
-    const away = e => { if (open && menuRef.current && !menuRef.current.contains(e.target) && !triggerRef.current.contains(e.target)) setOpen(false); };
+    const away = e => {
+      if (!open) return;
+      const m = menus.current[open], t = triggers.current[open];
+      if (m && !m.contains(e.target) && t && !t.contains(e.target)) setOpen(null);
+    };
     document.addEventListener('keydown', esc);
     document.addEventListener('pointerdown', away);
     return () => { document.removeEventListener('keydown', esc); document.removeEventListener('pointerdown', away); };
@@ -2566,11 +2587,25 @@ function CDNav() {
     return () => { document.body.style.overflow = ''; };
   }, [mobile]);
 
-  const hoverOpen = () => { clearTimeout(closeTimer.current); if (!open) hoverAt.current = Date.now(); setOpen(true); };
-  const hoverClose = () => { clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setOpen(false), 160); };
+  const hoverOpen = (k) => { clearTimeout(closeTimer.current); if (open !== k) hoverAt.current = Date.now(); setOpen(k); };
+  const hoverClose = () => { clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setOpen(null), 160); };
   // The pointer's hover already opened it; a click a moment later must not close it again.
-  const toggle = () => setOpen(o => (o && Date.now() - hoverAt.current < 500) ? true : !o);
+  const toggle = (k) => setOpen(o => (o === k && Date.now() - hoverAt.current < 500) ? k : (o === k ? null : k));
   const productActive = PRODUCT_MENU.some(m => m.href === path);
+  const resourcesActive = path === '/sales/resources';
+
+  const menu = (k, label, active, wide, children) => (
+    <li key={k} className="cd-has-menu" onMouseEnter={() => hoverOpen(k)} onMouseLeave={hoverClose}>
+      <button type="button" ref={el => { triggers.current[k] = el; }} className={`cd-link${open === k || active ? ' on' : ''}`}
+        aria-expanded={open === k} aria-controls={`cd-${k}-menu`} onClick={() => toggle(k)}>
+        {label} <Ic n="ChevronDown" size={15} style={{transition: 'transform .2s', transform: open === k ? 'rotate(180deg)' : 'none'}}/>
+      </button>
+      <div id={`cd-${k}-menu`} ref={el => { menus.current[k] = el; }} className={`cd-mega${wide ? '' : ' narrow'}${open === k ? ' open' : ''}`} hidden={open !== k}>
+        {children}
+      </div>
+    </li>
+  );
+  const plainLink = l => <li key={l.href}><a className={`cd-link${l.href === path ? ' on' : ''}`} href={l.href}>{l.label}</a></li>;
 
   return (
     <header className={`cd-header${scrolled && !mobile && !open ? ' scrolled' : ''}`}>
@@ -2595,33 +2630,26 @@ function CDNav() {
             <img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="98" height="40"/>
           </a>
           <ul className="cd-links">
-            <li className="cd-has-menu" onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
-              <button type="button" ref={triggerRef} className={`cd-link${open || productActive ? ' on' : ''}`} aria-expanded={open} aria-controls="cd-product-menu" onClick={toggle}>
-                Product <Ic n="ChevronDown" size={15} style={{transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none'}}/>
-              </button>
-              <div id="cd-product-menu" ref={menuRef} className={`cd-mega${open ? ' open' : ''}`} hidden={!open}>
-                <div className="cd-mega-eyebrow">The proposal engine for water treatment dealers</div>
-                <div className="cd-mega-grid">
-                  {PRODUCT_MENU.map(m => (
-                    <a key={m.href} href={m.href} className={`cd-mega-item${m.href === path ? ' on' : ''}`}>
-                      <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
-                      <span><b>{m.title}</b><small>{m.sub}</small></span>
-                    </a>
-                  ))}
-                </div>
-                <a href="/sales#demo" className="cd-mega-feature">
-                  <img src="/uploads/hero/cleardeals-hero-poster.jpg" alt="" loading="lazy"/>
-                  <span>
-                    <b>Watch a proposal get built in under a minute</b>
-                    <small>Water test, system, care plan, savings and signature, recorded in the real app.</small>
-                    <em>Watch the video →</em>
-                  </span>
-                </a>
+            {menu('product', 'Product', productActive, true, <>
+              <div className="cd-mega-eyebrow">The proposal engine for water treatment dealers</div>
+              <div className="cd-mega-grid">
+                {PRODUCT_MENU.map(m => <MegaItem key={m.href} m={m} on={m.href === path}/>)}
               </div>
-            </li>
-            {NAV_LINKS.map(l => (
-              <li key={l.href}><a className={`cd-link${l.href === path ? ' on' : ''}`} href={l.href}>{l.label}</a></li>
-            ))}
+              <a href="/sales#demo" className="cd-mega-feature">
+                <img src="/uploads/hero/cleardeals-hero-poster.jpg" alt="" loading="lazy"/>
+                <span>
+                  <b>Watch a proposal get built in under a minute</b>
+                  <small>Water test, system, care plan, savings and signature, recorded in the real app.</small>
+                  <em>Watch the video →</em>
+                </span>
+              </a>
+            </>)}
+            {NAV_LINKS.map(plainLink)}
+            {menu('resources', 'Resources', resourcesActive, false, <>
+              <div className="cd-mega-eyebrow">Learn ClearDeals</div>
+              {RESOURCES_MENU.map(m => <MegaItem key={m.id} m={m} onClick={() => setOpen(null)}/>)}
+            </>)}
+            {NAV_END.map(plainLink)}
           </ul>
           <div className="cd-bar-actions">
             <a href={`${APP_ORIGIN}/auth`} className="cd-login">{CTA.login}</a>
@@ -2636,15 +2664,14 @@ function CDNav() {
       <div id="cd-mobile" className={`cd-mobile${mobile ? ' open' : ''}`} hidden={!mobile}>
         <div className="cd-mobile-label">Product</div>
         <div className="cd-mobile-sub">
-          {PRODUCT_MENU.map(m => (
-            <a key={m.href} href={m.href} className={`cd-mega-item${m.href === path ? ' on' : ''}`}>
-              <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
-              <span><b>{m.title}</b><small>{m.sub}</small></span>
-            </a>
-          ))}
+          {PRODUCT_MENU.map(m => <MegaItem key={m.href} m={m} on={m.href === path}/>)}
         </div>
         <a href="/sales" className="cd-mobile-row" onClick={() => setMobile(false)}>Overview</a>
-        {NAV_LINKS.map(l => <a key={l.href} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
+        {[...NAV_LINKS, ...NAV_END].map(l => <a key={l.href} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
+        <div className="cd-mobile-label">Resources</div>
+        <div className="cd-mobile-sub">
+          {RESOURCES_MENU.map(m => <MegaItem key={m.id} m={m} onClick={() => setMobile(false)}/>)}
+        </div>
         <div className="cd-mobile-foot">
           <TrialButton cta="nav_mobile" label={CTA.try} className="v2-btn primary"/>
           <a href={`${APP_ORIGIN}/auth`} className="v2-btn ghost">{CTA.login}</a>
@@ -3825,9 +3852,226 @@ function PricingTeaser() {
   );
 }
 
+/* ═══════════════ /sales/resources ═══════════════
+ * One page, three tabs (Video Tutorials · Dev & API Docs · Help Articles), driven by the URL
+ * hash so the Resources menu can deep-link (#videos, #developers, #help, #help/<article-id>).
+ * Videos and articles come from uploads/resources/resources.json, a snapshot of the app's own
+ * trainingVideos.ts + helpArticles.ts (scripts/sync-resources.mjs), fetched only when needed. */
+const RES_JSON = '/uploads/resources/resources.json';
+const AUDIENCE_TAG = {managers: 'Managers & owners', admins: 'Owners & admins'};
+
+function readResHash() {
+  const [tab, article] = location.hash.slice(1).split('/');
+  return {tab: RESOURCE_TABS.some(t => t.id === tab) ? tab : 'videos', article: tab === 'help' ? article || null : null};
+}
+
+let resPromise = null;
+function useResources(needed) {
+  const [state, setState] = useState({status: 'idle', data: null});
+  useEffect(() => {
+    if (!needed || state.status !== 'idle') return;
+    setState({status: 'loading', data: null});
+    resPromise = resPromise || fetch(RES_JSON).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    resPromise.then(data => setState({status: 'ready', data}))
+      .catch(() => { resPromise = null; setState({status: 'error', data: null}); });
+  }, [needed, state.status]);
+  return [state, () => setState({status: 'idle', data: null})];
+}
+
+const loomSrc = (id) => `https://www.loom.com/embed/${id}?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true`;
+const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+
+function ResLoadError({onRetry, what}) {
+  return (
+    <div className="res-empty" role="alert">
+      <b>We couldn’t load the {what}.</b>
+      <span>Check your connection and try again, or email <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>.</span>
+      <button type="button" className="v2-btn ghost" onClick={onRetry}>Try again</button>
+    </div>
+  );
+}
+
+function ResVideos({res, retry}) {
+  const [i, setI] = useState(0);
+  if (res.status === 'error') return <ResLoadError onRetry={retry} what="videos"/>;
+  if (res.status !== 'ready') return <div className="res-vid"><div className="res-player res-skel"/><div className="res-vlist">{[0, 1, 2].map(k => <div key={k} className="res-vrow res-skel" style={{height: 76}}/>)}</div></div>;
+  const vids = res.data.videos;
+  const v = vids[i];
+  return (
+    <div className="res-vid">
+      <div>
+        <div className="res-player">
+          <iframe key={v.loomId} src={loomSrc(v.loomId)} title={v.title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy"/>
+        </div>
+        <h3 className="res-vtitle">{v.title}</h3>
+        <p className="res-vdesc">{v.description}</p>
+      </div>
+      <ol className="res-vlist" aria-label="All videos">
+        {vids.map((x, k) => (
+          <li key={x.loomId}>
+            <button type="button" className={`res-vrow${k === i ? ' on' : ''}`} aria-current={k === i ? 'true' : undefined} onClick={() => setI(k)}>
+              <span className="res-vnum">{k === i ? <Ic n="Play" size={14}/> : k + 1}</span>
+              <span><b>{x.title}</b><small>{mmss(x.durationSec)} · {x.description}</small></span>
+            </button>
+          </li>
+        ))}
+        <li className="res-vmore">Rather see it live? <a href="/sales/demo">Get a 30-minute walkthrough</a> with your own catalog.</li>
+      </ol>
+    </div>
+  );
+}
+
+function ResDevelopers() {
+  const cards = [
+    {icon: 'BookOpen', title: 'API & webhooks reference', text: 'Create leads, look up deals and get a signed webhook the moment a deal closes. Open to anyone, no login needed, so you can send the link to whoever runs your automations.', href: `${APP_ORIGIN}/developers`, cta: 'Read the docs', ext: true},
+    {icon: 'Sparkles', title: 'ChatGPT, Claude + Grok', text: 'Connect the AI assistant your team already uses. Ask about your pipeline in plain English, or have it set up products, prices and packages.', href: '/sales/ai', cta: 'See how it works'},
+    {icon: 'Plug', title: 'Integrations', text: 'CRMs, payments, financing and calendars. Running something we don’t list? We’ll connect it for you.', href: '/sales/integrations', cta: 'See all integrations'},
+  ];
+  return (
+    <>
+      <div className="res-dev">
+        {cards.map(c => (
+          <a key={c.title} href={c.href} className="res-dcard" {...(c.ext ? {target: '_blank', rel: 'noopener'} : {})}>
+            <span className="cd-mega-ic"><Ic n={c.icon} size={18}/></span>
+            <b>{c.title}</b>
+            <p>{c.text}</p>
+            <em>{c.cta} {c.ext ? <Ic n="ArrowUpRight" size={15}/> : '→'}</em>
+          </a>
+        ))}
+      </div>
+      <p className="res-note">API keys are created in ClearDeals under <b>Settings → Integrations</b> by the account owner or an admin.</p>
+    </>
+  );
+}
+
+function HelpBody({body}) {
+  const inline = (txt) => txt.split(/(\*\*[^*]+\*\*)/g).map((p, k) => p.startsWith('**') && p.endsWith('**') ? <b key={k}>{p.slice(2, -2)}</b> : p);
+  return body.split(/\n\s*\n/).map((block, k) => {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.every(l => /^\d+\.\s/.test(l))) return <ol key={k}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\d+\.\s/, ''))}</li>)}</ol>;
+    if (lines.every(l => /^-\s/.test(l))) return <ul key={k}>{lines.map((l, j) => <li key={j}>{inline(l.slice(2))}</li>)}</ul>;
+    return <p key={k}>{inline(lines.join(' '))}</p>;
+  });
+}
+
+function ResHelp({res, retry, articleId, openArticle}) {
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('all');
+  if (res.status === 'error') return <ResLoadError onRetry={retry} what="help articles"/>;
+  if (res.status !== 'ready') return <div className="res-help"><div className="res-cats res-skel" style={{height: 280}}/><div>{[0, 1, 2, 3].map(k => <div key={k} className="res-arow res-skel" style={{height: 74}}/>)}</div></div>;
+  const {categories, articles} = res.data;
+  const catLabel = Object.fromEntries(categories.map(c => [c.id, c.label]));
+
+  const article = articleId && articles.find(a => a.id === articleId);
+  if (article) return (
+    <article className="res-article">
+      <button type="button" className="res-back" onClick={() => openArticle(null)}><Ic n="ArrowLeft" size={15}/> All help articles</button>
+      <div className="res-meta">{catLabel[article.category]}{AUDIENCE_TAG[article.audience] && <i>{AUDIENCE_TAG[article.audience]}</i>}</div>
+      <h2>{article.title}</h2>
+      <p className="res-lede">{article.summary}</p>
+      <div className="res-body"><HelpBody body={article.body}/></div>
+      <div className="res-askfoot">Still stuck? Inside ClearDeals, press <b>Ask</b> for the help assistant, or email <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>.</div>
+    </article>
+  );
+
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = (a) => (a.title + ' ' + a.summary + ' ' + a.keywords + ' ' + a.body).toLowerCase();
+  const shown = articles.filter(a => (cat === 'all' || a.category === cat) && words.every(w => hay(a).includes(w)));
+  const count = (id) => articles.filter(a => id === 'all' || a.category === id).length;
+
+  return (
+    <div className="res-help">
+      <nav className="res-cats" aria-label="Help topics">
+        {[{id: 'all', label: 'All topics'}, ...categories].map(c => (
+          <button key={c.id} type="button" className={cat === c.id ? 'on' : ''} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+            <span>{c.label}</span><small>{count(c.id)}</small>
+          </button>
+        ))}
+      </nav>
+      <div>
+        <label className="res-search">
+          <Ic n="Search" size={17}/>
+          <span className="sr-only">Search help articles</span>
+          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search, e.g. “red line”, “financing”, “send a proposal”"/>
+        </label>
+        <div className="res-count" aria-live="polite">{shown.length} {shown.length === 1 ? 'article' : 'articles'}{cat !== 'all' ? ` in ${catLabel[cat]}` : ''}</div>
+        {shown.length ? shown.map(a => (
+          <a key={a.id} href={`#help/${a.id}`} className="res-arow" onClick={e => { e.preventDefault(); openArticle(a.id); }}>
+            <span><b>{a.title}</b><small>{a.summary}</small></span>
+            <Ic n="ChevronRight" size={18}/>
+          </a>
+        )) : (
+          <div className="res-empty">
+            <b>Nothing matches “{q}”.</b>
+            <span>Try a shorter word, pick <button type="button" className="res-link" onClick={() => { setQ(''); setCat('all'); }}>All topics</button>, or email <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>.</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ResourcesPage() {
+  const [{tab, article}, setRoute] = useState(readResHash);
+  const tabRefs = React.useRef({});
+  useEffect(() => {
+    const on = () => { setRoute(readResHash()); };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  useEffect(() => { try { if (window.clarity) window.clarity('event', 'resources_' + tab); } catch (e) {} }, [tab]);
+  const [res, retry] = useResources(tab !== 'developers');
+
+  const go = (t, a = null, focus) => {
+    history.replaceState(null, '', '#' + t + (a ? '/' + a : ''));
+    setRoute({tab: t, article: a});
+    if (focus) tabRefs.current[t] && tabRefs.current[t].focus();
+    if (a || t !== tab) {
+      const top = document.getElementById('res-tabs');
+      if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    }
+  };
+  const onKey = (e) => {
+    const k = RESOURCE_TABS.findIndex(t => t.id === tab);
+    const n = e.key === 'ArrowRight' ? k + 1 : e.key === 'ArrowLeft' ? k - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? RESOURCE_TABS.length - 1 : null;
+    if (n === null) return;
+    e.preventDefault();
+    go(RESOURCE_TABS[(n + RESOURCE_TABS.length) % RESOURCE_TABS.length].id, null, true);
+  };
+
+  return (
+    <>
+      <header className="ai-hero res-hero">
+        <span className="cd-eyebrow"><Ic n="GraduationCap" size={15}/>Resources</span>
+        <h1>Everything you need<br/><em>to get the most out of ClearDeals.</em></h1>
+        <p>Watch a walkthrough, look something up, or hand the API docs to your tech person. The same guides our dealers use every day.</p>
+      </header>
+      <section className="v2-sec white res-sec">
+        <div className="v2-in">
+          <div id="res-tabs" className="res-tabs" role="tablist" aria-label="Resources" onKeyDown={onKey}>
+            {RESOURCE_TABS.map(t => (
+              <button key={t.id} id={`res-tab-${t.id}`} ref={el => { tabRefs.current[t.id] = el; }} type="button" role="tab"
+                aria-selected={tab === t.id} aria-controls={`res-panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1}
+                className={tab === t.id ? 'on' : ''} onClick={() => go(t.id)}>
+                <Ic n={t.icon} size={17}/>{t.title}
+              </button>
+            ))}
+          </div>
+          <div id={`res-panel-${tab}`} role="tabpanel" aria-labelledby={`res-tab-${tab}`} className="res-panel">
+            {tab === 'videos' && <ResVideos res={res} retry={retry}/>}
+            {tab === 'developers' && <ResDevelopers/>}
+            {tab === 'help' && <ResHelp res={res} retry={retry} articleId={article} openArticle={(a) => go('help', a)}/>}
+          </div>
+        </div>
+      </section>
+      <V2Final/>
+    </>
+  );
+}
+
 const PAGE_TITLES = {
   'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox', reporting: 'Reporting',
-  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing',
+  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing', resources: 'Resources',
 };
 const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
 if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ClearDeals`;
@@ -3931,6 +4175,7 @@ function App() {
     : PAGE === 'integrations' ? <IntegrationsPage/>
     : PAGE === 'ai' ? <AIPage/>
     : PAGE === 'pricing' ? <PricingPage/>
+    : PAGE === 'resources' ? <ResourcesPage/>
     : (
       <>
         <V2Hero/>
