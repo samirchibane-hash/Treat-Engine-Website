@@ -3065,13 +3065,26 @@ function V2Integrations() {
   return (
     <section className="v2-sec cream" id="integrations">
       <div className="v2-in">
-        <V2Head center eyebrow="Integrations" l1="Works with the software" l2="you already run."
-          sub="Leads come in from your CRM. Signed deals go back to it."/>
+        <V2Head center eyebrow="Integrations" l1="Works with the software" l2="and AI you already use."
+          sub="Leads come in from your CRM. Signed deals go back to it. And now ChatGPT, Claude or Grok can run it for you."/>
         <div className="v2-integ-grid">
           {tools.map(([f, name, cls]) => (
             <div className="v2-integ" key={name}><img loading="lazy" src={`/uploads/integrations/${f}`} alt={name} className={cls || ''}/></div>
           ))}
         </div>
+        <a href="/sales/ai" className="v2-ai-band">
+          <div className="v2-ai-copy">
+            <span className="v2-ai-new">New</span>
+            <b>Run ClearDeals from ChatGPT, Claude or Grok</b>
+            <span>Ask who’s closing this month, or have it update your prices and packages. It shows you every change before anything is saved.</span>
+          </div>
+          <div className="v2-ai-logos">
+            {AI_BRANDS.map(b => (
+              <span className="v2-ai-chip" key={b.key}><AiMark brand={b} size={22}/>{b.name}</span>
+            ))}
+          </div>
+          <span className="v2-ai-go" aria-hidden="true">→</span>
+        </a>
         <div className="v2-integ-foot">Running something else? We'll connect it for you. <a href="/sales/integrations" className="v2-btn ghost" style={{padding:'10px 16px',fontSize:14}}>See all integrations →</a></div>
       </div>
     </section>
