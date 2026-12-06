@@ -2754,7 +2754,7 @@ function V2Hero() {
   return (
     <header className="v2-hero">
       <span className="v2-badge">#1 proposal &amp; sales tool for water treatment dealers</span>
-      <h1>Upgrade Your <span style={{whiteSpace: 'nowrap'}}>In-Home</span><br/><em style={{whiteSpace: 'nowrap'}}>(&amp; Remote)</em><br/>Water Sales Process</h1>
+      <h1>Upgrade Your <span style={{whiteSpace: 'nowrap'}}>In-Home</span> <em style={{whiteSpace: 'nowrap'}}>(&amp; Remote)</em><br/>Water Sales Process</h1>
       <p className="v2-hero-sub">Quickly pull the water quality report, lay out system and service options, visualize the savings, and handle financing, invoicing and signatures.</p>
       <div className="v2-hero-ctas">
         <TrialButton cta="hero"/>
