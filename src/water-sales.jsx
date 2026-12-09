@@ -2553,8 +2553,8 @@ const NAV_END = [{href: '/sales/pricing', label: 'Pricing'}];
 
 const MegaItem = ({m, on, onClick}) => (
   <a href={m.href} className={`cd-mega-item${on ? ' on' : ''}`} onClick={onClick}>
-    <span className={`cd-mega-ic${m.ai ? ' ai' : ''}`}><Ic n={m.icon} size={18}/></span>
-    <span><b>{m.title}{m.ai && <i className="ai-pill">{m.ai}</i>}</b><small>{m.sub}</small></span>
+    <span className={`cd-mega-ic${m.ai ? ' cai' : ''}`}><Ic n={m.icon} size={18}/></span>
+    <span><b>{m.title}{m.ai && <i className="cai-pill">{m.ai}</i>}</b><small>{m.sub}</small></span>
   </a>
 );
 
@@ -3427,7 +3427,7 @@ function Segs({segs, upto = Infinity}) {
     const text = typeof s === 'string' ? s : s.v;
     const shown = text.slice(0, left);
     left -= text.length;
-    return typeof s === 'string' ? <React.Fragment key={i}>{shown}</React.Fragment> : <mark key={i} className="ai-var">{shown}</mark>;
+    return typeof s === 'string' ? <React.Fragment key={i}>{shown}</React.Fragment> : <mark key={i} className="cai-var">{shown}</mark>;
   });
 }
 
@@ -3470,52 +3470,52 @@ function ClearAiDemo() {
   const typing = typed < total;
 
   return (
-    <div className="ai-demo" onMouseEnter={() => { hover.current = true; }} onMouseLeave={() => { hover.current = false; }}>
-      <div className="ai-demo-head">
-        <span className="ai-av">{AI_DEAL.ini}</span>
-        <span className="ai-who"><b>{AI_DEAL.name}</b><small>Proposal sent · {AI_DEAL.system}</small></span>
-        <span className="ai-badge"><Ic n="Sparkles" size={13}/>AI automation</span>
+    <div className="cai-demo" onMouseEnter={() => { hover.current = true; }} onMouseLeave={() => { hover.current = false; }}>
+      <div className="cai-demo-head">
+        <span className="cai-av">{AI_DEAL.ini}</span>
+        <span className="cai-who"><b>{AI_DEAL.name}</b><small>Proposal sent · {AI_DEAL.system}</small></span>
+        <span className="cai-badge"><Ic n="Sparkles" size={13}/>AI automation</span>
       </div>
 
-      <div className="ai-facts" role="group" aria-label="Change what’s on Jamie’s proposal">
-        <span className="ai-facts-label">Try it: change the deal</span>
-        <div className="ai-facts-row">
+      <div className="cai-facts" role="group" aria-label="Change what’s on Jamie’s proposal">
+        <span className="cai-facts-label">Try it: change the deal</span>
+        <div className="cai-facts-row">
           {AI_FACTS.map(x => (
-            <button key={x.k} type="button" role="switch" aria-checked={facts[x.k]} className={`ai-fact${facts[x.k] ? ' on' : ''}`} onClick={() => flip(x.k)}>
-              <span className="ai-sw" aria-hidden="true"><i/></span>
+            <button key={x.k} type="button" role="switch" aria-checked={facts[x.k]} className={`cai-fact${facts[x.k] ? ' on' : ''}`} onClick={() => flip(x.k)}>
+              <span className="cai-sw" aria-hidden="true"><i/></span>
               <Ic n={x.icon} size={14}/>{facts[x.k] ? x.on : x.off}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="ai-days" role="group" aria-label="Follow-up day">
+      <div className="cai-days" role="group" aria-label="Follow-up day">
         {[1, 2, 3, 4, 5, 6, 7].map(n => (
-          <button key={n} type="button" aria-pressed={day === n} aria-label={`Day ${n}`} className={`ai-day${day === n ? ' on' : ''}${n < day ? ' done' : ''}`} onClick={() => pickDay(n)}>
+          <button key={n} type="button" aria-pressed={day === n} aria-label={`Day ${n}`} className={`cai-day${day === n ? ' on' : ''}${n < day ? ' done' : ''}`} onClick={() => pickDay(n)}>
             <small>Day</small><b>{n}</b>
-            <span className="ai-day-ch" aria-hidden="true"><Ic n="Mail" size={11}/>{AI_SMS_DAYS.includes(n) && <Ic n="MessageSquare" size={11}/>}</span>
-            {auto && !reduced && day === n && <span className="ai-day-bar" key={day + String(facts.opened) + facts.promo + facts.finance}/>}
+            <span className="cai-day-ch" aria-hidden="true"><Ic n="Mail" size={11}/>{AI_SMS_DAYS.includes(n) && <Ic n="MessageSquare" size={11}/>}</span>
+            {auto && !reduced && day === n && <span className="cai-day-bar" key={day + String(facts.opened) + facts.promo + facts.finance}/>}
           </button>
         ))}
       </div>
 
-      <div className="ai-msg" aria-label={`Day ${day} message`}>
-        <div className="ai-msg-meta"><Ic n="Mail" size={13}/>Email · Day {day}{AI_SMS_DAYS.includes(day) && <> · <Ic n="MessageSquare" size={13}/>plus a text</>}</div>
-        <div className="ai-subject"><Segs segs={msg.subject}/></div>
-        <p className="ai-body"><Segs segs={msg.body} upto={typed}/>{typing && <span className="ai-caret" aria-hidden="true"/>}</p>
-        <div className={`ai-msg-foot${typing ? '' : ' in'}`}>
-          <span className="ai-link"><Ic n="FileText" size={14}/>View your proposal</span>
-          <span className="ai-sig">{AI_DEAL.rep} · {AI_DEAL.company}</span>
+      <div className="cai-msg" aria-label={`Day ${day} message`}>
+        <div className="cai-msg-meta"><Ic n="Mail" size={13}/>Email · Day {day}{AI_SMS_DAYS.includes(day) && <> · <Ic n="MessageSquare" size={13}/>plus a text</>}</div>
+        <div className="cai-subject"><Segs segs={msg.subject}/></div>
+        <p className="cai-body"><Segs segs={msg.body} upto={typed}/>{typing && <span className="cai-caret" aria-hidden="true"/>}</p>
+        <div className={`cai-msg-foot${typing ? '' : ' in'}`}>
+          <span className="cai-link"><Ic n="FileText" size={14}/>View your proposal</span>
+          <span className="cai-sig">{AI_DEAL.rep} · {AI_DEAL.company}</span>
         </div>
         {msg.sms && (
-          <div className={`ai-sms${typing ? '' : ' in'}`}>
-            <span className="ai-sms-bubble"><Segs segs={msg.sms}/> <u>Link</u></span>
+          <div className={`cai-sms${typing ? '' : ' in'}`}>
+            <span className="cai-sms-bubble"><Segs segs={msg.sms}/> <u>Link</u></span>
             <small>Text · sent with the email</small>
           </div>
         )}
       </div>
 
-      <div className="ai-why" aria-live="polite"><Ic n="Sparkles" size={14}/><span>{msg.why}</span></div>
+      <div className="cai-why" aria-live="polite"><Ic n="Sparkles" size={14}/><span>{msg.why}</span></div>
     </div>
   );
 }
@@ -3533,33 +3533,33 @@ const CLEAR_AI_PLAN = [
 
 function ClearAiPlan() {
   return (
-    <section className="v2-sec cream ai-plan-sec">
+    <section className="v2-sec cream cai-plan-sec">
       <div className="v2-in">
         <V2Head center eyebrow="Clear AI · The 7-day plan" l1="Seven days of follow-up." l2="Rewritten for every deal."
           sub="Every proposal gets the same week, but no two weeks read the same. Each day looks at what’s on that customer’s proposal and writes from it."/>
-        <ol className="ai-plan">
+        <ol className="cai-plan">
           {CLEAR_AI_PLAN.map(p => (
-            <li key={p.day} className="ai-plan-row reveal">
-              <span className="ai-plan-day"><small>Day</small><b>{p.day}</b></span>
-              <div className="ai-plan-card">
-                <div className="ai-plan-top">
+            <li key={p.day} className="cai-plan-row reveal">
+              <span className="cai-plan-day"><small>Day</small><b>{p.day}</b></span>
+              <div className="cai-plan-card">
+                <div className="cai-plan-top">
                   <h3>{p.title}</h3>
-                  <span className="ai-plan-ch">
+                  <span className="cai-plan-ch">
                     <i><Ic n="Mail" size={12}/>Email{p.thread ? ' reply' : ''}</i>
                     {p.sms && <i><Ic n="MessageSquare" size={12}/>Text</i>}
                   </span>
                 </div>
-                <ul className="ai-plan-br">
+                <ul className="cai-plan-br">
                   {p.branches.map(([when, what]) => (
-                    <li key={when}><span className="ai-when">{when}</span><Ic n="ArrowRight" size={14}/><span>{what}</span></li>
+                    <li key={when}><span className="cai-when">{when}</span><Ic n="ArrowRight" size={14}/><span>{what}</span></li>
                   ))}
                 </ul>
               </div>
             </li>
           ))}
-          <li className="ai-plan-row ai-plan-stop reveal">
-            <span className="ai-plan-day stop"><Ic n="Hand" size={18}/></span>
-            <div className="ai-plan-card">
+          <li className="cai-plan-row cai-plan-stop reveal">
+            <span className="cai-plan-day stop"><Ic n="Hand" size={18}/></span>
+            <div className="cai-plan-card">
               <h3>It stops the moment they answer</h3>
               <p>A reply, a signature, a payment, or you marking the deal lost ends the follow-up on its own. The conversation is waiting in your inbox for your rep to take over.</p>
             </div>
@@ -3591,9 +3591,9 @@ function InboxPage() {
   ];
   return (
     <>
-      <header className="cd-hero stacked ai-hero">
+      <header className="cd-hero stacked cai-hero">
         <div className="cd-hero-copy">
-          <span className="cd-eyebrow ai-eyebrow"><Ic n="Sparkles" size={15}/>Unified Inbox <i className="ai-pill">Clear AI</i></span>
+          <span className="cd-eyebrow cai-eyebrow"><Ic n="Sparkles" size={15}/>Unified Inbox <i className="cai-pill">Clear AI</i></span>
           <h1>Send the proposal.<br/><em>Clear AI follows up.</em></h1>
           <p>The moment a proposal goes out, Clear AI lines up a 7-day follow-up by email and text, written from that customer’s own deal: their water results, their system, their discount, their monthly payment. When they write back, it lands in one inbox, right next to the deal.</p>
           <div className="v2-hero-ctas cd-hero-ctas">
@@ -3605,7 +3605,7 @@ function InboxPage() {
       </header>
 
       <section className="v2-sec white cd-points-sec">
-        <div className="v2-in cd-points ai-points">
+        <div className="v2-in cd-points cai-points">
           {points.map(([icon, title, text]) => (
             <div className="cd-point reveal" key={title}>
               <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
@@ -3618,29 +3618,29 @@ function InboxPage() {
 
       <ClearAiPlan/>
 
-      <section className="v2-sec white ai-inbox-sec">
-        <div className="v2-in ai-inbox">
-          <div className="ai-inbox-copy reveal">
+      <section className="v2-sec white cai-inbox-sec">
+        <div className="v2-in cai-inbox">
+          <div className="cai-inbox-copy reveal">
             <div className="eyebrow">Unified Inbox</div>
             <h2>Every text, call and email.<br/><em>One thread per customer.</em></h2>
             <p>Clear AI’s messages sit in the same conversation as everything your team sends, marked in purple so everyone knows what already went out.</p>
-            <ul className="ai-inbox-list">
+            <ul className="cai-inbox-list">
               {inbox.map(([icon, title, text]) => (
                 <li key={title}><span className="cd-point-ic"><Ic n={icon} size={18}/></span><span><b>{title}</b><small>{text}</small></span></li>
               ))}
             </ul>
           </div>
-          <div className="ai-inbox-media reveal">
+          <div className="cai-inbox-media reveal">
             <ProductClip clip="inbox/cd-inbox" label="A sales rep opening a customer conversation in the ClearDeals inbox and texting back the monthly payment"/>
           </div>
         </div>
       </section>
 
-      <section className="v2-sec cream ai-controls-sec">
+      <section className="v2-sec cream cai-controls-sec">
         <div className="v2-in">
           <V2Head center eyebrow="Settings → Clear AI" l1="On for every proposal." l2="Tuned your way."
             sub="Clear AI starts working the day you sign up. Owners can tune how it sounds and when it sends in one screen."/>
-          <div className="cd-points ai-points">
+          <div className="cd-points cai-points">
             {controls.map(([icon, title, text]) => (
               <div className="cd-point reveal" key={title}>
                 <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
@@ -3666,8 +3666,8 @@ function MorePages({current}) {
         <div className="cd-more-grid">
           {PRODUCT_MENU.filter(m => m.href !== '/sales/' + current).map(m => (
             <a key={m.href} href={m.href} className="cd-mega-item cd-more-item">
-              <span className={`cd-mega-ic${m.ai ? ' ai' : ''}`}><Ic n={m.icon} size={18}/></span>
-              <span><b>{m.title}{m.ai && <i className="ai-pill">{m.ai}</i>}</b><small>{m.sub}</small></span>
+              <span className={`cd-mega-ic${m.ai ? ' cai' : ''}`}><Ic n={m.icon} size={18}/></span>
+              <span><b>{m.title}{m.ai && <i className="cai-pill">{m.ai}</i>}</b><small>{m.sub}</small></span>
             </a>
           ))}
           <a href="/sales/integrations" className="cd-mega-item cd-more-item">
