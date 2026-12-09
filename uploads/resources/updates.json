@@ -17,8 +17,8 @@
         "follow-up"
       ],
       "media": {
-        "type": "custom",
-        "name": "clear-ai"
+        "type": "clip",
+        "clip": "updates/clear-ai"
       },
       "appSha": "6cb625b"
     },
@@ -28,9 +28,13 @@
       "title": "Sell two of the same system",
       "summary": "Big house, two softeners? Set a quantity on any system in System Buildout. The price, agreement and invoice all follow.",
       "tags": [
-        "in-home"
+        "proposals"
       ],
-      "appSha": "8626b06"
+      "appSha": "8626b06",
+      "media": {
+        "type": "clip",
+        "clip": "updates/quantity"
+      }
     },
     {
       "id": "spec-sheets",
@@ -38,8 +42,7 @@
       "title": "Spec sheets on every product",
       "summary": "Attach the manufacturer's spec sheet, a PDF or an image, to any product. Reps open it from System Buildout, and homeowners open it from their guided proposal link.",
       "tags": [
-        "in-home",
-        "remote",
+        "proposals",
         "setup"
       ],
       "appSha": "eab2b35"
@@ -48,15 +51,14 @@
       "id": "auto-apply-discounts",
       "date": "2026-12-02",
       "title": "Discounts that apply themselves",
-      "summary": "Tie a promotion to a product or category and switch on Apply automatically. When the rep adds that system, the discount is already on the deal.",
+      "summary": "Tie a promotion to a product or category and switch on Apply automatically. When a rep adds that system, the discount is already on the deal. Nobody has to remember it.",
       "tags": [
         "setup",
-        "in-home"
+        "proposals"
       ],
       "media": {
-        "type": "scene",
-        "prop": "grow",
-        "beat": 1
+        "type": "clip",
+        "clip": "updates/auto-discount"
       },
       "appSha": "3c4497c"
     },
@@ -66,11 +68,14 @@
       "title": "Show what's included with each system",
       "summary": "List a system's parts once in your catalog, and homeowners see them under \"What's included\" on the tablet and in their link. No more \"wait, does that come with it?\"",
       "tags": [
-        "in-home",
-        "remote",
+        "proposals",
         "setup"
       ],
-      "appSha": "3d18436"
+      "appSha": "3d18436",
+      "media": {
+        "type": "clip",
+        "clip": "updates/components"
+      }
     },
     {
       "id": "ai-assistants",
@@ -81,8 +86,8 @@
         "ai"
       ],
       "media": {
-        "type": "custom",
-        "name": "ai-chat"
+        "type": "clip",
+        "clip": "updates/ai-assistants"
       },
       "link": {
         "href": "/sales/ai",
@@ -94,15 +99,15 @@
       "id": "booking-pages",
       "date": "2026-11-25",
       "title": "Online booking pages",
-      "summary": "Share a link, or put it on your website, and homeowners book their own water test. Bookings land on your calendar. Round robin across your reps, your booking rules, and it checks Google Calendar so nobody gets double-booked.",
+      "summary": "Share a link, or put it on your website, and homeowners book their own water test from their phone. Round robin across your reps, your booking rules, and it checks Google Calendar so nobody gets double-booked.",
       "tags": [
         "follow-up"
       ],
       "appSha": "a21bbaf",
       "media": {
-        "type": "scene",
-        "prop": "followup",
-        "beat": 1
+        "type": "clip",
+        "clip": "updates/booking",
+        "phone": true
       }
     },
     {
@@ -111,12 +116,11 @@
       "title": "Monthly costs, side by side",
       "summary": "The Costs & savings step of the guided proposal now opens with what the homeowner pays every month, above the 20-year projection.",
       "tags": [
-        "remote"
+        "proposals"
       ],
       "media": {
-        "type": "image",
-        "src": "/uploads/advertorial/ui-spending-vs-own.webp",
-        "alt": "Guided proposal comparing what the homeowner spends today with owning a water treatment system"
+        "type": "clip",
+        "clip": "updates/monthly-costs"
       },
       "appSha": "dfd3382"
     },
@@ -126,13 +130,12 @@
       "title": "Your Google reviews in every guided proposal",
       "summary": "Pick your business in Settings → Company and your real Google rating, review count and best written reviews show in every proposal link. Hide any review, or turn it off.",
       "tags": [
-        "remote"
+        "proposals"
       ],
       "appSha": "45ade11",
       "media": {
         "type": "clip",
-        "clip": "remote/cd-remote",
-        "phone": true
+        "clip": "updates/google-reviews"
       }
     },
     {
@@ -143,11 +146,6 @@
       "tags": [
         "payments"
       ],
-      "media": {
-        "type": "scene",
-        "prop": "payments",
-        "beat": 1
-      },
       "appSha": "9ff86e6"
     },
     {
@@ -157,14 +155,13 @@
       "summary": "Set each add-on in a package to Included, Optional or Hidden. Included add-ons are covered by the package price, and reps can't take them off.",
       "tags": [
         "setup",
-        "in-home"
+        "proposals"
       ],
+      "appSha": "989d04b",
       "media": {
-        "type": "scene",
-        "prop": "grow",
-        "beat": 0
-      },
-      "appSha": "989d04b"
+        "type": "clip",
+        "clip": "updates/package-add-ons"
+      }
     },
     {
       "id": "unified-inbox",
@@ -204,9 +201,8 @@
         "follow-up"
       ],
       "media": {
-        "type": "scene",
-        "prop": "followup",
-        "beat": 2
+        "type": "clip",
+        "clip": "reporting/cd-reporting"
       },
       "link": {
         "href": "/sales/reporting",

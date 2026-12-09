@@ -17,8 +17,8 @@ Task: $ARGUMENTS (empty = the regular run: everything shipped since the last run
 | What | Where |
 |---|---|
 | Timeline data (the only file a normal run edits) | website repo `uploads/resources/updates.json` |
-| Renderer (`ResUpdates`, `UpdMedia`, `UPD_CUSTOM`, `ClearAiCadence`) | website `src/water-sales.jsx` → `npm run build:sales` → `water-sales.js` |
-| Styles (`.upd-*`, `.cai-*`) | website `cleardeals-site.css` |
+| Renderer (`ResUpdates`, `UpdMedia`) | website `src/water-sales.jsx` → `npm run build:sales` → `water-sales.js` |
+| Styles (`.upd-*`) | website `cleardeals-site.css` |
 | Validator | website `node scripts/check-updates.mjs` |
 | Source of truth for what shipped | app repo `/Users/samir/ClearDeals/treatprezi`, `origin/main` |
 
@@ -37,7 +37,7 @@ never by checking out.
   "entries": [{
     "id": "kebab-case", "date": "YYYY-MM-DD",   // date it went live on main
     "title": "≤ 70 chars", "summary": "≤ 320 chars, 1–3 sentences",
-    "points": ["optional, ≤ 4"], "tags": ["in-home|remote|follow-up|payments|setup|ai"],
+    "points": ["optional, ≤ 4"], "tags": ["proposals|follow-up|payments|setup|ai"],
     "beta": true,                               // only if the app labels it Beta
     "media": { … } | absent,
     "link": {"href": "/sales/inbox", "label": "Tour the inbox"},   // optional, our own pages only
@@ -85,39 +85,45 @@ Aim for quality over volume: 0–4 entries a week is normal. If nothing qualifie
   RLS, flag, MCP → "connect ChatGPT, Claude or Grok"). No internal names, IDs or dealer names.
 - Numbers only if they're real and stable (233 library listings, 7 days). No invented stats.
 - Title = the outcome, not the feature name ("Discounts that apply themselves").
-- Tags: pick 1–3 from the six. `setup` covers catalog, pricing and settings.
+- Tags: pick 1–2 from the five. `proposals` covers the wizard and the homeowner link alike (Samir: features are for in-home and remote both, so never tag by channel). `setup` covers catalog, pricing and settings.
 
-## 4. Pick media (most entries should have one)
+## 4. Media: the real app, never a mock (most entries should have one)
 
-In order of preference; never use media that shows something different from the entry:
-1. **Scene beat** `{"type":"scene","prop":"…","beat":n,"dy":?}`: the /sales "What's Inside"
-   animations (WI_PROPS in the JSX). Props: onboarding, pricing, presentation, virtual, grow,
-   payments (4 beats each), followup (3). Look at the beat's bullet in WI_PROPS to see what it shows.
-   `dy` nudges the crop vertically (FEATURES uses 58 for water test, -56 for red lines).
-2. **Real-app clip** `{"type":"clip","clip":"inbox/cd-inbox","phone":?}`: existing recordings in
-   `uploads/{in-home,remote,inbox,reporting}` (made with /cd-website-animations; `phone:true` for
-   the homeowner remote clip). A headline launch deserves a new clip: run `/cd-website-animations`.
-3. **Screenshot** `{"type":"image","src":"/uploads/updates/<id>.webp","alt":"…"}`: capture from the
-   Tarheel Pure Water demo workspace (never a real dealer's data) with the durable profile at
-   `~/.cd-website-animations/profile` (playwright-core + Chrome for Testing, see that skill's
-   `rec-lib.cjs`). 1600px wide, crop to the feature, convert to webp (< 200 KB). Also usable:
-   `uploads/advertorial/ui-*.webp`, `uploads/presentation-styles/*`.
-4. **Custom animation** `{"type":"custom","name":"…"}`: for the biggest launches only. Add a small
-   React component next to `ClearAiCadence` (props `{playing}`, finished frame when `playing` is
-   false, app tokens: Inter, white cards, hsl(40,25%,93%) canvas), register it in `UPD_CUSTOM`, style
-   it in `cleardeals-site.css`, `npm run build:sales`. Copy inside must mirror the real feature.
-5. **None.** Fine for small wins; a text-only card is better than a misleading picture.
+**Samir's rule (2026-12-09): every picture must be our actual UI.** No hand-built scenes, no What's
+Inside card animations, no Figma rebuilds or exports (the Figma file runs ahead of the app's styling),
+no invented cards. If you can't show the real thing honestly, ship the entry text-only.
+
+1. **Real-app clip** (default) `{"type":"clip","clip":"updates/<id>","phone":?}`. Record it with
+   the `/cd-website-animations` rig in the Tarheel demo workspace:
+   - Take scripts live in `treatprezi/.claude/skills/cd-website-animations/scripts/takes/updates/`
+     (`_u.cjs` = shared helpers: full-res `open`/`openGuest`, `seg`, `tidy` masks, `scroller`,
+     `openStep4` for Sarah's proposal, `demoReviews`). Copy the closest existing take.
+   - One feature, 8–15 s, 2–4 beats, a persona cursor (Marcus owner / Kayla rep / Dana manager /
+     Sarah homeowner). Show the section, card, popover or dialog that changed, cropped tight.
+   - Encode: `node scripts/encode-updates.cjs <frames> "a@x,y,w,h[+b@…]" "<site>/uploads/updates/<id>" <posterSec> [690x1494 for phone]`
+     (4:3 1280×960 by default; crops in CSS px). Review the contact sheet in `<frames>/sheet` before using it.
+   - Demo data only. If the feature needs data Tarheel lacks, add realistic demo data to Tarheel
+     (never a real dealer). Clean up anything a take changes (quantities, toggles, test sends).
+     Mask dev-looking values with `tidy(page, {from: to})`. Real Google reviews are other people's
+     words: always run `demoReviews(page)` on guided-proposal takes.
+   - Can't be recorded honestly (needs Stripe, a lender or a phone number Tarheel doesn't have)?
+     Text-only.
+2. **Existing real clips** are fine when they show the feature: `inbox/cd-inbox`,
+   `reporting/cd-reporting`, `in-home/cd-in-home`, `remote/cd-remote` (phone).
+3. **Real screenshot** `{"type":"image","src":"/uploads/updates/<id>.webp","alt":"…"}` when motion
+   adds nothing: the same rig, `page.screenshot` of the cropped region, webp < 200 KB.
+4. **None.** A text-only card beats a misleading picture.
 
 ## 5. Check it
 
 ```bash
-node scripts/check-updates.mjs          # schema, tags, media files/scenes exist
+node scripts/check-updates.mjs          # schema, tags, media files exist
 npm run build:sales                     # only if the JSX changed
 ```
 Look at it: serve the worktree (copy `server.js` to the scratchpad with another PORT and the
 worktree path for `__dirname`), open `/sales/resources#updates` at 1280 and 390 wide, scroll the
-new entries into view so media mounts, and screenshot. Check: the "New" pill shows, the scene's crop
-shows the control (not empty canvas), and text doesn't wrap badly on phones. Deep link
+new entries into view so media mounts, and screenshot. Check: the "New" pill shows, the clip's crop
+shows the control (not empty app chrome), and text doesn't wrap badly on phones. Deep link
 `#updates/<id>` should scroll to and highlight the entry.
 
 ## 6. Ship

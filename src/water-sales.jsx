@@ -4210,16 +4210,13 @@ function ResHelp({res, retry, articleId, openArticle}) {
 /* ── Product Updates (#updates) ───────────────────────────────────────────
  * A running timeline of what we've shipped, newest first, grouped by month. Entries live in
  * uploads/resources/updates.json, maintained by the /cleardeals-updates skill (app repo), so
- * adding one never touches this file. Media per entry, all optional:
- *   {type:'scene',  prop, beat, dy?}  one beat of a What's Inside scene (WI_PROPS), cropped like the /sales cards
- *   {type:'clip',   clip, phone?}     real-app recording: /uploads/<clip>.{mp4,webm} + -poster.jpg
- *   {type:'image',  src, alt}         a screenshot
- *   {type:'custom', name}             a named animation in UPD_CUSTOM below
- * Animated media only mounts near the viewport and only plays while on screen. */
+ * adding one never touches this file. Media is always the REAL app (never a mock or Figma rebuild):
+ *   {type:'clip',  clip, phone?}  real-app recording (/cd-website-animations): /uploads/<clip>.{mp4,webm} + -poster.jpg
+ *   {type:'image', src, alt}      a real-app screenshot
+ * Clips only mount near the viewport and only play while on screen. */
 const UPD_JSON = '/uploads/resources/updates.json';
 const UPD_TAGS = [
-  {id: 'in-home',   label: 'In-home'},
-  {id: 'remote',    label: 'Remote'},
+  {id: 'proposals', label: 'Proposals'},
   {id: 'follow-up', label: 'Follow-up'},
   {id: 'payments',  label: 'Payments'},
   {id: 'setup',     label: 'Setup & pricing'},
@@ -4259,103 +4256,16 @@ function useNear(ref) {
   return near;
 }
 
-// Loops 0..period while `playing`; null when stopped (callers show their finished frame).
-function useLoopClock(playing, period) {
-  const [t, setT] = useState(null);
-  useEffect(() => {
-    if (!playing) { setT(null); return; }
-    let raf, start = performance.now(), last = 0;
-    const tick = (now) => {
-      if (now - last >= 33) { last = now; setT((now - start) % period); }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, period]);
-  return t;
-}
-
-function UpdScene({m, playing}) {
-  const ref = React.useRef(null);
-  const prop = WI_PROPS.find(p => p.key === m.prop);
-  const t = useBeatLoop(playing);
-  const w = useWidth(ref, 520);
-  if (!prop || !WI_MOBILE[prop.key][m.beat]) return null;
-  const Beat = prop.Beat;
-  return (
-    <div className="wig-media upd-scene" ref={ref} style={wiVars(prop)} aria-hidden="true">
-      <div className="wi-canvas" style={{transform: wiCrop(prop.key, m.beat, m.dy, w)}}>
-        <WiMobile.Provider value={true}><Beat beat={m.beat} t={t === null ? REST_T : t}/></WiMobile.Provider>
-      </div>
-    </div>
-  );
-}
-
-/* Clear AI: seven days of follow-up written for one customer, which stops the moment they reply.
- * Copy mirrors the real cadence (email daily, texts on days 1, 4 and 7, discount named on day 2,
- * monthly payment on day 4, real end date on day 6, "close your file?" on day 7). */
-const CAI_DAYS = [
-  {d: 1, text: true,  s: 'Your water proposal, Sarah'},
-  {d: 2,              s: 'Your $500 Holiday Savings is still on'},
-  {d: 3,              s: 'What we found in your water'},
-  {d: 4, text: true,  s: 'Soft water for about $89/mo'},
-  {d: 5,              s: 'A few questions homeowners ask'},
-  {d: 6,              s: 'Holiday Savings ends Dec 31'},
-  {d: 7, text: true,  s: 'Should we close your file?'},
-];
-const CAI_STEP = 700, CAI_REPLY_AT = 4, CAI_PERIOD = 9000;
-function ClearAiCadence({playing}) {
-  const t = useLoopClock(playing, CAI_PERIOD);
-  const at = t === null ? 1e9 : t;                     // idle = finished frame
-  const sent = Math.min(CAI_REPLY_AT, Math.floor((at - 300) / CAI_STEP) + 1);
-  const replied = at > 300 + CAI_REPLY_AT * CAI_STEP + 500;
-  return (
-    <div className="cai" aria-hidden="true">
-      <div className="cai-head">
-        <span className="cai-spark"><Ic n="Sparkles" size={15}/></span>
-        <span><b>Clear AI follow-up</b><small>Sarah Mitchell · Softener + RO</small></span>
-        <em className={replied ? 'done' : ''}>{replied ? 'Stopped' : 'Running'}</em>
-      </div>
-      <ol className="cai-days">
-        {CAI_DAYS.map((x, i) => {
-          const state = i < sent ? 'sent' : replied ? 'skip' : 'wait';
-          return (
-            <li key={x.d} className={`cai-day ${state}`}>
-              <span className="cai-d">Day {x.d}</span>
-              <span className="cai-s">{x.s}</span>
-              <span className="cai-ch"><Ic n="Mail" size={13}/>{x.text && <Ic n="MessageSquare" size={13}/>}</span>
-              <span className="cai-st">{state === 'sent' ? <><Ic n="Check" size={12}/>Sent</> : state === 'skip' ? 'Skipped' : 'Scheduled'}</span>
-            </li>
-          );
-        })}
-      </ol>
-      <div className={`cai-reply${replied ? ' on' : ''}`}>
-        <Ic n="CornerDownRight" size={15}/>
-        <span><b>Sarah replied:</b> “Can we do Thursday for the install?”<small>Clear AI stopped. Your rep takes it from here.</small></span>
-      </div>
-    </div>
-  );
-}
-// The /sales/ai chat demo runs its own clock, so it ignores `playing`.
-const UPD_CUSTOM = {'clear-ai': ClearAiCadence, 'ai-chat': () => <div className="upd-ai"><AiChatDemo/></div>};
-
 function UpdMedia({m, title}) {
   const ref = React.useRef(null);
   const near = useNear(ref);
-  const reduced = usePrefersReducedMotion();
-  const canHover = useCanHover();
-  const [hover, setHover] = useState(false);
-  const centered = useCentered(ref, true);
-  const playing = near && !reduced && (centered || (canHover && hover));
   let body = null;
   if (near) {
-    if (m.type === 'scene') body = <UpdScene m={m} playing={playing}/>;
-    else if (m.type === 'clip') body = m.phone ? <LazyClip clip={m.clip} phone/> : <div className="cd-clip upd-cframe"><div className="cd-clip-bar" aria-hidden="true"><i/><i/><i/></div><LazyClip clip={m.clip}/></div>;
+    if (m.type === 'clip') body = m.phone ? <LazyClip clip={m.clip} phone/> : <div className="cd-clip upd-cframe"><div className="cd-clip-bar" aria-hidden="true"><i/><i/><i/></div><LazyClip clip={m.clip}/></div>;
     else if (m.type === 'image') body = <img className="upd-img" src={m.src} alt={m.alt || title} loading="lazy"/>;
-    else if (m.type === 'custom' && UPD_CUSTOM[m.name]) { const C = UPD_CUSTOM[m.name]; body = <C playing={playing}/>; }
   }
   return (
-    <div ref={ref} className={`upd-media upd-${m.type}${m.phone ? ' phone' : ''}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+    <div ref={ref} className={`upd-media upd-${m.type}${m.phone ? ' phone' : ''}`}>
       {body || <div className="upd-ph res-skel"/>}
     </div>
   );
