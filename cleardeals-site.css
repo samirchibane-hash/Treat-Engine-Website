@@ -721,3 +721,10 @@ b.cd-lb-num{color:#0f1c2e;min-width:72px;}
   .cai-day-bar,.cai-caret{animation:none;}
   .cai-msg-foot,.cai-sms,.cai-fact,.cai-sw i{transition:none;}
 }
+
+/* Product menu: the AI assistants row carries the real ChatGPT / Claude / Grok marks (same
+   AiMark tinting as /sales/ai), stacked like avatars beside the title. */
+.cd-brand-stack{display:inline-flex;align-items:center;margin-left:8px;vertical-align:-6px;font-style:normal;}
+.cd-brand-stack > i{width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid var(--cream-dark);box-shadow:0 0 0 2px #fff,0 1px 3px rgba(28,24,20,.12);display:inline-flex;align-items:center;justify-content:center;}
+.cd-brand-stack > i + i{margin-left:-6px;}
+.cd-mega-item:hover .cd-brand-stack > i{border-color:rgba(59,130,246,.3);}

@@ -2544,7 +2544,7 @@ const RESOURCES_MENU = RESOURCE_TABS.map(t => ({...t, href: '/sales/resources#' 
  * "does it work with my CRM?", so it stays one click from every page). */
 const PLATFORM_MENU = [
   {href: '/sales/integrations', icon: 'Plug',     title: 'Integrations',           sub: 'Works with ServiceTitan, GoHighLevel and more'},
-  {href: '/sales/ai',           icon: 'Sparkles', title: 'ChatGPT, Claude + Grok', sub: 'Ask your AI about your deals'},
+  {href: '/sales/ai',           icon: 'Sparkles', title: 'ChatGPT, Claude + Grok', sub: 'Your AI, plugged into your deals and catalog', brands: ['chatgpt', 'claude', 'grok']},
 ];
 const NAV_LINKS = [
   {href: '/sales/why', label: 'Why ClearDeals'},
@@ -2554,7 +2554,11 @@ const NAV_END = [{href: '/sales/pricing', label: 'Pricing'}];
 const MegaItem = ({m, on, onClick}) => (
   <a href={m.href} className={`cd-mega-item${on ? ' on' : ''}`} onClick={onClick}>
     <span className={`cd-mega-ic${m.ai ? ' cai' : ''}`}><Ic n={m.icon} size={18}/></span>
-    <span><b>{m.title}{m.ai && <i className="cai-pill">{m.ai}</i>}</b><small>{m.sub}</small></span>
+    <span>
+      <b>{m.title}{m.ai && <i className="cai-pill">{m.ai}</i>}
+        {m.brands && <i className="cd-brand-stack" aria-hidden="true">{m.brands.map(k => <i key={k}><AiMark brand={aiBrand(k)} size={14}/></i>)}</i>}</b>
+      <small>{m.sub}</small>
+    </span>
   </a>
 );
 
