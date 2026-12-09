@@ -2529,7 +2529,7 @@ function V2Head({eyebrow, l1, l2, sub, center, dark}) {
 const PRODUCT_MENU = [
   {href: '/sales/in-home',   icon: 'Tablet',         title: 'In-home proposals', sub: 'Close at the kitchen table on a tablet'},
   {href: '/sales/remote',    icon: 'Send',           title: 'Remote proposals',  sub: 'One link. They choose, finance and sign'},
-  {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'Texts, calls and email, one thread per customer'},
+  {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'AI follow-up that writes itself', ai: 'Clear AI'},
   {href: '/sales/reporting', icon: 'BarChart3',      title: 'Reporting',         sub: 'Pipelines, leaderboards and close rates'},
 ];
 /* Resources ▾: one page (/sales/resources) with four tabs; the menu deep-links to each tab. */
@@ -2553,8 +2553,8 @@ const NAV_END = [{href: '/sales/pricing', label: 'Pricing'}];
 
 const MegaItem = ({m, on, onClick}) => (
   <a href={m.href} className={`cd-mega-item${on ? ' on' : ''}`} onClick={onClick}>
-    <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
-    <span><b>{m.title}</b><small>{m.sub}</small></span>
+    <span className={`cd-mega-ic${m.ai ? ' ai' : ''}`}><Ic n={m.icon} size={18}/></span>
+    <span><b>{m.title}{m.ai && <i className="ai-pill">{m.ai}</i>}</b><small>{m.sub}</small></span>
   </a>
 );
 
@@ -3209,7 +3209,7 @@ function V2Final() {
   );
 }
 
-/* ═══════════════ Product pages (/sales/in-home, /remote, /inbox, /reporting) ═══════════════
+/* ═══════════════ Product pages (/sales/in-home, /remote, /reporting; /inbox is InboxPage) ═══════════════
  * One template: hero (copy + media), four benefit points, then real-UI scene cards
  * from the FEATURES library, then the shared closing card. Copy is plain and
  * concrete; every claim maps to something that ships today. */
@@ -3243,20 +3243,6 @@ const PRODUCT_PAGES = {
     ],
     cards: [['virtual', 2], ['payments', 0], ['payments', 2], ['followup', 2]],
     cardsHead: ['What the homeowner sees', 'One link, the whole sale.'],
-  },
-  inbox: {
-    title: 'Unified Inbox', icon: 'MessagesSquare',
-    h1: 'Every text, call and email.', em: 'One thread per customer.',
-    sub: 'Text and call homeowners from your business number, and email them from ClearDeals. Replies land in one shared inbox, right next to the deal they’re about.',
-    media: {clip: 'inbox/cd-inbox', label: 'A sales rep opening a customer conversation in the ClearDeals inbox and texting back the monthly payment'},
-    points: [
-      ['MessageSquare', 'Texts and calls from your business number', 'Your reps never hand out their cell. We help you get the number set up.'],
-      ['Mail', 'Email from the deal', 'Send proposals, agreements and follow-ups without leaving the customer.'],
-      ['Users', 'Shared with your team', 'Anyone can pick up a conversation. Nothing lives on one rep’s phone.'],
-      ['CalendarDays', 'Book from the conversation', 'Water tests and installs land on your team calendar and sync to Google Calendar.'],
-    ],
-    cards: [['followup', 0], ['followup', 1]],
-    cardsHead: ['Follow-up that actually happens', 'Conversations and appointments in the same place as the deal.'],
   },
   reporting: {
     title: 'Reporting', icon: 'BarChart3',
@@ -3356,6 +3342,322 @@ function ProductPage({page}) {
   );
 }
 
+/* ═══════════════ /sales/inbox: Unified Inbox + Clear AI ═══════════════
+ * Leads with Clear AI, the 7-day follow-up that starts the moment a proposal is sent,
+ * then the inbox where every reply lands. The hero demo is the pitch: switch the deal's
+ * facts (opened? promo? financing?) and the messages rewrite themselves, the way the
+ * real plan does.
+ *
+ * Congruence: the day plan, text days, send window and stop rules mirror the app's
+ * supabase/functions/_shared/clearAi.ts (planDay, SMS_DAYS) and clear-ai-run. Discounts
+ * show up on days 2 and 6 only, money on day 4 only, the full price never. The customer,
+ * rep, company and figures below are sample data (like the scene library), not a real deal.
+ * If the plan changes in the app, change CLEAR_AI_PLAN and aiMessage here too. */
+const AI_DEAL = {
+  first: 'Jamie', name: 'Jamie Carter', ini: 'JC', rep: 'Tyler', company: 'Clearwater Home Water',
+  system: 'Whole House Softener + RO', plan: 'Care Plan',
+  hardness: 'hardness at 18 gpg', iron: 'iron at 0.6 ppm',
+  promo: '$500 off', ends: 'Friday', monthly: '$89/mo', term: '120 months',
+  hidden: '$74/mo', hiddenWhat: 'bottled water, extra soap and appliance wear',
+};
+const AI_SMS_DAYS = [1, 4, 7];
+const AI_FACTS = [
+  {k: 'opened',  icon: 'Eye',      on: 'Opened the proposal', off: 'Hasn’t opened it yet'},
+  {k: 'promo',   icon: 'Tag',      on: '$500 off promo',      off: 'No promo'},
+  {k: 'finance', icon: 'Landmark', on: 'Financing · $89/mo',  off: 'Paying cash'},
+];
+
+/* One message = subject + body segments. A {v} segment is a fact from the deal,
+ * drawn as a highlighted chip so you can see exactly what came from the proposal. */
+const V = (v) => ({v});
+function aiMessage(day, f) {
+  const d = AI_DEAL;
+  switch (day) {
+    case 1: return f.opened
+      ? {why: 'They opened the proposal, so day 1 recaps what their water test found.',
+         subject: ['Your water, and what fixes it'],
+         body: ['Hi Jamie, thanks for having me out. Your test showed ', V(d.hardness), ' and ', V(d.iron), ', which is behind the spotting and the orange stains you mentioned. The ', V(d.system), ' takes care of both. Take another look whenever you have a minute.'],
+         sms: ['Hi Jamie, it’s Tyler from Clearwater. Your proposal for the ', V(d.system), ' is here whenever you’re ready.']}
+      : {why: 'They haven’t opened it yet, so day 1 just makes sure it landed.',
+         subject: ['Did your proposal come through?'],
+         body: ['Hi Jamie, just making sure your proposal landed. It has your ', V('water test results'), ', the ', V(d.system), ' we talked about, and everything you need to decide. It’s all in one link.'],
+         sms: ['Hi Jamie, it’s Tyler from Clearwater. Just making sure you got your proposal. Here it is again.']};
+    case 2: return f.promo
+      ? {why: 'There’s a promo on this proposal, so day 2 is all about it.',
+         subject: ['Jamie, your ', V(d.promo), ' is saved on your proposal'],
+         body: ['Hi Jamie, good news: the ', V(d.promo), ' we talked about is already applied to your proposal. Nothing to clip or remember. It’s there every time you open it.']}
+      : {why: 'No promo on this proposal, so day 2 walks through what’s included.',
+         subject: ['What comes with your system'],
+         body: ['Hi Jamie, a quick rundown of what you’re getting: the ', V(d.system), ', professional installation, and the ', V(d.plan), ' so filters and service are handled for you.']};
+    case 3: return {why: 'Day 3 replies in the same thread and makes the next step obvious.',
+      subject: ['Re: Your proposal from Clearwater'],
+      body: ['Hi Jamie, moving forward is simple. Open your proposal, look everything over, and sign right there on your phone. I’ll take care of the rest.']};
+    case 4: return f.finance
+      ? {why: 'Financing is on the proposal, so day 4 puts the monthly payment next to what hard water costs them.',
+         subject: ['About ', V(d.monthly), ' vs. what your water is costing you'],
+         body: ['Hi Jamie, your system works out to an estimated ', V(d.monthly), ' over ', V(d.term), '. Hard water is quietly costing your home an estimated ', V(d.hidden), ' in ', V(d.hiddenWhat), ', so it can pay for itself over time.'],
+         sms: ['Hi Jamie, Tyler here. Your system comes out to about ', V(d.monthly), '. Happy to walk you through it.']}
+      : {why: 'It’s a cash deal, so day 4 skips the payment and sells the everyday difference.',
+         subject: ['What better water feels like'],
+         body: ['Hi Jamie, with ', V(d.hardness), ' gone you’ll notice it fast: softer skin and hair, spot-free dishes, and a water heater that isn’t fighting scale. And no more bottled water runs.'],
+         sms: ['Hi Jamie, Tyler here. Any questions on the ', V(d.system), '? Just text me back.']};
+    case 5: return {why: 'Day 5 replies in the thread and invites questions.',
+      subject: ['Re: Your proposal from Clearwater'],
+      body: ['Hi Jamie, most folks ask a few things about now: what the ', V(d.plan), ' covers, what’s included, and how payment works. Just reply here and I’ll get you an answer.']};
+    case 6: return f.promo
+      ? {why: 'The promo has an end date, so day 6 is an honest heads-up before it’s gone.',
+         subject: ['Your ', V(d.promo), ' ends ', V(d.ends)],
+         body: ['Hi Jamie, a quick heads-up: the ', V(d.promo), ' on your proposal ends ', V(d.ends), '. If you want to lock it in, everything’s right here.']}
+      : {why: 'No promo to remind them of, so day 6 is a personal check-in.',
+         subject: ['Anything holding you back?'],
+         body: ['Hi Jamie, just checking in. Is anything holding you back on the ', V(d.system), '? If it’s a question about the system or the timing, I’m happy to help.']};
+    default: return {why: 'Day 7 is a polite last call that leaves the door open.',
+      subject: ['Should I close your file, Jamie?'],
+      body: ['Hi Jamie, I haven’t heard back, so I’ll guess the timing isn’t right and close your file for now. If anything changes, just reply. Your proposal stays right here.'],
+      sms: ['Hi Jamie, it’s Tyler. Should I close your file? No pressure, just reply if you’d still like to talk.']};
+  }
+}
+
+const segLen = (segs) => segs.reduce((n, s) => n + (typeof s === 'string' ? s.length : s.v.length), 0);
+/* Draws segments up to `upto` characters (the typing effect); facts appear as chips. */
+function Segs({segs, upto = Infinity}) {
+  let left = upto;
+  return segs.map((s, i) => {
+    if (left <= 0) return null;
+    const text = typeof s === 'string' ? s : s.v;
+    const shown = text.slice(0, left);
+    left -= text.length;
+    return typeof s === 'string' ? <React.Fragment key={i}>{shown}</React.Fragment> : <mark key={i} className="ai-var">{shown}</mark>;
+  });
+}
+
+const AI_DAY_MS = 6500;
+
+function ClearAiDemo() {
+  const {useRef} = React;
+  const reduced = usePrefersReducedMotion();
+  const [day, setDay] = useState(2);
+  const [facts, setFacts] = useState({opened: true, promo: true, finance: true});
+  const [auto, setAuto] = useState(true);
+  const [typed, setTyped] = useState(Infinity);
+  const hover = useRef(false);
+  const msg = aiMessage(day, facts);
+  const total = segLen(msg.body);
+
+  // Autoplay walks the week until someone touches it; hovering pauses it.
+  useEffect(() => {
+    if (!auto || reduced) return;
+    const id = setInterval(() => { if (!hover.current) setDay(d => d % 7 + 1); }, AI_DAY_MS);
+    return () => clearInterval(id);
+  }, [auto, reduced]);
+
+  // Re-type the body each time the message changes.
+  useEffect(() => {
+    if (reduced) { setTyped(Infinity); return; }
+    let raf, start = performance.now();
+    const tick = (now) => {
+      const n = Math.floor((now - start) / 9);
+      setTyped(n);
+      if (n < total) raf = requestAnimationFrame(tick);
+    };
+    setTyped(0);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [day, facts.opened, facts.promo, facts.finance, reduced]);
+
+  const pickDay = (n) => { setAuto(false); setDay(n); };
+  const flip = (k) => { setAuto(false); setFacts(f => ({...f, [k]: !f[k]})); };
+  const typing = typed < total;
+
+  return (
+    <div className="ai-demo" onMouseEnter={() => { hover.current = true; }} onMouseLeave={() => { hover.current = false; }}>
+      <div className="ai-demo-head">
+        <span className="ai-av">{AI_DEAL.ini}</span>
+        <span className="ai-who"><b>{AI_DEAL.name}</b><small>Proposal sent · {AI_DEAL.system}</small></span>
+        <span className="ai-badge"><Ic n="Sparkles" size={13}/>AI automation</span>
+      </div>
+
+      <div className="ai-facts" role="group" aria-label="Change what’s on Jamie’s proposal">
+        <span className="ai-facts-label">Try it: change the deal</span>
+        <div className="ai-facts-row">
+          {AI_FACTS.map(x => (
+            <button key={x.k} type="button" role="switch" aria-checked={facts[x.k]} className={`ai-fact${facts[x.k] ? ' on' : ''}`} onClick={() => flip(x.k)}>
+              <span className="ai-sw" aria-hidden="true"><i/></span>
+              <Ic n={x.icon} size={14}/>{facts[x.k] ? x.on : x.off}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="ai-days" role="group" aria-label="Follow-up day">
+        {[1, 2, 3, 4, 5, 6, 7].map(n => (
+          <button key={n} type="button" aria-pressed={day === n} aria-label={`Day ${n}`} className={`ai-day${day === n ? ' on' : ''}${n < day ? ' done' : ''}`} onClick={() => pickDay(n)}>
+            <small>Day</small><b>{n}</b>
+            <span className="ai-day-ch" aria-hidden="true"><Ic n="Mail" size={11}/>{AI_SMS_DAYS.includes(n) && <Ic n="MessageSquare" size={11}/>}</span>
+            {auto && !reduced && day === n && <span className="ai-day-bar" key={day + String(facts.opened) + facts.promo + facts.finance}/>}
+          </button>
+        ))}
+      </div>
+
+      <div className="ai-msg" aria-label={`Day ${day} message`}>
+        <div className="ai-msg-meta"><Ic n="Mail" size={13}/>Email · Day {day}{AI_SMS_DAYS.includes(day) && <> · <Ic n="MessageSquare" size={13}/>plus a text</>}</div>
+        <div className="ai-subject"><Segs segs={msg.subject}/></div>
+        <p className="ai-body"><Segs segs={msg.body} upto={typed}/>{typing && <span className="ai-caret" aria-hidden="true"/>}</p>
+        <div className={`ai-msg-foot${typing ? '' : ' in'}`}>
+          <span className="ai-link"><Ic n="FileText" size={14}/>View your proposal</span>
+          <span className="ai-sig">{AI_DEAL.rep} · {AI_DEAL.company}</span>
+        </div>
+        {msg.sms && (
+          <div className={`ai-sms${typing ? '' : ' in'}`}>
+            <span className="ai-sms-bubble"><Segs segs={msg.sms}/> <u>Link</u></span>
+            <small>Text · sent with the email</small>
+          </div>
+        )}
+      </div>
+
+      <div className="ai-why" aria-live="polite"><Ic n="Sparkles" size={14}/><span>{msg.why}</span></div>
+    </div>
+  );
+}
+
+/* The week, as the app plans it (planDay in _shared/clearAi.ts). */
+const CLEAR_AI_PLAN = [
+  {day: 1, sms: true,  title: 'Recap or resend',      branches: [['Opened it', 'A recap of what their water test found and what fixes it'], ['Hasn’t opened it', 'A short “did this come through?” with the link']]},
+  {day: 2,             title: 'Their discount',       branches: [['Promo on the proposal', 'The whole email is about their discount, already applied'], ['No promo', 'What comes with their system and care plan']]},
+  {day: 3, thread: true, title: 'How to move forward', branches: [['Every deal', 'Open the link, look it over, sign on their phone']]},
+  {day: 4, sms: true,  title: 'The monthly payment',  branches: [['Financing offered', 'Their monthly payment next to what hard water is costing them'], ['Paying cash', 'What better water feels like day to day, no prices']]},
+  {day: 5, thread: true, title: 'Questions',          branches: [['Every deal', 'The questions homeowners usually ask, and “just reply”']]},
+  {day: 6,             title: 'Before it’s gone',     branches: [['Promo with an end date', '“Your $500 off ends Friday”, with the real date'], ['No promo', 'A personal check-in from the rep']]},
+  {day: 7, sms: true,  title: 'Last call',            branches: [['Every deal', '“Should I close your file?” Polite, door left open']]},
+];
+
+function ClearAiPlan() {
+  return (
+    <section className="v2-sec cream ai-plan-sec">
+      <div className="v2-in">
+        <V2Head center eyebrow="Clear AI · The 7-day plan" l1="Seven days of follow-up." l2="Rewritten for every deal."
+          sub="Every proposal gets the same week, but no two weeks read the same. Each day looks at what’s on that customer’s proposal and writes from it."/>
+        <ol className="ai-plan">
+          {CLEAR_AI_PLAN.map(p => (
+            <li key={p.day} className="ai-plan-row reveal">
+              <span className="ai-plan-day"><small>Day</small><b>{p.day}</b></span>
+              <div className="ai-plan-card">
+                <div className="ai-plan-top">
+                  <h3>{p.title}</h3>
+                  <span className="ai-plan-ch">
+                    <i><Ic n="Mail" size={12}/>Email{p.thread ? ' reply' : ''}</i>
+                    {p.sms && <i><Ic n="MessageSquare" size={12}/>Text</i>}
+                  </span>
+                </div>
+                <ul className="ai-plan-br">
+                  {p.branches.map(([when, what]) => (
+                    <li key={when}><span className="ai-when">{when}</span><Ic n="ArrowRight" size={14}/><span>{what}</span></li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+          <li className="ai-plan-row ai-plan-stop reveal">
+            <span className="ai-plan-day stop"><Ic n="Hand" size={18}/></span>
+            <div className="ai-plan-card">
+              <h3>It stops the moment they answer</h3>
+              <p>A reply, a signature, a payment, or you marking the deal lost ends the follow-up on its own. The conversation is waiting in your inbox for your rep to take over.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function InboxPage() {
+  const points = [
+    ['Zap', 'On from the first send', 'No sequences to build. Send a proposal and the first message goes out the next morning, between 9 and 11:30 your time.'],
+    ['Tag', 'Written from their deal', 'Their water results, their system, their discount and their payment, pulled from the proposal the moment you send it. No two customers get the same email.'],
+    ['Calculator', 'Numbers match their proposal', 'Payments come from the same math as the customer’s proposal page. If a number isn’t on their proposal, it isn’t in the message.'],
+    ['Reply', 'Stops when they answer', 'A reply, signature or payment ends it on its own, and your rep picks up right in the conversation.'],
+  ];
+  const inbox = [
+    ['MessageSquare', 'Texts and calls from your business number', 'Your reps never hand out their cell. We help you get the number set up.'],
+    ['Mail', 'Email from the deal', 'Send proposals, agreements and follow-ups without leaving the customer.'],
+    ['Users', 'Shared with your team', 'Anyone can pick up a conversation. Nothing lives on one rep’s phone.'],
+    ['CalendarDays', 'Book from the conversation', 'Water tests and installs land on your team calendar and sync to Google Calendar.'],
+  ];
+  const controls = [
+    ['SlidersHorizontal', 'Your voice', 'Friendly or straight-shooter. Clear AI writes as your rep, signed with their name.'],
+    ['MessageSquare', 'Email, plus texts', 'Texts go out on days 1, 4 and 7 when the customer agreed to texts. Turn them off anytime.'],
+    ['Clock', 'Good timing', 'Mornings, 9 to 11:30 in your time zone. Sundays off unless you want them.'],
+    ['Pause', 'Pause any deal', 'Pause or resume one customer from their conversation, or switch Clear AI off for the whole team.'],
+  ];
+  return (
+    <>
+      <header className="cd-hero stacked ai-hero">
+        <div className="cd-hero-copy">
+          <span className="cd-eyebrow ai-eyebrow"><Ic n="Sparkles" size={15}/>Unified Inbox <i className="ai-pill">Clear AI</i></span>
+          <h1>Send the proposal.<br/><em>Clear AI follows up.</em></h1>
+          <p>The moment a proposal goes out, Clear AI lines up a 7-day follow-up by email and text, written from that customer’s own deal: their water results, their system, their discount, their monthly payment. When they write back, it lands in one inbox, right next to the deal.</p>
+          <div className="v2-hero-ctas cd-hero-ctas">
+            <TrialButton cta="page_unified_inbox"/>
+          </div>
+          <div className="cd-hero-meta">{TRIAL_LINE} · Clear AI is on from day one</div>
+        </div>
+        <div className="cd-hero-media"><ClearAiDemo/></div>
+      </header>
+
+      <section className="v2-sec white cd-points-sec">
+        <div className="v2-in cd-points ai-points">
+          {points.map(([icon, title, text]) => (
+            <div className="cd-point reveal" key={title}>
+              <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <ClearAiPlan/>
+
+      <section className="v2-sec white ai-inbox-sec">
+        <div className="v2-in ai-inbox">
+          <div className="ai-inbox-copy reveal">
+            <div className="eyebrow">Unified Inbox</div>
+            <h2>Every text, call and email.<br/><em>One thread per customer.</em></h2>
+            <p>Clear AI’s messages sit in the same conversation as everything your team sends, marked in purple so everyone knows what already went out.</p>
+            <ul className="ai-inbox-list">
+              {inbox.map(([icon, title, text]) => (
+                <li key={title}><span className="cd-point-ic"><Ic n={icon} size={18}/></span><span><b>{title}</b><small>{text}</small></span></li>
+              ))}
+            </ul>
+          </div>
+          <div className="ai-inbox-media reveal">
+            <ProductClip clip="inbox/cd-inbox" label="A sales rep opening a customer conversation in the ClearDeals inbox and texting back the monthly payment"/>
+          </div>
+        </div>
+      </section>
+
+      <section className="v2-sec cream ai-controls-sec">
+        <div className="v2-in">
+          <V2Head center eyebrow="Settings → Clear AI" l1="On for every proposal." l2="Tuned your way."
+            sub="Clear AI starts working the day you sign up. Owners can tune how it sounds and when it sends in one screen."/>
+          <div className="cd-points ai-points">
+            {controls.map(([icon, title, text]) => (
+              <div className="cd-point reveal" key={title}>
+                <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <MorePages current="inbox"/>
+      <V2Final/>
+    </>
+  );
+}
+
 function MorePages({current}) {
   return (
     <section className="v2-sec cream cd-more">
@@ -3364,8 +3666,8 @@ function MorePages({current}) {
         <div className="cd-more-grid">
           {PRODUCT_MENU.filter(m => m.href !== '/sales/' + current).map(m => (
             <a key={m.href} href={m.href} className="cd-mega-item cd-more-item">
-              <span className="cd-mega-ic"><Ic n={m.icon} size={18}/></span>
-              <span><b>{m.title}</b><small>{m.sub}</small></span>
+              <span className={`cd-mega-ic${m.ai ? ' ai' : ''}`}><Ic n={m.icon} size={18}/></span>
+              <span><b>{m.title}{m.ai && <i className="ai-pill">{m.ai}</i>}</b><small>{m.sub}</small></span>
             </a>
           ))}
           <a href="/sales/integrations" className="cd-mega-item cd-more-item">
@@ -4397,7 +4699,7 @@ function ResourcesPage() {
 }
 
 const PAGE_TITLES = {
-  'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox', reporting: 'Reporting',
+  'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox + Clear AI', reporting: 'Reporting',
   integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing', resources: 'Resources', why: 'Why ClearDeals',
 };
 const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
@@ -4498,7 +4800,8 @@ function SignupToast() {
 
 function App() {
   useReveal();
-  const body = PAGE && PRODUCT_PAGES[PAGE] ? <ProductPage page={PAGE}/>
+  const body = PAGE === 'inbox' ? <InboxPage/>
+    : PAGE && PRODUCT_PAGES[PAGE] ? <ProductPage page={PAGE}/>
     : PAGE === 'integrations' ? <IntegrationsPage/>
     : PAGE === 'ai' ? <AIPage/>
     : PAGE === 'pricing' ? <PricingPage/>
