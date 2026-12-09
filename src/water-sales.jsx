@@ -2119,6 +2119,16 @@ function useBeatLoop(playing) {
   return t;
 }
 
+// Crop boxes were framed for the phone layout's 568×364 band; a 4:3 frame pads the box a
+// little and centres the control vertically. Returns the .wi-canvas transform for width `w`.
+function wiCrop(key, beat, dy, w) {
+  const [bx, by, bw] = WI_MOBILE[key][beat].box;
+  const cw = bw * 1.08;
+  const x = bx - (cw - bw) / 2;
+  const y = Math.max(0, Math.min(720 - cw * 0.75, by - (cw * 0.75 - bw * 364 / 568) / 2 + (dy || 0)));
+  return `scale(${w / cw}) translate(${-x}px, ${-y}px)`;
+}
+
 function WiCard({f}) {
   const {useRef} = React;
   const prop = WI_PROPS.find(p => p.key === f.prop);
@@ -2132,13 +2142,7 @@ function WiCard({f}) {
   const t = useBeatLoop(playing);
   const lt = t === null ? REST_T : t;
   const w = useWidth(mediaRef, 380);
-  // Crop boxes were framed for the phone layout's 568×364 band; this frame is 4:3, so pad
-  // the box a little and centre the control vertically.
-  const [bx, by, bw] = WI_MOBILE[prop.key][f.beat].box;
-  const cw = bw * 1.08;
-  const x = bx - (cw - bw) / 2;
-  const y = Math.max(0, Math.min(720 - cw * 0.75, by - (cw * 0.75 - bw * 364 / 568) / 2 + (f.dy || 0)));
-  const k = w / cw;
+  const crop = wiCrop(prop.key, f.beat, f.dy, w);
   const Beat = prop.Beat;
   return (
     // `reveal` lives on a wrapper: useReveal adds `visible` to it imperatively, and a
@@ -2147,7 +2151,7 @@ function WiCard({f}) {
     <article className={`wig-card${playing ? ' is-playing' : ''}`} ref={cardRef} style={wiVars(prop)}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className="wig-media" ref={mediaRef} aria-hidden="true">
-        <div className="wi-canvas" style={{transform: `scale(${k}) translate(${-x}px, ${-y}px)`}}>
+        <div className="wi-canvas" style={{transform: crop}}>
           <WiMobile.Provider value={true}><Beat beat={f.beat} t={lt}/></WiMobile.Provider>
         </div>
         {canHover && !reduced && <span className="wig-play" title="Hover to play"><Ic n="Play" size={12}/></span>}
@@ -2468,6 +2472,7 @@ function Footer() {
             <a href="/sales/pricing">Pricing</a>
             <a href="/sales/resources#videos">Video Tutorials</a>
             <a href="/sales/resources#help">Help Articles</a>
+            <a href="/sales/resources#updates">Product Updates</a>
             <a href={trialHref('footer')} onClick={() => onTrialClick('footer')}>{CTA.start}</a>
           </div>
           <div className="footer-col">
@@ -2527,11 +2532,12 @@ const PRODUCT_MENU = [
   {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'Texts, calls and email, one thread per customer'},
   {href: '/sales/reporting', icon: 'BarChart3',      title: 'Reporting',         sub: 'Pipelines, leaderboards and close rates'},
 ];
-/* Resources ▾: one page (/sales/resources) with three tabs; the menu deep-links to each tab. */
+/* Resources ▾: one page (/sales/resources) with four tabs; the menu deep-links to each tab. */
 const RESOURCE_TABS = [
   {id: 'videos',     icon: 'PlayCircle', title: 'Video Tutorials',  sub: 'Short walkthroughs of setup and selling'},
   {id: 'developers', icon: 'Code2',      title: 'Dev & API Docs',   sub: 'API keys, webhooks and AI assistant connections'},
   {id: 'help',       icon: 'LifeBuoy',   title: 'Help Articles',    sub: 'Step-by-step answers for every screen'},
+  {id: 'updates',    icon: 'Rocket',     title: 'Product Updates',  sub: 'Everything we’ve shipped, newest first'},
 ];
 const RESOURCES_MENU = RESOURCE_TABS.map(t => ({...t, href: '/sales/resources#' + t.id}));
 /* Platform rows sit under the four product pages in the Product menu (Integrations answers
@@ -4042,8 +4048,9 @@ function WhyPage() {
 }
 
 /* ═══════════════ /sales/resources ═══════════════
- * One page, three tabs (Video Tutorials · Dev & API Docs · Help Articles), driven by the URL
- * hash so the Resources menu can deep-link (#videos, #developers, #help, #help/<article-id>).
+ * One page, four tabs (Video Tutorials · Dev & API Docs · Help Articles · Product Updates), driven
+ * by the URL hash so the Resources menu can deep-link (#videos, #developers, #help,
+ * #help/<article-id>, #updates, #updates/<entry-id>).
  * Videos and articles come from uploads/resources/resources.json, a snapshot of the app's own
  * trainingVideos.ts + helpArticles.ts (scripts/sync-resources.mjs), fetched only when needed. */
 const RES_JSON = '/uploads/resources/resources.json';
@@ -4051,7 +4058,7 @@ const AUDIENCE_TAG = {managers: 'Managers & owners', admins: 'Owners & admins'};
 
 function readResHash() {
   const [tab, article] = location.hash.slice(1).split('/');
-  return {tab: RESOURCE_TABS.some(t => t.id === tab) ? tab : 'videos', article: tab === 'help' ? article || null : null};
+  return {tab: RESOURCE_TABS.some(t => t.id === tab) ? tab : 'videos', article: tab === 'help' || tab === 'updates' ? article || null : null};
 }
 
 let resPromise = null;
@@ -4200,6 +4207,226 @@ function ResHelp({res, retry, articleId, openArticle}) {
   );
 }
 
+/* ── Product Updates (#updates) ───────────────────────────────────────────
+ * A running timeline of what we've shipped, newest first, grouped by month. Entries live in
+ * uploads/resources/updates.json, maintained by the /cleardeals-updates skill (app repo), so
+ * adding one never touches this file. Media per entry, all optional:
+ *   {type:'scene',  prop, beat, dy?}  one beat of a What's Inside scene (WI_PROPS), cropped like the /sales cards
+ *   {type:'clip',   clip, phone?}     real-app recording: /uploads/<clip>.{mp4,webm} + -poster.jpg
+ *   {type:'image',  src, alt}         a screenshot
+ *   {type:'custom', name}             a named animation in UPD_CUSTOM below
+ * Animated media only mounts near the viewport and only plays while on screen. */
+const UPD_JSON = '/uploads/resources/updates.json';
+const UPD_TAGS = [
+  {id: 'in-home',   label: 'In-home'},
+  {id: 'remote',    label: 'Remote'},
+  {id: 'follow-up', label: 'Follow-up'},
+  {id: 'payments',  label: 'Payments'},
+  {id: 'setup',     label: 'Setup & pricing'},
+  {id: 'ai',        label: 'AI'},
+];
+const UPD_TAG_LABEL = Object.fromEntries(UPD_TAGS.map(t => [t.id, t.label]));
+const UPD_NEW_DAYS = 21;
+
+let updPromise = null;
+function useUpdates() {
+  const [state, setState] = useState({status: 'loading', data: null});
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let live = true;
+    updPromise = updPromise || fetch(UPD_JSON).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    updPromise.then(data => live && setState({status: 'ready', data}))
+      .catch(() => { updPromise = null; if (live) setState({status: 'error', data: null}); });
+    return () => { live = false; };
+  }, [n]);
+  return [state, () => { setState({status: 'loading', data: null}); setN(x => x + 1); }];
+}
+
+const updDate = (iso) => new Date(iso + 'T12:00:00');
+const updDay = (iso) => updDate(iso).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+const updMonth = (iso) => updDate(iso).toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
+
+// True once the element is within ~one screen of the viewport (then stays true).
+function useNear(ref) {
+  const [near, setNear] = useState(!('IntersectionObserver' in window));
+  useEffect(() => {
+    const el = ref.current;
+    if (near || !el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, {rootMargin: '600px 0px'});
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  return near;
+}
+
+// Loops 0..period while `playing`; null when stopped (callers show their finished frame).
+function useLoopClock(playing, period) {
+  const [t, setT] = useState(null);
+  useEffect(() => {
+    if (!playing) { setT(null); return; }
+    let raf, start = performance.now(), last = 0;
+    const tick = (now) => {
+      if (now - last >= 33) { last = now; setT((now - start) % period); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, period]);
+  return t;
+}
+
+function UpdScene({m, playing}) {
+  const ref = React.useRef(null);
+  const prop = WI_PROPS.find(p => p.key === m.prop);
+  const t = useBeatLoop(playing);
+  const w = useWidth(ref, 520);
+  if (!prop || !WI_MOBILE[prop.key][m.beat]) return null;
+  const Beat = prop.Beat;
+  return (
+    <div className="wig-media upd-scene" ref={ref} style={wiVars(prop)} aria-hidden="true">
+      <div className="wi-canvas" style={{transform: wiCrop(prop.key, m.beat, m.dy, w)}}>
+        <WiMobile.Provider value={true}><Beat beat={m.beat} t={t === null ? REST_T : t}/></WiMobile.Provider>
+      </div>
+    </div>
+  );
+}
+
+/* Clear AI: seven days of follow-up written for one customer, which stops the moment they reply.
+ * Copy mirrors the real cadence (email daily, texts on days 1, 4 and 7, discount named on day 2,
+ * monthly payment on day 4, real end date on day 6, "close your file?" on day 7). */
+const CAI_DAYS = [
+  {d: 1, text: true,  s: 'Your water proposal, Sarah'},
+  {d: 2,              s: 'Your $500 Holiday Savings is still on'},
+  {d: 3,              s: 'What we found in your water'},
+  {d: 4, text: true,  s: 'Soft water for about $89/mo'},
+  {d: 5,              s: 'A few questions homeowners ask'},
+  {d: 6,              s: 'Holiday Savings ends Dec 31'},
+  {d: 7, text: true,  s: 'Should we close your file?'},
+];
+const CAI_STEP = 700, CAI_REPLY_AT = 4, CAI_PERIOD = 9000;
+function ClearAiCadence({playing}) {
+  const t = useLoopClock(playing, CAI_PERIOD);
+  const at = t === null ? 1e9 : t;                     // idle = finished frame
+  const sent = Math.min(CAI_REPLY_AT, Math.floor((at - 300) / CAI_STEP) + 1);
+  const replied = at > 300 + CAI_REPLY_AT * CAI_STEP + 500;
+  return (
+    <div className="cai" aria-hidden="true">
+      <div className="cai-head">
+        <span className="cai-spark"><Ic n="Sparkles" size={15}/></span>
+        <span><b>Clear AI follow-up</b><small>Sarah Mitchell · Softener + RO</small></span>
+        <em className={replied ? 'done' : ''}>{replied ? 'Stopped' : 'Running'}</em>
+      </div>
+      <ol className="cai-days">
+        {CAI_DAYS.map((x, i) => {
+          const state = i < sent ? 'sent' : replied ? 'skip' : 'wait';
+          return (
+            <li key={x.d} className={`cai-day ${state}`}>
+              <span className="cai-d">Day {x.d}</span>
+              <span className="cai-s">{x.s}</span>
+              <span className="cai-ch"><Ic n="Mail" size={13}/>{x.text && <Ic n="MessageSquare" size={13}/>}</span>
+              <span className="cai-st">{state === 'sent' ? <><Ic n="Check" size={12}/>Sent</> : state === 'skip' ? 'Skipped' : 'Scheduled'}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className={`cai-reply${replied ? ' on' : ''}`}>
+        <Ic n="CornerDownRight" size={15}/>
+        <span><b>Sarah replied:</b> “Can we do Thursday for the install?”<small>Clear AI stopped. Your rep takes it from here.</small></span>
+      </div>
+    </div>
+  );
+}
+// The /sales/ai chat demo runs its own clock, so it ignores `playing`.
+const UPD_CUSTOM = {'clear-ai': ClearAiCadence, 'ai-chat': () => <div className="upd-ai"><AiChatDemo/></div>};
+
+function UpdMedia({m, title}) {
+  const ref = React.useRef(null);
+  const near = useNear(ref);
+  const reduced = usePrefersReducedMotion();
+  const canHover = useCanHover();
+  const [hover, setHover] = useState(false);
+  const centered = useCentered(ref, true);
+  const playing = near && !reduced && (centered || (canHover && hover));
+  let body = null;
+  if (near) {
+    if (m.type === 'scene') body = <UpdScene m={m} playing={playing}/>;
+    else if (m.type === 'clip') body = m.phone ? <LazyClip clip={m.clip} phone/> : <div className="cd-clip upd-cframe"><div className="cd-clip-bar" aria-hidden="true"><i/><i/><i/></div><LazyClip clip={m.clip}/></div>;
+    else if (m.type === 'image') body = <img className="upd-img" src={m.src} alt={m.alt || title} loading="lazy"/>;
+    else if (m.type === 'custom' && UPD_CUSTOM[m.name]) { const C = UPD_CUSTOM[m.name]; body = <C playing={playing}/>; }
+  }
+  return (
+    <div ref={ref} className={`upd-media upd-${m.type}${m.phone ? ' phone' : ''}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      {body || <div className="upd-ph res-skel"/>}
+    </div>
+  );
+}
+
+function UpdEntry({e, isNew, focused}) {
+  const ref = React.useRef(null);
+  useEffect(() => { if (focused && ref.current) ref.current.scrollIntoView({block: 'start'}); }, [focused]);
+  return (
+    <article ref={ref} id={`update-${e.id}`} className={`upd-entry${e.media ? ' has-media' : ''}${focused ? ' focused' : ''}`} aria-labelledby={`upd-t-${e.id}`}>
+      <div className="upd-rail"><time dateTime={e.date}>{updDay(e.date)}</time><span className="upd-dot" aria-hidden="true"/></div>
+      <div className="upd-card">
+        <div className="upd-copy">
+          <div className="upd-tags">
+            {isNew && <span className="upd-new">New</span>}
+            {e.beta && <span className="upd-beta">Beta</span>}
+            {(e.tags || []).map(t => <span key={t} className="upd-tag">{UPD_TAG_LABEL[t] || t}</span>)}
+          </div>
+          <h3 id={`upd-t-${e.id}`}><a href={`#updates/${e.id}`}>{e.title}</a></h3>
+          <p>{e.summary}</p>
+          {e.points && e.points.length > 0 && <ul>{e.points.map((p, k) => <li key={k}>{p}</li>)}</ul>}
+          {e.link && <a className="upd-more" href={e.link.href}>{e.link.label} →</a>}
+        </div>
+        {e.media && <UpdMedia m={e.media} title={e.title}/>}
+      </div>
+    </article>
+  );
+}
+
+function ResUpdates({focusId}) {
+  const [res, retry] = useUpdates();
+  const [tag, setTag] = useState('all');
+  if (res.status === 'error') return <ResLoadError onRetry={retry} what="product updates"/>;
+  if (res.status !== 'ready') return <div className="upd">{[0, 1, 2].map(k => <div key={k} className="res-skel" style={{height: 220}}/>)}</div>;
+  const all = [...res.data.entries].sort((a, b) => b.date.localeCompare(a.date));
+  const shown = all.filter(e => tag === 'all' || (e.tags || []).includes(tag));
+  const newest = updDate(res.data.updated || all[0].date);
+  const isNew = (e) => (newest - updDate(e.date)) / 864e5 <= UPD_NEW_DAYS;
+  const months = [];
+  shown.forEach(e => {
+    const m = updMonth(e.date);
+    if (!months.length || months[months.length - 1].m !== m) months.push({m, items: []});
+    months[months.length - 1].items.push(e);
+  });
+  const count = (id) => all.filter(e => id === 'all' || (e.tags || []).includes(id)).length;
+  return (
+    <div className="upd">
+      <div className="upd-top">
+        <div className="upd-filter" role="group" aria-label="Filter updates">
+          {[{id: 'all', label: 'Everything'}, ...UPD_TAGS].filter(t => count(t.id)).map(t => (
+            <button key={t.id} type="button" className={tag === t.id ? 'on' : ''} aria-pressed={tag === t.id} onClick={() => setTag(t.id)}>
+              {t.label}<small>{count(t.id)}</small>
+            </button>
+          ))}
+        </div>
+        <p className="upd-sub">New in ClearDeals, newest first. Every update is live for every dealer unless it says Beta.</p>
+      </div>
+      {months.map(({m, items}) => (
+        <section key={m} className="upd-month" aria-label={m}>
+          <h2 className="upd-mhead">{m}</h2>
+          {items.map(e => <UpdEntry key={e.id} e={e} isNew={isNew(e)} focused={focusId === e.id}/>)}
+        </section>
+      ))}
+      <div className="upd-end">
+        <b>Want something we haven’t built?</b>
+        <span>Most of these started as a dealer’s request. Tell us what would help your team at <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>.</span>
+      </div>
+    </div>
+  );
+}
+
 function ResourcesPage() {
   const [{tab, article}, setRoute] = useState(readResHash);
   const tabRefs = React.useRef({});
@@ -4209,7 +4436,7 @@ function ResourcesPage() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => { try { if (window.clarity) window.clarity('event', 'resources_' + tab); } catch (e) {} }, [tab]);
-  const [res, retry] = useResources(tab !== 'developers');
+  const [res, retry] = useResources(tab === 'videos' || tab === 'help');
 
   const go = (t, a = null, focus) => {
     history.replaceState(null, '', '#' + t + (a ? '/' + a : ''));
@@ -4233,7 +4460,7 @@ function ResourcesPage() {
       <header className="ai-hero res-hero">
         <span className="cd-eyebrow"><Ic n="GraduationCap" size={15}/>Resources</span>
         <h1>Everything you need<br/><em>to get the most out of ClearDeals.</em></h1>
-        <p>Watch a walkthrough, look something up, or hand the API docs to your tech person. The same guides our dealers use every day.</p>
+        <p>Watch a walkthrough, look something up, see what we just shipped, or hand the API docs to your tech person. The same guides our dealers use every day.</p>
       </header>
       <section className="v2-sec white res-sec">
         <div className="v2-in">
@@ -4250,6 +4477,7 @@ function ResourcesPage() {
             {tab === 'videos' && <ResVideos res={res} retry={retry}/>}
             {tab === 'developers' && <ResDevelopers/>}
             {tab === 'help' && <ResHelp res={res} retry={retry} articleId={article} openArticle={(a) => go('help', a)}/>}
+            {tab === 'updates' && <ResUpdates focusId={article}/>}
           </div>
         </div>
       </section>

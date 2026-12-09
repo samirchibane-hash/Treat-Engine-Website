@@ -1,0 +1,219 @@
+{
+  "updated": "2026-12-09",
+  "appSha": "4cf210b",
+  "entries": [
+    {
+      "id": "clear-ai-follow-up",
+      "date": "2026-12-08",
+      "title": "Clear AI follows up for you",
+      "summary": "Send a proposal and Clear AI follows up for 7 days: an email a day, plus texts on days 1, 4 and 7 when the customer agreed to texts. Every message is written from that customer's proposal, and it stops the moment they reply, sign or pay.",
+      "points": [
+        "On for every dealer. Change the tone, turn off texts or skip Sundays in Settings → Clear AI.",
+        "Each AI message shows in the customer's conversation, and you can pause it any time.",
+        "It never quotes a number that isn't on the proposal."
+      ],
+      "tags": [
+        "ai",
+        "follow-up"
+      ],
+      "media": {
+        "type": "custom",
+        "name": "clear-ai"
+      },
+      "appSha": "6cb625b"
+    },
+    {
+      "id": "unit-quantity",
+      "date": "2026-12-08",
+      "title": "Sell two of the same system",
+      "summary": "Big house, two softeners? Set a quantity on any system in System Buildout. The price, agreement and invoice all follow.",
+      "tags": [
+        "in-home"
+      ],
+      "appSha": "8626b06"
+    },
+    {
+      "id": "spec-sheets",
+      "date": "2026-12-08",
+      "title": "Spec sheets on every product",
+      "summary": "Attach the manufacturer's spec sheet, a PDF or an image, to any product. Reps open it from System Buildout, and homeowners open it from their guided proposal link.",
+      "tags": [
+        "in-home",
+        "remote",
+        "setup"
+      ],
+      "appSha": "eab2b35"
+    },
+    {
+      "id": "auto-apply-discounts",
+      "date": "2026-12-02",
+      "title": "Discounts that apply themselves",
+      "summary": "Tie a promotion to a product or category and switch on Apply automatically. When the rep adds that system, the discount is already on the deal.",
+      "tags": [
+        "setup",
+        "in-home"
+      ],
+      "media": {
+        "type": "scene",
+        "prop": "grow",
+        "beat": 1
+      },
+      "appSha": "3c4497c"
+    },
+    {
+      "id": "whats-included",
+      "date": "2026-12-02",
+      "title": "Show what's included with each system",
+      "summary": "List a system's parts once in your catalog, and homeowners see them under \"What's included\" on the tablet and in their link. No more \"wait, does that come with it?\"",
+      "tags": [
+        "in-home",
+        "remote",
+        "setup"
+      ],
+      "appSha": "3d18436"
+    },
+    {
+      "id": "ai-assistants",
+      "date": "2026-11-30",
+      "title": "Ask ChatGPT, Claude or Grok about your deals",
+      "summary": "Connect ClearDeals to the AI your team already uses. Ask who's closing this month or how your reps are doing, or have it set up products, prices and packages. It shows you every change before anything is saved.",
+      "tags": [
+        "ai"
+      ],
+      "media": {
+        "type": "custom",
+        "name": "ai-chat"
+      },
+      "link": {
+        "href": "/sales/ai",
+        "label": "See how it works"
+      },
+      "appSha": "832e3e4"
+    },
+    {
+      "id": "booking-pages",
+      "date": "2026-11-25",
+      "title": "Online booking pages",
+      "summary": "Share a link, or put it on your website, and homeowners book their own water test. Bookings land on your calendar. Round robin across your reps, your booking rules, and it checks Google Calendar so nobody gets double-booked.",
+      "tags": [
+        "follow-up"
+      ],
+      "appSha": "a21bbaf",
+      "media": {
+        "type": "scene",
+        "prop": "followup",
+        "beat": 1
+      }
+    },
+    {
+      "id": "monthly-rent-vs-own",
+      "date": "2026-11-23",
+      "title": "Monthly costs, side by side",
+      "summary": "The Costs & savings step of the guided proposal now opens with what the homeowner pays every month, above the 20-year projection.",
+      "tags": [
+        "remote"
+      ],
+      "media": {
+        "type": "image",
+        "src": "/uploads/advertorial/ui-spending-vs-own.webp",
+        "alt": "Guided proposal comparing what the homeowner spends today with owning a water treatment system"
+      },
+      "appSha": "dfd3382"
+    },
+    {
+      "id": "google-reviews",
+      "date": "2026-11-20",
+      "title": "Your Google reviews in every guided proposal",
+      "summary": "Pick your business in Settings → Company and your real Google rating, review count and best written reviews show in every proposal link. Hide any review, or turn it off.",
+      "tags": [
+        "remote"
+      ],
+      "appSha": "45ade11",
+      "media": {
+        "type": "clip",
+        "clip": "remote/cd-remote",
+        "phone": true
+      }
+    },
+    {
+      "id": "card-bank-deposit",
+      "date": "2026-11-20",
+      "title": "Take a deposit by card or bank",
+      "summary": "On the last step, pick Pay Now, Pay Deposit or Due on Install. With a deposit, the customer pays it now and the balance is invoiced for install day. The agreement shows Deposit Paid and Balance Due.",
+      "tags": [
+        "payments"
+      ],
+      "media": {
+        "type": "scene",
+        "prop": "payments",
+        "beat": 1
+      },
+      "appSha": "9ff86e6"
+    },
+    {
+      "id": "package-add-ons",
+      "date": "2026-11-12",
+      "title": "Packages with add-ons built in",
+      "summary": "Set each add-on in a package to Included, Optional or Hidden. Included add-ons are covered by the package price, and reps can't take them off.",
+      "tags": [
+        "setup",
+        "in-home"
+      ],
+      "media": {
+        "type": "scene",
+        "prop": "grow",
+        "beat": 0
+      },
+      "appSha": "989d04b"
+    },
+    {
+      "id": "unified-inbox",
+      "date": "2026-11-04",
+      "title": "Unified Inbox: texts, email and calls",
+      "summary": "Every text, email and recorded call with a homeowner in one thread, right on the deal. Texts come from your own number, and replies go to the rep who owns the deal.",
+      "tags": [
+        "follow-up"
+      ],
+      "beta": true,
+      "media": {
+        "type": "clip",
+        "clip": "inbox/cd-inbox"
+      },
+      "link": {
+        "href": "/sales/inbox",
+        "label": "Tour the inbox"
+      },
+      "appSha": "526f1f3"
+    },
+    {
+      "id": "klarna-afterpay",
+      "date": "2026-11-02",
+      "title": "Klarna and Afterpay at checkout",
+      "summary": "Customers can split a payment with Klarna or Afterpay on your Stripe payment links, next to card and bank. You get paid in full up front.",
+      "tags": [
+        "payments"
+      ],
+      "appSha": "a431a70"
+    },
+    {
+      "id": "pipelines",
+      "date": "2026-11-01",
+      "title": "A deal board that moves itself",
+      "summary": "Pipelines show every deal as a card by stage. Cards move on their own when customers open, sign, pay or book, so the board is always current without anyone dragging cards around.",
+      "tags": [
+        "follow-up"
+      ],
+      "media": {
+        "type": "scene",
+        "prop": "followup",
+        "beat": 2
+      },
+      "link": {
+        "href": "/sales/reporting",
+        "label": "See reporting"
+      },
+      "appSha": "0eb0711"
+    }
+  ],
+  "since": "2026-11-01"
+}
