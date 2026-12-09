@@ -3365,6 +3365,7 @@ const AI_FACTS = [
   {k: 'opened',  icon: 'Eye',      on: 'Opened the proposal', off: 'Hasn’t opened it yet'},
   {k: 'promo',   icon: 'Tag',      on: '$500 off promo',      off: 'No promo'},
   {k: 'finance', icon: 'Landmark', on: 'Financing · $89/mo',  off: 'Paying cash'},
+  {k: 'texts',   icon: 'MessageSquare', on: 'Agreed to texts',  off: 'Email only'},
 ];
 
 /* One message = subject + body segments. A {v} segment is a fact from the deal,
@@ -3437,11 +3438,12 @@ function ClearAiDemo() {
   const {useRef} = React;
   const reduced = usePrefersReducedMotion();
   const [day, setDay] = useState(2);
-  const [facts, setFacts] = useState({opened: true, promo: true, finance: true});
+  const [facts, setFacts] = useState({opened: true, promo: true, finance: true, texts: true});
   const [auto, setAuto] = useState(true);
   const [typed, setTyped] = useState(Infinity);
   const hover = useRef(false);
   const msg = aiMessage(day, facts);
+  const textDay = facts.texts && AI_SMS_DAYS.includes(day);
   const total = segLen(msg.body);
 
   // Autoplay walks the week until someone touches it; hovering pauses it.
@@ -3463,7 +3465,7 @@ function ClearAiDemo() {
     setTyped(0);
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [day, facts.opened, facts.promo, facts.finance, reduced]);
+  }, [day, facts.opened, facts.promo, facts.finance, facts.texts, reduced]);
 
   const pickDay = (n) => { setAuto(false); setDay(n); };
   const flip = (k) => { setAuto(false); setFacts(f => ({...f, [k]: !f[k]})); };
@@ -3478,7 +3480,7 @@ function ClearAiDemo() {
       </div>
 
       <div className="cai-facts" role="group" aria-label="Change what’s on Jamie’s proposal">
-        <span className="cai-facts-label">Try it: change the deal</span>
+        <span className="cai-facts-label">What’s on Jamie’s proposal</span>
         <div className="cai-facts-row">
           {AI_FACTS.map(x => (
             <button key={x.k} type="button" role="switch" aria-checked={facts[x.k]} className={`cai-fact${facts[x.k] ? ' on' : ''}`} onClick={() => flip(x.k)}>
@@ -3493,21 +3495,21 @@ function ClearAiDemo() {
         {[1, 2, 3, 4, 5, 6, 7].map(n => (
           <button key={n} type="button" aria-pressed={day === n} aria-label={`Day ${n}`} className={`cai-day${day === n ? ' on' : ''}${n < day ? ' done' : ''}`} onClick={() => pickDay(n)}>
             <small>Day</small><b>{n}</b>
-            <span className="cai-day-ch" aria-hidden="true"><Ic n="Mail" size={11}/>{AI_SMS_DAYS.includes(n) && <Ic n="MessageSquare" size={11}/>}</span>
-            {auto && !reduced && day === n && <span className="cai-day-bar" key={day + String(facts.opened) + facts.promo + facts.finance}/>}
+            <span className="cai-day-ch" aria-hidden="true"><Ic n="Mail" size={11}/>{facts.texts && AI_SMS_DAYS.includes(n) && <Ic n="MessageSquare" size={11}/>}</span>
+            {auto && !reduced && day === n && <span className="cai-day-bar" key={day + String(facts.opened) + facts.promo + facts.finance + facts.texts}/>}
           </button>
         ))}
       </div>
 
       <div className="cai-msg" aria-label={`Day ${day} message`}>
-        <div className="cai-msg-meta"><Ic n="Mail" size={13}/>Email · Day {day}{AI_SMS_DAYS.includes(day) && <> · <Ic n="MessageSquare" size={13}/>plus a text</>}</div>
+        <div className="cai-msg-meta"><Ic n="Mail" size={13}/>Email · Day {day}{textDay && <> · <Ic n="MessageSquare" size={13}/>plus a text</>}</div>
         <div className="cai-subject"><Segs segs={msg.subject}/></div>
         <p className="cai-body"><Segs segs={msg.body} upto={typed}/>{typing && <span className="cai-caret" aria-hidden="true"/>}</p>
         <div className={`cai-msg-foot${typing ? '' : ' in'}`}>
           <span className="cai-link"><Ic n="FileText" size={14}/>View your proposal</span>
           <span className="cai-sig">{AI_DEAL.rep} · {AI_DEAL.company}</span>
         </div>
-        {msg.sms && (
+        {textDay && msg.sms && (
           <div className={`cai-sms${typing ? '' : ' in'}`}>
             <span className="cai-sms-bubble"><Segs segs={msg.sms}/> <u>Link</u></span>
             <small>Text · sent with the email</small>
@@ -3595,14 +3597,26 @@ function InboxPage() {
         <div className="cd-hero-copy">
           <span className="cd-eyebrow cai-eyebrow"><Ic n="Sparkles" size={15}/>Unified Inbox <i className="cai-pill">Clear AI</i></span>
           <h1>Send the proposal.<br/><em>Clear AI follows up.</em></h1>
-          <p>The moment a proposal goes out, Clear AI lines up a 7-day follow-up by email and text, written from that customer’s own deal: their water results, their system, their discount, their monthly payment. When they write back, it lands in one inbox, right next to the deal.</p>
+          <p>The moment a proposal goes out, Clear AI lines up a 7-day follow-up by email and text, written from that customer’s own deal: their water results, their system, their discount, their monthly payment. When they write back, it steps aside and your rep picks it up in one inbox.</p>
           <div className="v2-hero-ctas cd-hero-ctas">
             <TrialButton cta="page_unified_inbox"/>
           </div>
           <div className="cd-hero-meta">{TRIAL_LINE} · Clear AI is on from day one</div>
         </div>
-        <div className="cd-hero-media"><ClearAiDemo/></div>
+        <div className="cd-hero-media">
+          <ProductClip clip="inbox/cd-inbox-clear-ai" label="A customer conversation in the ClearDeals inbox: Clear AI's purple follow-up emails about the customer's $500 discount and $106 monthly payment, then the customer texts back, Clear AI steps aside and the sales rep answers"/>
+        </div>
       </header>
+
+      <section className="v2-sec white cai-try-sec">
+        <div className="v2-in">
+          <V2Head center eyebrow="Try it" l1="Change the deal." l2="Watch the follow-up rewrite itself."
+            sub="Same customer, same week. Flip what’s on the proposal and see what Clear AI sends each day."/>
+          <div className="cai-try"><ClearAiDemo/></div>
+        </div>
+      </section>
+
+      <ClearAiPlan/>
 
       <section className="v2-sec white cd-points-sec">
         <div className="v2-in cd-points cai-points">
@@ -3616,27 +3630,23 @@ function InboxPage() {
         </div>
       </section>
 
-      <ClearAiPlan/>
-
-      <section className="v2-sec white cai-inbox-sec">
-        <div className="v2-in cai-inbox">
-          <div className="cai-inbox-copy reveal">
-            <div className="eyebrow">Unified Inbox</div>
-            <h2>Every text, call and email.<br/><em>One thread per customer.</em></h2>
-            <p>Clear AI’s messages sit in the same conversation as everything your team sends, marked in purple so everyone knows what already went out.</p>
-            <ul className="cai-inbox-list">
-              {inbox.map(([icon, title, text]) => (
-                <li key={title}><span className="cd-point-ic"><Ic n={icon} size={18}/></span><span><b>{title}</b><small>{text}</small></span></li>
-              ))}
-            </ul>
-          </div>
-          <div className="cai-inbox-media reveal">
-            <ProductClip clip="inbox/cd-inbox" label="A sales rep opening a customer conversation in the ClearDeals inbox and texting back the monthly payment"/>
+      <section className="v2-sec cream cai-inbox-sec">
+        <div className="v2-in">
+          <V2Head center eyebrow="Unified Inbox" l1="Every text, call and email." l2="One thread per customer."
+            sub="Clear AI’s messages sit in the same conversation as everything your team sends, marked in purple so everyone knows what already went out."/>
+          <div className="cd-points">
+            {inbox.map(([icon, title, text]) => (
+              <div className="cd-point reveal" key={title}>
+                <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="v2-sec cream cai-controls-sec">
+      <section className="v2-sec white cai-controls-sec">
         <div className="v2-in">
           <V2Head center eyebrow="Settings → Clear AI" l1="On for every proposal." l2="Tuned your way."
             sub="Clear AI starts working the day you sign up. Owners can tune how it sounds and when it sends in one screen."/>

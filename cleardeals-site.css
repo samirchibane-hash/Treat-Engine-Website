@@ -619,7 +619,8 @@ b.cd-lb-num{color:#0f1c2e;min-width:72px;}
 .cd-mega-item:hover .cd-mega-ic.cai{color:var(--ai-text);border-color:var(--ai);}
 
 /* Hero */
-.cai-hero .cd-hero-media .cai-demo{width:min(900px,100%);text-align:left;}
+.cai-try{display:flex;justify-content:center;}
+.cai-try .cai-demo{width:min(920px,100%);text-align:left;}
 .cai-eyebrow{background:var(--ai-soft);color:var(--ai-text);border:1px solid var(--ai-border);}
 .cai-eyebrow .cai-pill{margin-left:2px;}
 .cai-hero .cd-hero-copy h1 em{background:var(--gradient-ai);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em;}
@@ -701,23 +702,6 @@ b.cd-lb-num{color:#0f1c2e;min-width:72px;}
 .cai-plan-stop .cai-plan-card{border-color:var(--ai-border);background:linear-gradient(135deg,#fff 0%,var(--ai-soft) 100%);}
 .cai-plan-stop p{font-size:14.5px;line-height:1.6;color:var(--ink-mid);margin:6px 0 0;}
 
-/* Inbox section */
-.cai-inbox{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;}
-.cai-inbox-copy .eyebrow{margin-bottom:14px;}
-.cai-inbox-copy h2{font-size:clamp(30px,3.4vw,44px);font-weight:600;letter-spacing:-.02em;line-height:1.12;color:var(--ink);margin:0 0 16px;}
-.cai-inbox-copy h2 em{font-style:italic;color:var(--navy);}
-.cai-inbox-copy > p{font-size:16.5px;line-height:1.65;color:var(--ink-muted);margin:0 0 24px;}
-.cai-inbox-list{list-style:none;margin:0;padding:0;display:grid;gap:16px;}
-.cai-inbox-list li{display:flex;gap:14px;align-items:flex-start;}
-.cai-inbox-list .cd-point-ic{width:38px;height:38px;margin:0;flex-shrink:0;}
-.cai-inbox-list b{display:block;font:600 15.5px/1.35 'DM Sans',sans-serif;color:var(--ink);}
-.cai-inbox-list small{display:block;font-size:14px;line-height:1.55;color:var(--ink-muted);margin-top:2px;}
-.cai-inbox-media{min-width:0;}
-.cai-controls-sec .cai-points{margin-top:48px;}
-
-@media (max-width:1040px){
-  .cai-inbox{grid-template-columns:1fr;gap:36px;}
-}
 @media (max-width:600px){
   .cai-demo{padding:14px;border-radius:16px;}
   .cai-badge{padding:6px 8px;font-size:10.5px;}
