@@ -2553,10 +2553,11 @@ const NAV_END = [{href: '/sales/pricing', label: 'Pricing'}];
 
 const MegaItem = ({m, on, onClick}) => (
   <a href={m.href} className={`cd-mega-item${on ? ' on' : ''}`} onClick={onClick}>
-    <span className={`cd-mega-ic${m.ai ? ' cai' : ''}`}><Ic n={m.icon} size={18}/></span>
+    {m.brands
+      ? <span className="cd-mega-ic cd-brand-tile" aria-hidden="true">{m.brands.map(k => <AiMark key={k} brand={aiBrand(k)} size={13}/>)}</span>
+      : <span className={`cd-mega-ic${m.ai ? ' cai' : ''}`}><Ic n={m.icon} size={18}/></span>}
     <span>
-      <b>{m.title}{m.ai && <i className="cai-pill">{m.ai}</i>}
-        {m.brands && <i className="cd-brand-stack" aria-hidden="true">{m.brands.map(k => <i key={k}><AiMark brand={aiBrand(k)} size={14}/></i>)}</i>}</b>
+      <b>{m.title}{m.ai && <i className="cai-pill">{m.ai}</i>}</b>
       <small>{m.sub}</small>
     </span>
   </a>
