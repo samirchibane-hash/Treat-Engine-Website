@@ -1,7 +1,37 @@
 {
-  "updated": "2026-12-09",
-  "appSha": "4cf210b",
+  "updated": "2026-12-14",
+  "appSha": "b4e6dd5",
   "entries": [
+    {
+      "id": "maintenance-coverage",
+      "date": "2026-12-11",
+      "title": "Best-fit maintenance plan shows up first",
+      "summary": "Step 5 now puts the plan that covers your whole buildout at the top with a green shield, partial plans next, and unmatched ones at the bottom. The right plan is the first one you see.",
+      "tags": [
+        "proposals"
+      ],
+      "appSha": "ab143ac"
+    },
+    {
+      "id": "packages-focus",
+      "date": "2026-12-10",
+      "title": "Browse packages one at a time",
+      "summary": "Switch to Packages in System Buildout and each tier gets its own card, with a photo slideshow of every system it includes. Flip through packages with the arrows, then tap Select.",
+      "tags": [
+        "proposals"
+      ],
+      "appSha": "1bec688"
+    },
+    {
+      "id": "current-address",
+      "date": "2026-12-10",
+      "title": "Fill the address from your tablet's GPS",
+      "summary": "Tap \"Use current address\" next to Service Street and the tablet fills in the customer's address from GPS. Skip spelling out the street and city on a first visit.",
+      "tags": [
+        "proposals"
+      ],
+      "appSha": "cf3f375"
+    },
     {
       "id": "clear-ai-follow-up",
       "date": "2026-12-08",
@@ -27,10 +57,13 @@
       "date": "2026-12-08",
       "title": "Sell two of the same system",
       "summary": "Big house, two softeners? Set a quantity on any system in System Buildout. The price, agreement and invoice all follow.",
+      "points": [
+        "Quantities carry into Compare Options too — offer two softeners as Option A and one as Option B."
+      ],
       "tags": [
         "proposals"
       ],
-      "appSha": "8626b06",
+      "appSha": "f80c1e3",
       "media": {
         "type": "clip",
         "clip": "updates/quantity"
@@ -168,6 +201,10 @@
       "date": "2026-11-04",
       "title": "Unified Inbox: texts, email and calls",
       "summary": "Every text, email and recorded call with a homeowner in one thread, right on the deal. Texts come from your own number, and replies go to the rep who owns the deal.",
+      "points": [
+        "Every proposal, agreement and invoice email shows in the thread exactly as the customer got it.",
+        "Each email updates from Sent to Delivered to Opened — so you know the proposal got through before you follow up."
+      ],
       "tags": [
         "follow-up"
       ],
@@ -180,7 +217,7 @@
         "href": "/sales/inbox",
         "label": "Tour the inbox"
       },
-      "appSha": "526f1f3"
+      "appSha": "455fe01"
     },
     {
       "id": "klarna-afterpay",
