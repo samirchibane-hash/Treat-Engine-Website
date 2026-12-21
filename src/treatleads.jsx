@@ -133,7 +133,6 @@ function Media({m}) {
       <video className="v2-clip" poster={`/uploads/${m.clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
         preload={reduced ? 'none' : 'auto'} aria-label={m.label}>
         <source src={`/uploads/${m.clip}.mp4`} type="video/mp4"/>
-        <source src={`/uploads/${m.clip}.webm`} type="video/webm"/>
       </video>
     </div>
   );
@@ -457,9 +456,10 @@ function Footer() {
 
 /* ═══════════════ Overview (/ads-v4) ═══════════════ */
 const HERO_MEDIA = {
+  clip: 'treatleads/tl-hero',
   title: 'An ad, start to finish, in one take',
   who: 'Marcus · Owner',
-  label: 'Treat AI building a Facebook ad for a water treatment dealer: angle, system, offer, finished ad, restyle, then who sees it',
+  label: 'A finished Treat AI Facebook ad, then a set of three new designs for a water softener offer, and the dealer picking one',
   beats: ['Opens on the finished Facebook post', '"Skin & hair" angle → the Terminator softener → the dealer’s offer', 'Treat AI builds a set of 3, Marcus picks one', 'Restyle for a new look', '"Who sees it": town + radius, then Launch'],
 };
 
@@ -641,7 +641,7 @@ const PRODUCT_PAGES = {
     title: 'Image ads', icon: 'Image',
     h1: 'Scroll-stopping ads.', em: 'Designed in minutes.',
     sub: 'Pick an angle, your system and your offer. Treat AI designs a set of original ads, writes the copy, and drops in a real-looking photo, all in your logo’s colors.',
-    media: {title: 'A set of 3, then make it yours', who: 'Marcus · Owner', label: 'Treat AI designing three image ads, then a new headline, background and colors on the chosen one',
+    media: {clip: 'treatleads/tl-images', title: 'A set of 3, then make it yours', who: 'Marcus · Owner', label: 'A finished Treat AI image ad for a water treatment dealer, then four headline versions of it, one tap each',
       beats: ['Opens on the finished feed post', 'Angle → system → offer', 'Set of 3 original designs, pick one', 'New headline · new background · restyle', 'History strip: tap to go back']},
     points: [
       ['Wand2', 'Original designs, every time', 'No cookie-cutter templates. Each set is new, in your logo’s colors.'],
@@ -660,7 +660,7 @@ const PRODUCT_PAGES = {
     title: 'Carousels', icon: 'GalleryHorizontal',
     h1: 'Tell the whole story.', em: 'One swipe at a time.',
     sub: 'Treat AI builds a 4 to 6 card carousel around your town’s water: what’s in it, what it does to their home, and the system that fixes it. The last card books the water test.',
-    media: {title: 'Your town’s water, card by card', who: 'Marcus · Owner', label: 'Treat AI building a water treatment carousel with local hardness and PFAS data',
+    media: {clip: 'treatleads/tl-carousel', title: 'Your town’s water, card by card', who: 'Marcus · Owner', label: 'Treat AI building a water treatment carousel with local hardness and PFAS data',
       beats: ['Opens on the cover card in the feed', 'Angle → up to 3 systems → card count', 'Local hardness or PFAS card lands', 'Swipe through the story', 'Restyle the whole set']},
     points: [
       ['MapPin', 'Built on local water', 'Hardness and PFAS findings for your area, from public water data.'],
@@ -679,7 +679,7 @@ const PRODUCT_PAGES = {
     title: 'Selfie ads', icon: 'Smartphone',
     h1: 'Your face sells.', em: 'Treat AI does the editing.',
     sub: 'Treat AI writes the script for your company. You film it on your phone. You get back finished video ads with captions, b-roll, your product and an end card, ready to run.',
-    media: {phone: true, title: 'Script to finished ad', who: 'Marcus · on his phone', label: 'A dealer recording a selfie ad on their phone and getting back an edited video ad with captions',
+    media: {clip: 'treatleads/tl-selfie', title: 'Script to finished ad', who: 'Marcus · Owner', label: 'Finished selfie video ads with captions, edited by Treat AI from a dealer’s phone recording',
       beats: ['Opens on the finished ad playing', 'Treat AI writes 3 hooks + 1 body', 'Record on the phone, one take at a time', 'Captions, b-roll and product drop in', 'End card: book your free water test']},
     points: [
       ['ScrollText', 'Scripts written for you', 'Three hooks to test and one body, using true facts about your company.'],
@@ -698,7 +698,7 @@ const PRODUCT_PAGES = {
     title: 'Launch', icon: 'Rocket', badge: 'One-click launch coming soon',
     h1: 'Your account. Your page.', em: 'Your calendar.',
     sub: 'Connect your Facebook ad account, choose who sees your ads, and send every click to your own landing page, where homeowners book a free water test right on your calendar.',
-    media: {title: 'Ad to booked water test', who: 'Marcus · Owner → Sarah · Homeowner', label: 'Choosing who sees an ad, the dealer’s landing page, and a homeowner booking a water test',
+    media: {clip: 'treatleads/tl-launch', title: 'Ad to booked water test', who: 'Marcus · Owner', label: 'Reviewing an ad before launch: who sees it by town and radius or ZIP codes, budget and the Facebook page it runs from',
       beats: ['Opens on a water test on the calendar', 'Connected ad account', 'Who sees it: town + radius or ZIP codes', 'Landing page built for the town', 'Homeowner books → deal appears in ClearDeals']},
     points: [
       ['Link', 'Your own ad account', 'Connect your Facebook ad account and Page. Everything stays yours.'],
