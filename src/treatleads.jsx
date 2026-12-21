@@ -154,6 +154,7 @@ const CREATE_MENU = [
   {slug: 'images',     icon: 'Image',             title: 'Image ads',  sub: 'Treat AI designs them from your systems'},
   {slug: 'carousels',  icon: 'GalleryHorizontal', title: 'Carousels',  sub: 'Swipeable stories built on your local water'},
   {slug: 'selfie-ads', icon: 'Smartphone',        title: 'Selfie ads', sub: 'Film on your phone. Treat AI edits it.'},
+  {slug: 'funnels',    icon: 'LayoutTemplate',    title: 'Funnels',    sub: 'Proven pages that book water tests'},
 ];
 const GROW_MENU = [
   {slug: 'launch',   icon: 'Rocket',     title: 'Launch',   sub: 'Your ad account, your page, your calendar'},
@@ -237,8 +238,8 @@ function TLNav() {
                 Product <Ic n="ChevronDown" size={15} style={{transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'none'}}/>
               </button>
               <div id="tl-product-menu" ref={menu} className={`cd-mega${open ? ' open' : ''}`} hidden={!open}>
-                <div className="cd-mega-eyebrow">Create · Treat AI makes the ads</div>
-                <div className="cd-mega-grid tl-mega-3">
+                <div className="cd-mega-eyebrow">Create · Treat AI makes the ads and pages</div>
+                <div className="cd-mega-grid">
                   {CREATE_MENU.map(m => <MegaItem key={m.slug} m={m} on={m.slug === PAGE}/>)}
                 </div>
                 <div className="cd-mega-eyebrow cd-mega-sub">Launch &amp; optimize</div>
@@ -518,8 +519,8 @@ function AgencyCompare() {
 }
 
 const TRIO = [
-  {key: 'create', icon: 'Wand2', eyebrow: 'Create', title: 'Treat AI makes the ads',
-   text: 'Pick what to promote and Treat AI writes, designs and lays out the ad around your system, your offer and your town.',
+  {key: 'create', icon: 'Wand2', eyebrow: 'Create', title: 'Treat AI makes the ads and pages',
+   text: 'Pick what to promote and Treat AI writes and designs the ads, plus the funnel page they send homeowners to, around your system, your offer and your town.',
    links: CREATE_MENU},
   {key: 'launch', icon: 'Rocket', eyebrow: 'Launch', title: 'Live on your account',
    text: 'Connect your Facebook ad account, choose who sees it, and send clicks to your own page with booking built in.',
@@ -694,6 +695,26 @@ const PRODUCT_PAGES = {
       ['Tweak by typing', '"More b-roll." "Bigger captions." Treat AI re-cuts it.'],
     ]},
   },
+  funnels: {
+    title: 'Funnels', icon: 'LayoutTemplate',
+    h1: 'Pages that book water tests.', em: 'Ready the day you launch.',
+    sub: 'Pick a funnel built on the pages that already book water tests for dealers. Treat AI writes it for your town’s water, your systems and your offer. Homeowners book a free water test right on your calendar.',
+    media: {title: 'Template to booked water test', who: 'Marcus · Owner → Sarah · Homeowner', label: 'Picking a funnel template, Treat AI writing it for the dealer’s town, and a homeowner booking a free water test',
+      beats: ['Opens on a finished funnel page', 'Pick a template: PFAS, skin & hair, appliances, well water', 'Treat AI researches the town’s water and writes the page', '"Make the headline about hard water" → done', 'Homeowner books → it’s on the Water Tests calendar']},
+    points: [
+      ['LayoutTemplate', 'Templates that already convert', 'PFAS & microplastics, skin & hair, appliances & plumbing, well water, or a general page. Built on the layout that books tests for dealers today.'],
+      ['MapPin', 'Written for your town', 'Treat AI looks up your area’s water and writes the page around it, not just your city name swapped in.'],
+      ['MessageSquare', 'Change it by typing', '"New headline." "Lead with the free install." Treat AI makes the edit. No page builder.'],
+      ['CalendarCheck', 'Booked on your calendar', 'Homeowners pick a time for a free water test. It lands on your Water Tests calendar and the lead lands in ClearDeals.'],
+    ],
+    steps: {head: ['How it works', 'Launch on a proven page.', 'Then let Treat AI tune it.'], items: [
+      ['Pick a template', 'Choose the angle that fits your market and your ads.'],
+      ['Treat AI writes it', 'Your town’s water, your systems, your offer. Publish when it reads right.'],
+      ['Send your ads to it', 'Every ad you launch can point to your funnel.'],
+      ['Optimize from your results', 'Treat AI suggests changes from your own leads and booked tests.', true],
+      ['Learn from the market', 'Treat AI spots what’s booking tests for other dealers and recommends it for your page.', true],
+    ]},
+  },
   launch: {
     title: 'Launch', icon: 'Rocket', badge: 'One-click launch coming soon',
     h1: 'Your account. Your page.', em: 'Your calendar.',
@@ -832,7 +853,7 @@ function PricingPage() {
 
 /* ═══════════════ App ═══════════════ */
 const PAGE_TITLES = {
-  images: 'Image ads', carousels: 'Carousels', 'selfie-ads': 'Selfie ads', launch: 'Launch', optimize: 'Optimize',
+  images: 'Image ads', carousels: 'Carousels', 'selfie-ads': 'Selfie ads', funnels: 'Funnels', launch: 'Launch', optimize: 'Optimize',
   why: 'Why TreatLeads', pricing: 'Pricing',
 };
 if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — TreatLeads`;

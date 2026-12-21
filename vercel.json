@@ -35,7 +35,7 @@
     { "src": "/home",                  "dest": "/Home.html" },
     { "src": "/ads",                   "dest": "/Water%20Leads.html" },
     { "src": "/ads-v4/?",                                   "dest": "/TreatLeads.html", "headers": { "X-Robots-Tag": "noindex, nofollow" } },
-    { "src": "/ads-v4/(images|carousels|selfie-ads|launch|optimize|why|pricing)/?", "dest": "/TreatLeads.html", "headers": { "X-Robots-Tag": "noindex, nofollow" } },
+    { "src": "/ads-v4/(images|carousels|selfie-ads|funnels|launch|optimize|why|pricing)/?", "dest": "/TreatLeads.html", "headers": { "X-Robots-Tag": "noindex, nofollow" } },
     { "src": "/ads/checkout",          "dest": "/checkout/leads.html" },
     { "src": "/ads/checkout-q",        "dest": "/checkout/leads-q.html" },
     { "src": "/ads/onboarding",        "dest": "/onboarding/leads.html" },
