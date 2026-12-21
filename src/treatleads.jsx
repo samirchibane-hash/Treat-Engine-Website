@@ -699,7 +699,7 @@ const PRODUCT_PAGES = {
     title: 'Funnels', icon: 'LayoutTemplate',
     h1: 'Pages that book water tests.', em: 'Ready the day you launch.',
     sub: 'Pick a funnel built on the pages that already book water tests for dealers. Treat AI writes it for your town’s water, your systems and your offer. Homeowners book a free water test right on your calendar.',
-    media: {title: 'Template to booked water test', who: 'Marcus · Owner → Sarah · Homeowner', label: 'Picking a funnel template, Treat AI writing it for the dealer’s town, and a homeowner booking a free water test',
+    media: {clip: 'treatleads/tl-funnels', title: 'Template to booked water test', who: 'Marcus · Owner', label: 'Funnel templates, a page Treat AI wrote from the town’s water reports, its booking page, and a headline edit by chat',
       beats: ['Opens on a finished funnel page', 'Pick a template: PFAS, skin & hair, appliances, well water', 'Treat AI researches the town’s water and writes the page', '"Make the headline about hard water" → done', 'Homeowner books → it’s on the Water Tests calendar']},
     points: [
       ['LayoutTemplate', 'Templates that already convert', 'PFAS & microplastics, skin & hair, appliances & plumbing, well water, or a general page. Built on the layout that books tests for dealers today.'],
