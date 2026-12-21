@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node server.js",
     "setup-stripe": "node scripts/setup-stripe.js",
-    "build:sales": "node scripts/build-sales.js"
+    "build:sales": "node scripts/build-sales.js",
+    "build:leads": "node scripts/build-leads.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.0",
