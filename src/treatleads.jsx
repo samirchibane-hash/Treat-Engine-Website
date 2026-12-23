@@ -9,8 +9,8 @@
  *
  * Congruence rules (same as /sales): every claim maps to something that ships in the app today
  * (Campaigns → Create & launch, Funnels, Treat AI). Anything not shipped yet wears a "Coming soon"
- * badge. As of 2026-12-21 that covers in-app launching (LAUNCH_READY=false) and results-based
- * suggestions. Open business decisions (price, trial terms) render as <Tbd> chips so they can't
+ * badge. As of 2026-12-22 that covers results-based suggestions (Optimize). Launch dropped its badge
+ * on Samir's call (2026-12-22); in the app, real launching is still switched on per workspace. Open business decisions (price, trial terms) render as <Tbd> chips so they can't
  * slip out unnoticed.
  */
 const {useState, useEffect} = React;
@@ -460,7 +460,7 @@ const HERO_MEDIA = {
   clip: 'treatleads/tl-hero',
   title: 'An ad, start to finish, in one take',
   who: 'Marcus · Owner',
-  label: 'A finished Treat AI Facebook ad, then a set of three new designs for a water softener offer, and the dealer picking one',
+  label: 'Starting a new image ad in TreatLeads: angle, system and offer, Treat AI designing a set of three, and the dealer picking one',
   beats: ['Opens on the finished Facebook post', '"Skin & hair" angle → the Terminator softener → the dealer’s offer', 'Treat AI builds a set of 3, Marcus picks one', 'Restyle for a new look', '"Who sees it": town + radius, then Launch'],
 };
 
@@ -642,7 +642,7 @@ const PRODUCT_PAGES = {
     title: 'Image ads', icon: 'Image',
     h1: 'Scroll-stopping ads.', em: 'Designed in minutes.',
     sub: 'Pick an angle, your system and your offer. Treat AI designs a set of original ads, writes the copy, and drops in a real-looking photo, all in your logo’s colors.',
-    media: {clip: 'treatleads/tl-images', title: 'A set of 3, then make it yours', who: 'Marcus · Owner', label: 'A finished Treat AI image ad for a water treatment dealer, then four headline versions of it, one tap each',
+    media: {clip: 'treatleads/tl-images', title: 'A set of 3, then make it yours', who: 'Marcus · Owner', label: 'A finished Treat AI image ad for a water treatment dealer, flipping through its set of three, then a Restyle that gives it a new look',
       beats: ['Opens on the finished feed post', 'Angle → system → offer', 'Set of 3 original designs, pick one', 'New headline · new background · restyle', 'History strip: tap to go back']},
     points: [
       ['Wand2', 'Original designs, every time', 'No cookie-cutter templates. Each set is new, in your logo’s colors.'],
@@ -661,7 +661,7 @@ const PRODUCT_PAGES = {
     title: 'Carousels', icon: 'GalleryHorizontal',
     h1: 'Tell the whole story.', em: 'One swipe at a time.',
     sub: 'Treat AI builds a 4 to 6 card carousel around your town’s water: what’s in it, what it does to their home, and the system that fixes it. The last card books the water test.',
-    media: {clip: 'treatleads/tl-carousel', title: 'Your town’s water, card by card', who: 'Marcus · Owner', label: 'Treat AI building a water treatment carousel with local hardness and PFAS data',
+    media: {clip: 'treatleads/tl-carousel', title: 'Your town’s water, card by card', who: 'Marcus · Owner', label: 'A finished five-card water treatment carousel from Treat AI, swiped card by card',
       beats: ['Opens on the cover card in the feed', 'Angle → up to 3 systems → card count', 'Local hardness or PFAS card lands', 'Swipe through the story', 'Restyle the whole set']},
     points: [
       ['MapPin', 'Built on local water', 'Hardness and PFAS findings for your area, from public water data.'],
@@ -699,7 +699,7 @@ const PRODUCT_PAGES = {
     title: 'Funnels', icon: 'LayoutTemplate',
     h1: 'Pages that book water tests.', em: 'Ready the day you launch.',
     sub: 'Pick a funnel built on the pages that already book water tests for dealers. Treat AI writes it for your town’s water, your systems and your offer. Homeowners book a free water test right on your calendar.',
-    media: {clip: 'treatleads/tl-funnels', title: 'Template to booked water test', who: 'Marcus · Owner', label: 'Funnel templates, a page Treat AI wrote from the town’s water reports, its booking page, and a headline edit by chat',
+    media: {clip: 'treatleads/tl-funnels', title: 'Template to booked water test', who: 'Marcus · Owner', label: 'Funnel templates, a page Treat AI wrote from the town’s water reports, its booking page, and a logo edit by chat',
       beats: ['Opens on a finished funnel page', 'Pick a template: PFAS, skin & hair, appliances, well water', 'Treat AI researches the town’s water and writes the page', '"Make the headline about hard water" → done', 'Homeowner books → it’s on the Water Tests calendar']},
     points: [
       ['LayoutTemplate', 'Templates that already convert', 'PFAS & microplastics, skin & hair, appliances & plumbing, well water, or a general page. Built on the layout that books tests for dealers today.'],
@@ -716,11 +716,11 @@ const PRODUCT_PAGES = {
     ]},
   },
   launch: {
-    title: 'Launch', icon: 'Rocket', badge: 'One-click launch coming soon',
+    title: 'Launch', icon: 'Rocket',
     h1: 'Your account. Your page.', em: 'Your calendar.',
     sub: 'Connect your Facebook ad account, choose who sees your ads, and send every click to your own landing page, where homeowners book a free water test right on your calendar.',
-    media: {clip: 'treatleads/tl-launch', title: 'Ad to booked water test', who: 'Marcus · Owner', label: 'Reviewing an ad before launch: who sees it by town and radius or ZIP codes, budget and the Facebook page it runs from',
-      beats: ['Opens on a water test on the calendar', 'Connected ad account', 'Who sees it: town + radius or ZIP codes', 'Landing page built for the town', 'Homeowner books → deal appears in ClearDeals']},
+    media: {clip: 'treatleads/tl-launch', title: 'Ad to booked water test', who: 'Marcus · Owner', label: 'Launching a finished ad from the Treat AI chat: a new ad set, who sees it, a daily budget and the landing page, then a summary with one Launch button',
+      beats: ['Opens on a finished ad', 'Launch ad → Treat AI asks where it goes', 'Who sees it: the same area as your live ads', 'Daily budget, then your landing page', 'Summary and one Launch button']},
     points: [
       ['Link', 'Your own ad account', 'Connect your Facebook ad account and Page. Everything stays yours.'],
       ['Target', 'Who sees it, simply', 'A town plus a radius, a list of ZIP codes, or the same audience as an ad that works.'],
@@ -729,9 +729,9 @@ const PRODUCT_PAGES = {
     ],
     steps: {head: ['How it works', 'From finished ad', 'to booked water test.'], items: [
       ['Connect Facebook', 'Link your ad account and Page once. Treat Engine can be added as a partner.'],
-      ['Pick who sees it', 'Treat AI suggests an area from your address. Change it anytime.'],
-      ['Send clicks to your page', 'A landing page for your town, with booking built in.'],
-      ['Launch', 'Launch straight from TreatLeads.', true],
+      ['Press Launch ad', 'Treat AI asks a few quick questions right in the chat: which ad set, who sees it and your daily budget.'],
+      ['Send clicks to your page', 'Pick your landing page for the town, with booking built in.'],
+      ['Launch', 'Check the summary and launch straight from TreatLeads. Facebook reviews every new ad.'],
     ]},
   },
   optimize: {
