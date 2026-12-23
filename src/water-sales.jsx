@@ -3,8 +3,11 @@ const {useState, useEffect} = React;
 
 
 // ── Trial CTAs ───────────────────────────────────────────────────────────────
-// Every trial button reads "Try ClearDeals Free" or "Start for Free" and goes to
-// the app's Create Account page (/signup: email or Google, 14 days, no card).
+// Every trial button reads "Try ClearDeals Free" or "Start for Free" and goes
+// straight to Stripe Checkout: 7 days free with a card on file (Samir, 2026-12-23;
+// it used to be the app's no-card 14-day /signup). Plan buttons pick their plan;
+// every other button starts Starter monthly. The app builds the workspace off
+// checkout.session.completed and /sales/welcome takes it from there.
 // Clarity groups clicks by element text, so identical labels can't be told apart
 // by text alone: each button carries a `cta` name instead, sent as the Clarity
 // event `cta_<name>` and as `?cta=` on the signup link (stored on the workspace
@@ -15,8 +18,8 @@ const CTA = {
   login: 'Log in',
   watch: 'See it in action',
 };
-const TRIAL_DAYS = 14;
-const TRIAL_LINE = `${TRIAL_DAYS} days free · No credit card required`;
+const TRIAL_DAYS = 7;   // keep equal to trialDays in api/checkout.js
+const TRIAL_LINE = `First ${TRIAL_DAYS} days free`;
 
 // Production always sends people to the live app. On a Vercel preview or
 // localhost, `?app=https://<app-preview>.vercel.app` points every signup button
@@ -35,14 +38,6 @@ const APP_ORIGIN = (() => {
 })();
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'];
 
-function trialHref(cta, extra) {
-  const q = new URLSearchParams(location.search);
-  const out = new URLSearchParams();
-  ATTRIBUTION_KEYS.forEach(k => { if (q.get(k)) out.set(k, q.get(k)); });
-  out.set('cta', cta);
-  Object.entries(extra || {}).forEach(([k, v]) => v && out.set(k, v));
-  return `${APP_ORIGIN}/signup?${out.toString()}`;
-}
 
 // Same ad signals the pricing buttons used to send (Google Ads "CD | Opt-in" is
 // the YouTube campaign's primary conversion), now on every trial click — once
@@ -56,16 +51,69 @@ function onTrialClick(cta) {
   try { if (window.gtag) gtag('event', 'conversion', {send_to: 'AW-16631843401/zwjCCIOq9YkdEMmU1_o9', value: 97, currency: 'USD'}); } catch (e) {}
 }
 
-function TrialButton({cta, label = CTA.try, className = 'v2-btn primary', extra, arrow = true}) {
-  return <a href={trialHref(cta, extra)} className={className} data-cta={cta} onClick={() => onTrialClick(cta)}>{label}{arrow ? ' →' : ''}</a>;
+// Straight to Stripe. The server picks the price; the page sends plan, interval,
+// the ad attribution, which button, and where Stripe's back link should return.
+// One checkout at a time per page; a failed request frees the buttons again.
+let checkoutPending = false;
+async function goCheckout({plan = 'starter', interval = 'month', cta, el, product}) {
+  if (checkoutPending) return false;
+  checkoutPending = true;
+  const q = new URLSearchParams(location.search);
+  const attribution = {};
+  ATTRIBUTION_KEYS.forEach(k => { if (q.get(k)) attribution[k] = q.get(k); });
+  if (el) { el.classList.add('is-loading'); el.setAttribute('aria-busy', 'true'); }
+  try {
+    const res = await fetch('/api/checkout', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({service: 'sales', plan, interval, attribution, cta, product,
+        return_path: location.pathname.replace(/\/+$/, '') || '/sales'}),
+    });
+    const {url, error} = await res.json();
+    if (error || !url) throw new Error(error || 'No checkout URL returned');
+    try { if (window.fbq) fbq('track', 'InitiateCheckout', {content_name: 'ClearDeals ' + plan}); } catch (e) {}
+    location.href = url;
+    return true;
+  } catch (err) {
+    checkoutPending = false;
+    if (el) { el.classList.remove('is-loading'); el.removeAttribute('aria-busy'); }
+    alert('Something went wrong starting checkout. Please try again, or contact us at Info@TreatEngine.com');
+    return false;
+  }
+}
+// Back from Stripe restores the page from the back-forward cache mid-redirect: free the buttons.
+window.addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  checkoutPending = false;
+  document.querySelectorAll('.is-loading').forEach(b => { b.classList.remove('is-loading'); b.removeAttribute('aria-busy'); });
+});
+// Link props for any trial button: /pricing without JS, Stripe with it.
+function trialProps(cta, plan = 'starter') {
+  return {
+    href: '/pricing', 'data-cta': cta,
+    onClick: e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault();
+      onTrialClick(cta);
+      goCheckout({plan, cta, el: e.currentTarget});
+    },
+  };
 }
 
-// The mobile sticky bar is static HTML in "Water Sales.html"; point it at signup.
+function TrialButton({cta, label = CTA.try, className = 'v2-btn primary', extra, arrow = true}) {
+  return <a {...trialProps(cta, (extra && extra.plan) || 'starter')} className={className}>{label}{arrow ? ' →' : ''}</a>;
+}
+
+// The mobile sticky bar is static HTML in "Water Sales.html"; send it to Stripe.
 (() => {
   const a = document.querySelector('.mobile-sticky-cta .scta-primary');
   if (!a) return;
-  a.href = trialHref('sticky');
-  a.addEventListener('click', () => onTrialClick('sticky'));
+  a.href = '/pricing';
+  if (/^\/pricing\/?$/.test(location.pathname)) {
+    const t = a.querySelector('span'); if (t) t.textContent = 'Start free trial →';
+    const sub = a.querySelector('.scta-sub'); if (sub) sub.textContent = 'First 7 days free · then from $97/mo';
+  }
+  a.addEventListener('click', e => { e.preventDefault(); onTrialClick('sticky'); goCheckout({cta: 'sticky', el: a}); });
 })();
 
 // Phones: the sticky bar stays hidden until the whole hero (incl. the demo clip) has
@@ -2274,23 +2322,18 @@ function Pricing() {
   // The field tablet offer used to open a modal here first; it now runs after
   // checkout, on /sales/welcome, so an upsell can never cost us the card.
   //
-  // Straight to Stripe — no opt-in step. /api/checkout picks the real price and
-  // attaches the 30-day trial; the page's UTMs and click IDs ride along into the
-  // Stripe session metadata, and Stripe's back link returns here.
-  const startCheckout = async key => {
+  // Both intervals go straight to Stripe (goCheckout). /api/checkout picks the
+  // real price and attaches the 7-day trial to monthly plans; annual bills up front.
+  const startCheckout = async (key, el) => {
     if (pending) return;
     setPending(key);
-    // Clicks are told apart by this event, not by the button text — so both
-    // buttons can read naturally. Filter Clarity on cta_pricing_<plan>_<interval>.
+    // Clicks are told apart by this event, not by the button text. Filter
+    // Clarity on cta_pricing_<plan>_<interval>.
     try { if (window.clarity) window.clarity('event', `cta_pricing_${key}_${billing}`); } catch (e) {}
-    const q = new URLSearchParams(window.location.search);
-    const attribution = {};
-    ATTRIBUTION_KEYS.forEach(k => { if (q.get(k)) attribution[k] = q.get(k); });
     const value = amountFor(key);
-    // The ad signals /sales/start used to send, now fired on the buy click (before
-    // the checkout request, so Stripe being slow or erroring can't drop them).
-    // Google Ads "CD | Opt-in" is the YouTube campaign's primary conversion — no
-    // email exists yet, so it goes out without enhanced-conversions user data.
+    // Fired on the buy click, before the checkout request, so Stripe being slow
+    // or erroring can't drop them. Google Ads "CD | Opt-in" is the YouTube
+    // campaign's primary conversion.
     try {
       if (window.fbq) fbq('track', 'AddToCart', {
         content_name: 'ClearDeals ' + key, content_ids: ['cleardeals-' + key + '-' + billing],
@@ -2300,24 +2343,12 @@ function Pricing() {
     try {
       if (window.gtag) gtag('event', 'conversion', {send_to: 'AW-16631843401/zwjCCIOq9YkdEMmU1_o9', value, currency: 'USD'});
     } catch (e) {}
-    try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({service: 'sales', plan: key, interval: billing, attribution, return_path: '/sales/pricing'}),
-      });
-      const {url, error} = await res.json();
-      if (error || !url) throw new Error(error || 'No checkout URL returned');
-      try { if (window.fbq) fbq('track', 'InitiateCheckout', {content_name: 'ClearDeals ' + key}); } catch (e) {}
-      window.location.href = url;
-    } catch (err) {
-      alert('Something went wrong starting checkout. Please try again, or contact us at Info@TreatEngine.com');
-      setPending(null);
-    }
+    const ok = await goCheckout({plan: key, interval: billing, cta: `pricing_${key}_${billing}`, el});
+    if (!ok) setPending(null);
   };
 
   // Back from Stripe restores this page from the back-forward cache with the
-  // buttons still disabled — re-enable them.
+  // buttons still disabled: re-enable them.
   useEffect(() => {
     const reset = e => { if (e.persisted) setPending(null); };
     window.addEventListener('pageshow', reset);
@@ -2329,12 +2360,12 @@ function Pricing() {
   const ctaFor = name => isYear ? ('Get ' + name + ' →') : ('Try ' + name + ' free →');
   // One short line under each buy button. The trial itself is said once in the
   // banner and once on the button; annual has no trial and renews up front.
-  const billedFor = () => isYear ? 'Renews yearly' : 'Cancel anytime';
+  const billedFor = () => isYear ? 'Renews yearly' : `Cancel before day ${TRIAL_DAYS + 1} and pay $0`;
 
   const noteFor = key => {
-    // Monthly = the no-card 14-day trial (app /signup). Annual is bought straight
-    // through Stripe and bills up front, so nothing here may promise a trial while isYear.
-    if(!isYear) return <><span className="pr-note-save">First {TRIAL_DAYS} days free</span> · No card needed</>;
+    // Monthly = Stripe with a 7-day trial. Annual bills up front, so nothing
+    // here may promise a trial while isYear.
+    if(!isYear) return <><span className="pr-note-save">First {TRIAL_DAYS} days free</span> · then {money(PRICING_PLANS[key].month)}/mo</>;
     const perMonth = Math.round(PRICING_PLANS[key].year / 12);
     const saved = PRICING_PLANS[key].month * 12 - PRICING_PLANS[key].year;
     return (
@@ -2433,22 +2464,16 @@ function Pricing() {
               </div>
               <div className="pr-note">{noteFor(p.key)}</div>
 
-              {isYear ? (
-                <button
-                  type="button"
-                  className={`pr-btn solid${pending === p.key ? ' loading' : ''}`}
-                  disabled={pending !== null}
-                  onClick={() => startCheckout(p.key)}
-                >
-                  <span className="pr-btn-text">{ctaFor(p.name)}</span>
-                  <span className="pr-btn-spinner" aria-hidden="true"></span>
-                </button>
-              ) : (
-                <a className="pr-btn solid" href={trialHref('pricing_' + p.key, {plan: p.key})} data-cta={'pricing_' + p.key}
-                  onClick={() => onTrialClick('pricing_' + p.key)}>
-                  <span className="pr-btn-text">{ctaFor(p.name)}</span>
-                </a>
-              )}
+              <button
+                type="button"
+                className={`pr-btn solid${pending === p.key ? ' loading' : ''}`}
+                disabled={pending !== null}
+                data-cta={'pricing_' + p.key}
+                onClick={e => startCheckout(p.key, e.currentTarget)}
+              >
+                <span className="pr-btn-text">{ctaFor(p.name)}</span>
+                <span className="pr-btn-spinner" aria-hidden="true"></span>
+              </button>
               <div className="pr-btn-note">{billedFor(p.key)}</div>
 
               <div className="pr-divider"></div>
@@ -2463,7 +2488,7 @@ function Pricing() {
 
         <div className="pr-foot reveal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ink-muted)" strokeWidth="1.5"><circle cx="7" cy="7" r="6"/><path d="M7 5v3"/><circle cx="7" cy="9.5" r=".5" fill="var(--ink-muted)"/></svg>
-          <span>Starter includes 250 credits a month, Pro 1,000 and the free trial 25, shared by proposals and ads. Need more? Packs are 50 credits for $25, or turn on auto-reload and we'll add 50 whenever you run low. Plan credits refresh monthly; pack credits never expire. Ad spend isn't a credit: you pay Facebook directly from your own ad account. Upgrade, downgrade or cancel any time.</span>
+          <span>Starter includes 250 credits a month and Pro 1,000, shared by proposals and ads, starting with your free week. Need more? Packs are 50 credits for $25, or turn on auto-reload and we'll add 50 whenever you run low. Plan credits refresh monthly; pack credits never expire. Ad spend isn't a credit: you pay Facebook directly from your own ad account. Upgrade, downgrade or cancel any time.</span>
         </div>
       </div>
     </section>
@@ -2473,15 +2498,45 @@ function Pricing() {
 
 
 
-function Footer() {
+function Footer({te}) {
   return (
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-top">
-          <div className="footer-brand">
-            <img loading="lazy" src="/uploads/cleardeals-logo-white.png" alt="ClearDeals by Treat Engine" style={{height: 44, width: 'auto'}}/>
-            <p>Guided proposals, e-signatures and follow-up for residential water treatment dealers.</p>
-          </div>
+          {te ? (
+            <div className="footer-brand">
+              <img loading="lazy" src="/treat-engine-logo-white.png" alt="Treat Engine" style={{height: 30, width: 'auto'}}/>
+              <p>ClearDeals and TreatLeads: one plan to get the leads and close the deals, built for residential water treatment dealers.</p>
+            </div>
+          ) : (
+            <div className="footer-brand">
+              <img loading="lazy" src="/uploads/cleardeals-logo-white.png" alt="ClearDeals by Treat Engine" style={{height: 44, width: 'auto'}}/>
+              <p>Guided proposals, e-signatures and follow-up for residential water treatment dealers.</p>
+            </div>
+          )}
+          {te ? (<>
+            <div className="footer-col">
+              <h4>Products</h4>
+              <a href="/sales">ClearDeals</a>
+              <a href="/ads">TreatLeads</a>
+              <a href="/pricing">Pricing</a>
+              <a {...trialProps('footer')}>Start free trial</a>
+            </div>
+            <div className="footer-col">
+              <h4>Learn</h4>
+              <a href="/sales/why">Why ClearDeals</a>
+              <a href="/ads/why">Why TreatLeads</a>
+              <a href="/sales/resources#videos">Video Tutorials</a>
+              <a href="/sales/resources#updates">Product Updates</a>
+            </div>
+            <div className="footer-col">
+              <h4>Treat Engine</h4>
+              <a href="/home">Home</a>
+              <a href="/blog">Blog</a>
+              <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
+              <a href="tel:+16173156471">+1 (617) 315-6471</a>
+            </div>
+          </>) : (<>
           <div className="footer-col">
             <h4>Product</h4>
             {PRODUCT_MENU.map(m => <a key={m.href} href={m.href}>{m.title}</a>)}
@@ -2491,11 +2546,11 @@ function Footer() {
             <a href="/sales/why">Why ClearDeals</a>
             <a href="/sales/integrations">Integrations</a>
             <a href="/sales/ai">ChatGPT, Claude + Grok</a>
-            <a href="/sales/pricing">Pricing</a>
+            <a href="/pricing">Pricing</a>
             <a href="/sales/resources#videos">Video Tutorials</a>
             <a href="/sales/resources#help">Help Articles</a>
             <a href="/sales/resources#updates">Product Updates</a>
-            <a href={trialHref('footer')} onClick={() => onTrialClick('footer')}>{CTA.start}</a>
+            <a {...trialProps('footer')}>{CTA.start}</a>
           </div>
           <div className="footer-col">
             <h4>Treat Engine</h4>
@@ -2504,6 +2559,7 @@ function Footer() {
             <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
             <a href="tel:+16173156471">+1 (617) 315-6471</a>
           </div>
+          </>)}
         </div>
         <div className="footer-bottom">
           <span className="footer-copy">© 2026 Treat Engine. All rights reserved.</span>
@@ -2571,7 +2627,9 @@ const PLATFORM_MENU = [
 const NAV_LINKS = [
   {href: '/sales/why', label: 'Why ClearDeals'},
 ];
-const NAV_END = [{href: '/sales/pricing', label: 'Pricing'}];
+// Pricing lives in the Treat Engine strip above this bar (one page for ClearDeals + TreatLeads),
+// not here, so it never reads as ClearDeals-only pricing (Samir, 2026-12-23).
+const NAV_END = [];
 
 const MegaItem = ({m, on, onClick}) => (
   <a href={m.href} className={`cd-mega-item${on ? ' on' : ''}`} onClick={onClick}>
@@ -2655,9 +2713,8 @@ function CDNav() {
           <div className="cd-global-links">
             <a href="/home">Home</a>
             <a href="/ads">TreatLeads</a>
-            {path === '/sales/pricing'
-              ? <><a href="/sales">ClearDeals</a><a href="/sales/pricing" className="on" aria-current="page">Pricing</a></>
-              : <><a href="/sales" className="on" aria-current="page">ClearDeals</a><a href="/sales/pricing">Pricing</a></>}
+            <a href="/sales" className="on" aria-current="page">ClearDeals</a>
+            <a href="/pricing">Pricing</a>
             <a href="/blog">Blog</a>
           </div>
           <span className="cd-global-end" aria-hidden="true"/>
@@ -4180,9 +4237,11 @@ function AIPage() {
   );
 }
 
-/* ═══════════════ /sales/pricing: one page for ClearDeals + TreatLeads ═══════════════
+/* ═══════════════ /pricing: one Treat Engine page for ClearDeals + TreatLeads ═══════════════
  * TreatLeads comes with every ClearDeals plan (Samir, 2026-12-23): the /ads/pricing tiers
- * (self-serve / done with you / managed) are gone and /ads/pricing redirects here. */
+ * (self-serve / done with you / managed) are gone. It sits under the Treat Engine menu (TENav,
+ * like /home), not the ClearDeals bar, so it doesn't read as ClearDeals-only pricing.
+ * /sales/pricing and /ads/pricing redirect here (vercel.json). */
 
 /* The whole loop on one row: three TreatLeads steps, then ClearDeals closes it. */
 const PLAN_FLOW = [
@@ -4307,10 +4366,83 @@ const PRICING_FAQS = [
   {q: 'Who pays for the ads?', a: 'You do, straight to Facebook, from your own ad account. Your budget never passes through us and we never mark it up. You set the daily budget when you launch and can change it any time.'},
   {q: 'How many ads can I make?', a: 'An image ad uses 4 credits, a carousel 8 and a selfie video ad about 10. Starter’s 250 credits a month covers about 100 proposals, or a mix like 60 proposals and a dozen ads. Pro’s 1,000 covers four times that.'},
   {q: 'What if I run out of credits?', a: 'Buy a pack of 50 credits for $25, or turn on auto-reload and we’ll add 50 whenever you run low. Pack credits never expire. If you keep running out, Pro is usually cheaper.'},
-  {q: `What’s in the free trial?`, a: `${TRIAL_DAYS} days with no card, and 25 credits to try both: send a few proposals and make your first ads. Annual plans skip the trial and bill up front.`},
+  {q: `How does the free trial work?`, a: `Pick a plan and add a card at checkout. The first ${TRIAL_DAYS} days are free, with credits to try both: send a few proposals and make your first ads. Cancel before day ${TRIAL_DAYS + 1} and you’re never charged. Annual plans skip the trial and bill up front.`},
   {q: 'Do I have to use both?', a: 'No. Plenty of dealers start with proposals and open TreatLeads when they want more water tests. It’s already in your account when you do.'},
   {q: 'Is there a contract?', a: 'No. Monthly plans are month to month and you can cancel any time. Annual plans renew yearly. Your ad account, pages and leads stay yours either way.'},
 ];
+
+/* Treat Engine menu for /pricing: the same white bar as /home (v2.css .v2-nav), rebuilt here
+ * because this page is rendered by the ClearDeals bundle. Keep its links equal to Home.html's
+ * nav and mobile-nav.js. */
+const TE_LINKS = [
+  {href: '/home', label: 'Home'}, {href: '/ads', label: 'TreatLeads'}, {href: '/sales', label: 'ClearDeals'},
+  {href: '/pricing', label: 'Pricing'}, {href: '/blog', label: 'Blog'},
+];
+function TENav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const h = () => setScrolled(window.scrollY > 10);
+    h(); window.addEventListener('scroll', h, {passive: true});
+    return () => window.removeEventListener('scroll', h);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const esc = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [open]);
+  const link = l => <a key={l.href} href={l.href} className={l.href === '/pricing' ? 'on' : ''} aria-current={l.href === '/pricing' ? 'page' : undefined}>{l.label}</a>;
+  return (
+    <header className={`te-nav${scrolled ? ' scrolled' : ''}${open ? ' open' : ''}`}>
+      <nav className="te-nav-in" aria-label="Treat Engine">
+        <a href="/home" className="te-nav-logo" aria-label="Treat Engine home"><img src="/uploads/Treat Engine Logo .png" alt="Treat Engine"/></a>
+        <div className="te-nav-links">{TE_LINKS.map(link)}</div>
+        <div className="te-nav-actions">
+          <a href={`${APP_ORIGIN}/auth`} className="te-nav-login">{CTA.login}</a>
+          <TrialButton cta="te_nav" label="Start free trial" className="te-nav-cta"/>
+          <button type="button" className="te-nav-burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="te-nav-panel" onClick={() => setOpen(o => !o)}>
+            <Ic n={open ? 'X' : 'Menu'} size={20}/>
+          </button>
+        </div>
+      </nav>
+      <div id="te-nav-panel" className="te-nav-panel" hidden={!open}>
+        {TE_LINKS.map(link)}
+        <TrialButton cta="te_nav_mobile" label="Start free trial" className="v2-btn primary"/>
+        <a href={`${APP_ORIGIN}/auth`} className="v2-btn ghost">{CTA.login}</a>
+      </div>
+    </header>
+  );
+}
+
+/* Closing card for /pricing: both products, one button. */
+function PricingFinal() {
+  return (
+    <section className="v2-final" id="start">
+      <div className="v2-final-card">
+        <div>
+          <div className="pr-final-logos">
+            <img src="/uploads/cleardeals-logo-white.png" alt="ClearDeals" width="345" height="143"/>
+            <span aria-hidden="true">+</span>
+            <img src="/uploads/treatleads-logo.png" alt="TreatLeads" width="378" height="137" className="pr-final-tl"/>
+          </div>
+          <h2>Get the leads.<br/><em>Close the deals.</em></h2>
+          <p>Facebook and Instagram ads that book water tests, and the proposals that turn them into installs. One plan.</p>
+          <ul className="v2-checks">
+            <Ck>AI image, carousel and selfie video ads</Ck>
+            <Ck>Funnels that book water tests on your calendar</Ck>
+            <Ck>Proposals, financing, e-signature and payment</Ck>
+            <Ck>Credits for ads and proposals in one pool</Ck>
+          </ul>
+        </div>
+        <div className="v2-final-go">
+          <TrialButton cta="pricing_final" label="Start free trial"/>
+          <span>{TRIAL_LINE} · then from $97/mo · Cancel anytime</span>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function PricingPage() {
   return (
@@ -4319,12 +4451,12 @@ function PricingPage() {
       <PlanFlow/>
       <CreditPlanner/>
       <V2FAQ items={PRICING_FAQS} l2="pricing."/>
-      <V2Final/>
+      <PricingFinal/>
     </>
   );
 }
 
-/* One line on the main page pointing to /sales/pricing (the plans moved to their own page). */
+/* One line on the main page pointing to /pricing (the plans moved to their own page). */
 function PricingTeaser() {
   return (
     <section className="v2-sec white cd-price-teaser">
@@ -4336,7 +4468,7 @@ function PricingTeaser() {
         </div>
         <div className="cd-price-teaser-go">
           <TrialButton cta="pricing_teaser"/>
-          <a href="/sales/pricing" className="v2-btn ghost">Compare plans</a>
+          <a href="/pricing" className="v2-btn ghost">Compare plans</a>
         </div>
       </div>
     </section>
@@ -4874,8 +5006,9 @@ const PAGE_TITLES = {
   'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox + Clear AI', reporting: 'Reporting',
   integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing: ClearDeals + TreatLeads', resources: 'Resources', why: 'Why ClearDeals',
 };
-const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
-if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ClearDeals`;
+const PAGE = /^\/pricing\/?$/.test(location.pathname) ? 'pricing'
+  : (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
+if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ${PAGE === 'pricing' ? 'Treat Engine' : 'ClearDeals'}`;
 
 // ── Social proof: dealers on ClearDeals ──────────────────────────────────────
 // Bottom-left on desktop, just above the sticky CTA on phones. Real dealerships from
@@ -4997,9 +5130,9 @@ function App() {
     );
   return (
     <>
-      <CDNav/>
+      {PAGE === 'pricing' ? <TENav/> : <CDNav/>}
       {body}
-      <Footer/>
+      <Footer te={PAGE === 'pricing'}/>
       {!PAGE && <SignupToast/>}
     </>
   );

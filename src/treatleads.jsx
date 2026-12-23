@@ -5,7 +5,7 @@
  * HTML shell) and recolours them in treatleads-site.css (body.tl).
  *
  * Pages: overview, then Product ▾ = Create (Images, Carousels, Selfie Ads), Launch and Optimize,
- * plus Why TreatLeads. Pricing is one shared page with ClearDeals (/sales/pricing): TreatLeads comes
+ * plus Why TreatLeads. Pricing is one Treat Engine page (/pricing): TreatLeads comes
  * with every ClearDeals plan (Samir, 2026-12-23), and /ads/pricing redirects there.
  *
  * Congruence rules (same as /sales): every claim maps to something that ships in the app today
@@ -38,13 +38,18 @@ const APP_ORIGIN = (() => {
 })();
 const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'];
 
+// Every button goes straight to Stripe Checkout for ClearDeals Starter: 7 days free with a card on
+// file, TreatLeads included (Samir, 2026-12-23). /api/checkout?… creates the session and redirects;
+// Stripe's back link returns to this page. ?cta= and product=treatleads ride along as session metadata.
 function startHref(cta) {
   const q = new URLSearchParams(location.search);
   const out = new URLSearchParams();
   ATTRIBUTION_KEYS.forEach(k => { if (q.get(k)) out.set(k, q.get(k)); });
+  out.set('plan', 'starter');
   out.set('cta', 'tl_' + cta);
   out.set('product', 'treatleads');
-  return `${APP_ORIGIN}/signup?${out.toString()}`;
+  out.set('from', location.pathname.replace(/\/+$/, '') || '/ads');
+  return `/api/checkout?${out.toString()}`;
 }
 function onStart(cta) {
   try { if (window.clarity) window.clarity('event', 'tl_cta_' + cta); } catch (e) {}
@@ -53,7 +58,7 @@ function StartButton({cta, label = CTA.start, className = 'v2-btn primary'}) {
   return <a href={startHref(cta)} className={className} data-cta={cta} onClick={() => onStart(cta)}>{label} →</a>;
 }
 
-// The static sticky bar in TreatLeads.html: point it at signup with attribution.
+// The static sticky bar in TreatLeads.html: straight to checkout, with attribution.
 (() => {
   const a = document.querySelector('.mobile-sticky-cta .scta-primary');
   if (!a) return;
@@ -162,9 +167,10 @@ const GROW_MENU = [
   {slug: 'optimize', icon: 'TrendingUp', title: 'Optimize', sub: 'Keep what books tests. Fix what doesn’t.', soon: true},
 ];
 const ALL_MENU = [...CREATE_MENU, ...GROW_MENU];
-const PRICING_HREF = '/sales/pricing';
-const PRICE_LINE = 'Included in every ClearDeals plan, from $97/mo';
-const NAV_LINKS = [{href: href('why'), slug: 'why', label: 'Why TreatLeads'}, {href: PRICING_HREF, label: 'Pricing'}];
+const PRICING_HREF = '/pricing';
+const PRICE_LINE = 'First 7 days free · Included in every ClearDeals plan, from $97/mo';
+// Pricing sits in the Treat Engine strip above this bar, not here (one page for both products).
+const NAV_LINKS = [{href: href('why'), slug: 'why', label: 'Why TreatLeads'}];
 
 function Wordmark({light}) {
   return (

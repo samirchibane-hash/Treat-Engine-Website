@@ -3,10 +3,29 @@ const { postLead, parseLead, ATTRIBUTION_KEYS } = require('../lib/leads');
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  // Plain links (static pages, emails, blog posts): GET /api/checkout?plan=starter&cta=home
+  // starts a ClearDeals trial checkout and redirects straight to Stripe. Only the
+  // ClearDeals plans can be started this way; anything that fails lands on /pricing.
+  const viaLink = req.method === 'GET';
+  if (viaLink) {
+    const q = req.query || {};
+    const one = v => String(Array.isArray(v) ? v[0] : (v || ''));
+    const attribution = {};
+    for (const k of ATTRIBUTION_KEYS) if (q[k]) attribution[k] = one(q[k]);
+    req.body = {
+      service: 'sales',
+      plan: one(q.plan) === 'pro' ? 'pro' : 'starter',
+      interval: one(q.interval) === 'year' ? 'year' : 'month',
+      cta: one(q.cta), product: one(q.product), return_path: one(q.from) || '/sales',
+      attribution,
+    };
+  } else if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   // New sales (ClearDeals plans, Leads) check out on Treat Engine, Inc. The
   // legacy /sales/checkout page and Websites still sell eComm prices, so they
@@ -177,11 +196,12 @@ module.exports = async (req, res) => {
         return res.status(500).json({ error: `Missing price ID for ClearDeals ${priceKey}` });
       }
 
-      // 30-day free trial on the month-to-month plans only. Annual keeps billing
-      // up front: a first-ever $997/$2,999 charge landing on day 31, with no
-      // prior successful payment to prove the card, is the highest decline risk
-      // in this funnel.
-      const trialDays = interval === 'month' ? 30 : 0;
+      // 7-day free trial, card on file, on the month-to-month plans only
+      // (Samir, 2026-12-23: every site trial button now comes here instead of the
+      // app's no-card /signup). Annual keeps billing up front: a first-ever
+      // $997/$2,999 charge landing after a trial, with no prior successful payment
+      // to prove the card, is the highest decline risk in this funnel.
+      const trialDays = interval === 'month' ? 7 : 0;
 
       // Nothing but the plan goes in this session. The field tablet add-on used
       // to ride along here as a one-time line item, sold by a modal that stood
@@ -243,10 +263,19 @@ module.exports = async (req, res) => {
           const v = String(attribution[k] || '').trim().slice(0, 500);
           if (v) sessionParams.metadata[k] = v;
         }
-        const RETURN_PATHS = new Set(['/sales', '/sales-v2']);
-        if (RETURN_PATHS.has(req.body && req.body.return_path)) {
-          sessionParams.cancel_url = `${origin}${req.body.return_path}#pricing`;
+        // Stripe's back link returns to the page the button was on: /sales,
+        // /sales/<page>, /pricing, /home, /blog or the TreatLeads site (/ads, /ads/<page>). Anything
+        // else falls back to /sales.
+        const back = String((req.body && req.body.return_path) || '');
+        if (back === '/sales' || back === '/sales-v2') {
+          sessionParams.cancel_url = `${origin}${back}#pricing`;
+        } else if (/^\/(pricing|home|blog|(sales|ads|ads-v4)(\/[a-z-]{1,40})?)$/.test(back)) {
+          sessionParams.cancel_url = `${origin}${back}`;
         }
+        // Which button and which site, for reporting (additive metadata only).
+        const cta = String((req.body && req.body.cta) || '').replace(/[^a-z0-9_]/gi, '').slice(0, 60);
+        if (cta) sessionParams.metadata.cta = cta;
+        if (req.body && req.body.product === 'treatleads') sessionParams.metadata.product = 'treatleads';
       }
 
       if (lead) {
@@ -351,10 +380,12 @@ module.exports = async (req, res) => {
       });
     }
 
+    if (viaLink) return res.redirect(303, session.url);
     res.json({ url: session.url });
 
   } catch (err) {
     console.error('Checkout error:', err.message);
+    if (viaLink) return res.redirect(303, `${origin}/pricing`);
     // Stripe failed but the dealer still told us who they are — keep the lead.
     if (lead && !lead.error) await postLead('checkout_error', { ...lead, brands: lead.brands.join(', '), plan });
     res.status(500).json({ error: err.message });
