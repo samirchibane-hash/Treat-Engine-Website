@@ -2210,10 +2210,11 @@ function PrIco({kind}) {
   );
 }
 
-// "250 credits a month · about 100 proposals" with an (i) that says what credits
+// "250 credits a month for proposals and ads" with an (i) that says what credits
 // buy. Opens on hover, focus or tap; Escape or tapping away closes it.
-// Mirrors the app's credit costs (treatprezi src/lib/credits.ts).
-function CreditsIncluded({credits, proposals}) {
+// Mirrors the app's credit costs (treatprezi src/lib/credits.ts for documents,
+// supabase/functions/_shared/adCredits.ts for TreatLeads ads: image 4, carousel 8, selfie video ~10).
+function CreditsIncluded({credits}) {
   const [open, setOpen] = useState(false);
   const wrap = React.useRef(null);
   useEffect(() => {
@@ -2226,7 +2227,7 @@ function CreditsIncluded({credits, proposals}) {
   }, [open]);
   return (
     <>
-      <span className="pr-lead">{credits} credits</span> a month · about {proposals} proposals
+      <span className="pr-lead">{credits} credits</span> a month for proposals and ads
       <span className="pr-info-wrap" ref={wrap} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         <button
           type="button"
@@ -2241,11 +2242,18 @@ function CreditsIncluded({credits, proposals}) {
         </button>
         {open && (
           <span className="pr-info-pop" role="tooltip">
-            Credits pay for the custom documents you make for each customer. An average proposal uses about 2.5.
+            One pool of credits for everything ClearDeals and TreatLeads make for you. Spend it however you like.
+            <span className="pr-pop-head">ClearDeals · about 2.5 a proposal</span>
             <ul>
-              <li><b>Presentation · 2 credits</b> — made for every proposal you start</li>
-              <li><b>Agreement · 1 credit</b> — only when you generate one to close the deal</li>
-              <li><b>Install document · 1 credit</b> — only when you generate one for the install</li>
+              <li><b>Presentation · 2</b> — made for every proposal you start</li>
+              <li><b>Agreement · 1</b> — when you generate one to close</li>
+              <li><b>Install document · 1</b> — when you generate one</li>
+            </ul>
+            <span className="pr-pop-head tl">TreatLeads ads</span>
+            <ul>
+              <li><b>Image ad · 4</b></li>
+              <li><b>Carousel · 8</b></li>
+              <li><b>Selfie video ad · about 10</b> — longer videos use a little more</li>
             </ul>
             Plan credits refresh every month. Credits you buy never expire.
           </span>
@@ -2336,7 +2344,8 @@ function Pricing() {
 
   const starterFeatures = [
     {kind:'head', text:"What's included"},
-    {kind:'yes',  text:<CreditsIncluded credits="250" proposals="100"/>},
+    {kind:'yes',  text:<CreditsIncluded credits="250"/>},
+    {kind:'head-divided', text:<span className="pr-feat-brand"><i className="cd"/>ClearDeals · close the deal</span>},
     {kind:'yes',  text:<><span className="pr-lead">Residential</span> sales flow</>},
     {kind:'lim',  text:<><span className="pr-lead">1</span> office</>},
     {kind:'lim',  text:<>Up to <span className="pr-lead">5</span> users</>},
@@ -2344,14 +2353,21 @@ function Pricing() {
     {kind:'yes',  text:'Financing & Stripe integrations'},
     {kind:'yes',  text:'Unlimited pitch recordings & AI coaching'},
     {kind:'yes',  text:'Dedicated account manager'},
+    {kind:'head-divided', text:<span className="pr-feat-brand"><i className="tl"/>TreatLeads · get the leads</span>},
+    {kind:'tl',   text:<><span className="pr-lead">Image ads, carousels</span> and selfie video ads</>},
+    {kind:'tl',   text:<><span className="pr-lead">Funnels</span> that book free water tests</>},
+    {kind:'tl',   text:<><span className="pr-lead">Launch</span> to Facebook and Instagram from the chat</>},
+    {kind:'tl',   text:'Your own ad account. No markup on ad spend'},
   ];
   const proFeatures = [
     {kind:'head', text:'Everything in Starter, plus'},
-    {kind:'plus', text:<CreditsIncluded credits="1,000" proposals="400"/>},
+    {kind:'plus', text:<CreditsIncluded credits="1,000"/>},
+    {kind:'plus', text:<>Room for <span className="pr-lead">4×</span> the proposals and ads</>},
     {kind:'plus', text:<><span className="pr-lead">Unlimited</span> users</>},
     {kind:'plus', text:<><span className="pr-lead">Unlimited</span> offices</>},
     {kind:'plus', text:<><span className="pr-lead">Commercial</span> sales flow</>},
     {kind:'plus', text:<><span className="pr-lead">Rentals</span> catalog</>},
+    {kind:'plus', text:<>TreatLeads for <span className="pr-lead">every office</span></>},
   ];
 
   const renderFeatures = feats => (
@@ -2387,8 +2403,14 @@ function Pricing() {
       <div className="pricing-inner">
         <div className="pricing-head reveal">
           <div className="eyebrow">Pricing</div>
-          <h2 className="section-title">Pick a plan.<br/><em style={{fontStyle:'italic',color:'var(--navy)'}}>Quick setup.</em></h2>
-          <p className="pricing-sub">Customize your account in minutes, then run your first presentation and send your first proposal.</p>
+          <h2 className="section-title">One plan.<br/><em style={{fontStyle:'italic',color:'var(--navy)'}}>Get the leads. Close the deals.</em></h2>
+          <p className="pricing-sub">Every plan comes with ClearDeals for proposals, signatures and payments, and TreatLeads for Facebook and Instagram ads that book water tests. One login, one bill.</p>
+          <div className="pr-duo" aria-label="Included in every plan: ClearDeals and TreatLeads">
+            <span className="pr-duo-chip"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="350" height="143"/></span>
+            <span className="pr-duo-plus" aria-hidden="true">+</span>
+            <span className="pr-duo-chip tl"><img src="/uploads/treatleads-logo.png" alt="TreatLeads" width="378" height="137"/></span>
+            <span className="pr-duo-note">in every plan</span>
+          </div>
         </div>
 
         <div className="pr-toggle-wrap reveal">
@@ -2441,7 +2463,7 @@ function Pricing() {
 
         <div className="pr-foot reveal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ink-muted)" strokeWidth="1.5"><circle cx="7" cy="7" r="6"/><path d="M7 5v3"/><circle cx="7" cy="9.5" r=".5" fill="var(--ink-muted)"/></svg>
-          <span>Starter includes 250 credits a month (about 100 proposals), Pro 1,000 (about 400). The free trial includes 25 (about 10). Need more? Packs start at 50 credits for $25, or turn on auto-reload and we'll add 50 for $25 whenever you run low. Plan credits refresh monthly; pack credits never expire. Upgrade, downgrade or cancel any time.</span>
+          <span>Starter includes 250 credits a month, Pro 1,000 and the free trial 25, shared by proposals and ads. Need more? Packs are 50 credits for $25, or turn on auto-reload and we'll add 50 whenever you run low. Plan credits refresh monthly; pack credits never expire. Ad spend isn't a credit: you pay Facebook directly from your own ad account. Upgrade, downgrade or cancel any time.</span>
         </div>
       </div>
     </section>
@@ -2633,7 +2655,9 @@ function CDNav() {
           <div className="cd-global-links">
             <a href="/home">Home</a>
             <a href="/ads">TreatLeads</a>
-            <a href="/sales" className="on" aria-current="page">ClearDeals</a>
+            {path === '/sales/pricing'
+              ? <><a href="/sales">ClearDeals</a><a href="/sales/pricing" className="on" aria-current="page">Pricing</a></>
+              : <><a href="/sales" className="on" aria-current="page">ClearDeals</a><a href="/sales/pricing">Pricing</a></>}
             <a href="/blog">Blog</a>
           </div>
           <span className="cd-global-end" aria-hidden="true"/>
@@ -4156,12 +4180,145 @@ function AIPage() {
   );
 }
 
-/* ═══════════════ /sales/pricing ═══════════════ */
+/* ═══════════════ /sales/pricing: one page for ClearDeals + TreatLeads ═══════════════
+ * TreatLeads comes with every ClearDeals plan (Samir, 2026-12-23): the /ads/pricing tiers
+ * (self-serve / done with you / managed) are gone and /ads/pricing redirects here. */
+
+/* The whole loop on one row: three TreatLeads steps, then ClearDeals closes it. */
+const PLAN_FLOW = [
+  {tl: true,  icon: 'Sparkles',      title: 'Treat AI makes the ad',   text: 'Image ads, carousels and selfie videos built from your systems, offers and local water.'},
+  {tl: true,  icon: 'Rocket',        title: 'Launch it from the chat', text: 'Pick the ad set, audience, budget and page. It runs in your own ad account.'},
+  {tl: true,  icon: 'CalendarCheck', title: 'They book a water test',  text: 'Your funnel books the free water test straight onto your calendar.'},
+  {tl: false, icon: 'FileSignature', title: 'You close it here',       text: 'The lead is already in ClearDeals. Proposal, financing, signature and payment.'},
+];
+const PLAN_PROMISES = [
+  ['BadgeDollarSign', 'No retainer',           'You pay for the software, not for someone to press buttons in Ads Manager.'],
+  ['Wallet',          'No markup on ad spend', 'Your budget goes from your card to Facebook. We never hold it or take a cut.'],
+  ['CalendarX2',      'Cancel any time',       'Month to month. Your ad account, your pages and your leads stay yours.'],
+];
+
+function PlanFlow() {
+  return (
+    <section className="v2-sec white pr-flow-sec">
+      <div className="v2-in">
+        <V2Head center eyebrow="Both products, one plan" l1="From the first ad" l2="to the signed deal."
+          sub="TreatLeads fills the calendar. ClearDeals closes what's on it. You never copy a lead between apps."/>
+        <ol className="pr-flow reveal">
+          {PLAN_FLOW.map((f, i) => (
+            <li key={f.title} className={`pr-flow-step${f.tl ? ' tl' : ' cd'}`}>
+              <span className="pr-flow-tag">{f.tl ? 'TreatLeads' : 'ClearDeals'}</span>
+              <span className="pr-flow-ic"><Ic n={f.icon} size={20}/></span>
+              <b><span className="pr-flow-n">{i + 1}</span>{f.title}</b>
+              <p>{f.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="pr-promises reveal">
+          {PLAN_PROMISES.map(([icon, title, text]) => (
+            <div key={title} className="pr-promise">
+              <span className="pr-promise-ic"><Ic n={icon} size={18}/></span>
+              <div><b>{title}</b><p>{text}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Credit planner: a typical month in, the cheapest fit out. Same costs as the (i) on the plan
+ * cards; packs are 50 credits for $25. Ad spend is never a credit. */
+const PLAN_USES = [
+  {key: 'proposals', label: 'Proposals',        sub: 'About 2.5 credits each',  per: 2.5, max: 400, step: 5, start: 60, icon: 'FileText'},
+  {key: 'images',    label: 'Image ads',        sub: '4 credits each',          per: 4,   max: 80,  step: 1, start: 10, icon: 'Image',             tl: true},
+  {key: 'carousels', label: 'Carousels',        sub: '8 credits each',          per: 8,   max: 40,  step: 1, start: 3,  icon: 'GalleryHorizontal', tl: true},
+  {key: 'selfies',   label: 'Selfie video ads', sub: 'About 10 credits each',   per: 10,  max: 30,  step: 1, start: 2,  icon: 'Smartphone',        tl: true},
+];
+const PACK = {credits: 50, usd: 25};
+
+function planFor(total) {
+  const packs = (incl) => Math.ceil(Math.max(0, total - incl) / PACK.credits);
+  const opts = [
+    {key: 'starter', name: 'Starter', packs: packs(250),  cost: PRICING_PLANS.starter.month + packs(250) * PACK.usd},
+    {key: 'pro',     name: 'Pro',     packs: packs(1000), cost: PRICING_PLANS.pro.month + packs(1000) * PACK.usd},
+  ];
+  return opts[0].cost <= opts[1].cost ? opts[0] : opts[1];
+}
+
+function CreditPlanner() {
+  const [v, setV] = useState(() => Object.fromEntries(PLAN_USES.map(u => [u.key, u.start])));
+  const set = (k, n) => setV(o => ({...o, [k]: n}));
+  const total = Math.ceil(PLAN_USES.reduce((t, u) => t + v[u.key] * u.per, 0));
+  const ads = PLAN_USES.filter(u => u.tl).reduce((t, u) => t + v[u.key] * u.per, 0);
+  const fit = planFor(total);
+  const scale = Math.max(1200, Math.ceil(total * 1.12 / 100) * 100);
+  const pct = n => Math.min(100, (n / scale) * 100);
+  return (
+    <section className="v2-sec cream pr-plan-sec" id="credits">
+      <div className="v2-in">
+        <V2Head center eyebrow="Credits" l1="One pool of credits." l2="Spend it your way."
+          sub="Proposals and ads draw from the same credits. Set a typical month and see which plan fits."/>
+        <div className="pr-plan reveal">
+          <div className="pr-plan-rows">
+            {PLAN_USES.map(u => (
+              <div key={u.key} className={`pr-plan-row${u.tl ? ' tl' : ''}`}>
+                <span className="pr-plan-ic"><Ic n={u.icon} size={18}/></span>
+                <div className="pr-plan-label"><b>{u.label}</b><small>{u.sub}</small></div>
+                <div className="pr-step" role="group" aria-label={u.label + ' a month'}>
+                  <button type="button" aria-label={'Fewer ' + u.label.toLowerCase()} disabled={v[u.key] <= 0}
+                    onClick={() => set(u.key, Math.max(0, v[u.key] - u.step))}><Ic n="Minus" size={15}/></button>
+                  <output aria-live="polite">{v[u.key]}</output>
+                  <button type="button" aria-label={'More ' + u.label.toLowerCase()} disabled={v[u.key] >= u.max}
+                    onClick={() => set(u.key, Math.min(u.max, v[u.key] + u.step))}><Ic n="Plus" size={15}/></button>
+                </div>
+                <input type="range" className="pr-range" min="0" max={u.max} step={u.step} value={v[u.key]}
+                  aria-label={u.label + ' a month'} style={{'--p': (v[u.key] / u.max * 100) + '%'}}
+                  onChange={e => set(u.key, +e.target.value)}/>
+              </div>
+            ))}
+          </div>
+
+          <div className="pr-plan-out" aria-live="polite">
+            <span className="pr-plan-k">A month like this uses</span>
+            <div className="pr-plan-total"><b>{total.toLocaleString('en-US')}</b> credits</div>
+            <div className="pr-meter" aria-hidden="true">
+              <i className="cd" style={{width: pct(total - ads) + '%'}}/>
+              <i className="tl" style={{width: pct(ads) + '%'}}/>
+              <span className="pr-meter-mark" style={{left: pct(250) + '%'}}><em>Starter 250</em></span>
+              <span className="pr-meter-mark" style={{left: pct(1000) + '%'}}><em>Pro 1,000</em></span>
+            </div>
+            <div className="pr-meter-key"><span><i className="cd"/>Proposals</span><span><i className="tl"/>Ads</span></div>
+            <div className="pr-plan-fit">
+              <span className="pr-plan-k">Best fit</span>
+              <b>{fit.name}{fit.packs > 0 && <> + {fit.packs} credit pack{fit.packs > 1 ? 's' : ''}</>}</b>
+              <span className="pr-plan-cost">${fit.cost.toLocaleString('en-US')}<small>/mo</small></span>
+            </div>
+            <TrialButton cta={'planner_' + fit.key} extra={{plan: fit.key}} label={'Try ' + fit.name + ' free'} className="v2-btn primary pr-plan-go"/>
+            <p className="pr-plan-fine">Ad spend is separate: you pay Facebook directly. Selfie videos are priced by length, so this is an estimate.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const PRICING_FAQS = [
+  {q: 'Is TreatLeads extra?', a: 'No. Every ClearDeals plan comes with TreatLeads: image ads, carousels, selfie video ads, funnels and launching to Facebook and Instagram. Ads use the same credits as your proposals.'},
+  {q: 'Who pays for the ads?', a: 'You do, straight to Facebook, from your own ad account. Your budget never passes through us and we never mark it up. You set the daily budget when you launch and can change it any time.'},
+  {q: 'How many ads can I make?', a: 'An image ad uses 4 credits, a carousel 8 and a selfie video ad about 10. Starter’s 250 credits a month covers about 100 proposals, or a mix like 60 proposals and a dozen ads. Pro’s 1,000 covers four times that.'},
+  {q: 'What if I run out of credits?', a: 'Buy a pack of 50 credits for $25, or turn on auto-reload and we’ll add 50 whenever you run low. Pack credits never expire. If you keep running out, Pro is usually cheaper.'},
+  {q: `What’s in the free trial?`, a: `${TRIAL_DAYS} days with no card, and 25 credits to try both: send a few proposals and make your first ads. Annual plans skip the trial and bill up front.`},
+  {q: 'Do I have to use both?', a: 'No. Plenty of dealers start with proposals and open TreatLeads when they want more water tests. It’s already in your account when you do.'},
+  {q: 'Is there a contract?', a: 'No. Monthly plans are month to month and you can cancel any time. Annual plans renew yearly. Your ad account, pages and leads stay yours either way.'},
+];
+
 function PricingPage() {
   return (
     <>
       <div className="cd-pricing-page"><Pricing/></div>
-      <V2FAQ/>
+      <PlanFlow/>
+      <CreditPlanner/>
+      <V2FAQ items={PRICING_FAQS} l2="pricing."/>
       <V2Final/>
     </>
   );
@@ -4174,8 +4331,8 @@ function PricingTeaser() {
       <div className="v2-in cd-int-band reveal">
         <div>
           <div className="eyebrow">Pricing</div>
-          <h2>Plans from $97/mo. Free for 14 days.</h2>
-          <p>Starter for one office and a small team, Pro for multiple offices, commercial and rentals. Starter covers about 100 proposals a month, Pro about 400.</p>
+          <h2>Plans from $97/mo. TreatLeads included.</h2>
+          <p>Starter for one office and a small team, Pro for multiple offices, commercial and rentals. Every plan comes with TreatLeads for Facebook and Instagram ads, and credits for both proposals and ads.</p>
         </div>
         <div className="cd-price-teaser-go">
           <TrialButton cta="pricing_teaser"/>
@@ -4715,7 +4872,7 @@ function ResourcesPage() {
 
 const PAGE_TITLES = {
   'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox + Clear AI', reporting: 'Reporting',
-  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing', resources: 'Resources', why: 'Why ClearDeals',
+  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing: ClearDeals + TreatLeads', resources: 'Resources', why: 'Why ClearDeals',
 };
 const PAGE = (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
 if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ClearDeals`;

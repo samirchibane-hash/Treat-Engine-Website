@@ -5,13 +5,14 @@
  * HTML shell) and recolours them in treatleads-site.css (body.tl).
  *
  * Pages: overview, then Product ▾ = Create (Images, Carousels, Selfie Ads), Launch and Optimize,
- * plus Why TreatLeads and Pricing.
+ * plus Why TreatLeads. Pricing is one shared page with ClearDeals (/sales/pricing): TreatLeads comes
+ * with every ClearDeals plan (Samir, 2026-12-23), and /ads/pricing redirects there.
  *
  * Congruence rules (same as /sales): every claim maps to something that ships in the app today
  * (Campaigns → Create & launch, Funnels, Treat AI). Anything not shipped yet wears a "Coming soon"
  * badge. As of 2026-12-22 that covers results-based suggestions (Optimize). Launch dropped its badge
- * on Samir's call (2026-12-22); in the app, real launching is still switched on per workspace. Open business decisions (price, trial terms) render as <Tbd> chips so they can't
- * slip out unnoticed.
+ * on Samir's call (2026-12-22); the site treats TreatLeads and Launch as open to every plan (Samir,
+ * 2026-12-23). Open business decisions render as <Tbd> chips so they can't slip out unnoticed.
  */
 const {useState, useEffect} = React;
 
@@ -161,7 +162,9 @@ const GROW_MENU = [
   {slug: 'optimize', icon: 'TrendingUp', title: 'Optimize', sub: 'Keep what books tests. Fix what doesn’t.', soon: true},
 ];
 const ALL_MENU = [...CREATE_MENU, ...GROW_MENU];
-const NAV_LINKS = [{slug: 'why', label: 'Why TreatLeads'}, {slug: 'pricing', label: 'Pricing'}];
+const PRICING_HREF = '/sales/pricing';
+const PRICE_LINE = 'Included in every ClearDeals plan, from $97/mo';
+const NAV_LINKS = [{href: href('why'), slug: 'why', label: 'Why TreatLeads'}, {href: PRICING_HREF, label: 'Pricing'}];
 
 function Wordmark({light}) {
   return (
@@ -220,6 +223,7 @@ function TLNav() {
             <a href="/home">Home</a>
             <a href={href()} className="on" aria-current="page">TreatLeads</a>
             <a href="/sales">ClearDeals</a>
+            <a href={PRICING_HREF}>Pricing</a>
             <a href="/blog">Blog</a>
           </div>
           <span className="cd-global-end" aria-hidden="true"/>
@@ -254,7 +258,7 @@ function TLNav() {
                 </a>
               </div>
             </li>
-            {NAV_LINKS.map(l => <li key={l.slug}><a className={`cd-link${l.slug === PAGE ? ' on' : ''}`} href={href(l.slug)}>{l.label}</a></li>)}
+            {NAV_LINKS.map(l => <li key={l.label}><a className={`cd-link${l.slug && l.slug === PAGE ? ' on' : ''}`} href={l.href}>{l.label}</a></li>)}
           </ul>
           <div className="cd-bar-actions">
             <a href={`${APP_ORIGIN}/auth`} className="cd-login">{CTA.login}</a>
@@ -272,7 +276,7 @@ function TLNav() {
         <div className="cd-mobile-label">Launch &amp; optimize</div>
         <div className="cd-mobile-sub">{GROW_MENU.map(m => <MegaItem key={m.slug} m={m} on={m.slug === PAGE} onClick={() => setMobile(false)}/>)}</div>
         <a href={href()} className="cd-mobile-row" onClick={() => setMobile(false)}>Overview</a>
-        {NAV_LINKS.map(l => <a key={l.slug} href={href(l.slug)} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
+        {NAV_LINKS.map(l => <a key={l.label} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
         <div className="cd-mobile-foot">
           <StartButton cta="nav_mobile"/>
           <a href={`${APP_ORIGIN}/auth`} className="v2-btn ghost">{CTA.login}</a>
@@ -294,7 +298,7 @@ function PageHero({icon, eyebrow, h1, em, sub, media, badge, stacked, cta}) {
           <StartButton cta={cta || 'page_' + (PAGE || 'home').replace(/[^a-z]+/g, '_')}/>
           {!PAGE && <a href="#how" className="v2-btn ghost">{CTA.how}</a>}
         </div>
-        <div className="cd-hero-meta"><Tbd>Trial / price line</Tbd></div>
+        <div className="cd-hero-meta">{PRICE_LINE} · <a href={PRICING_HREF}>See pricing</a></div>
       </div>
       {media && <div className="cd-hero-media">{media}</div>}
     </header>
@@ -360,8 +364,9 @@ const FAQS = [
   {q: 'Whose ad account do the ads run in?', a: 'Yours. You connect your own Facebook ad account and Page, so the ads, the results and the history stay with your business.'},
   {q: 'Where do the ads come from?', a: 'Every ad starts from what has worked for water treatment dealers, then Treat AI builds it around your systems, your offers and your town’s water. It only uses what’s in your catalog and discounts, so it never makes promises you can’t keep.'},
   {q: 'What happens when someone clicks?', a: 'They land on your own page, built for your town, and can book a free water test right on your calendar. The lead shows up in ClearDeals, where you build the proposal and close it.'},
-  {q: 'Do I need ClearDeals?', a: 'TreatLeads lives inside ClearDeals, so every lead is one click from a proposal, a signature and a payment.'},
-  {q: 'Is there a contract?', a: <Tbd>Contract / cancel terms</Tbd>},
+  {q: 'What does it cost?', a: <span>TreatLeads comes with every ClearDeals plan, from $97 a month. Ads use the same credits as proposals: 4 for an image ad, 8 for a carousel, about 10 for a selfie video. Your ad spend goes straight to Facebook. <a href={PRICING_HREF}>See pricing →</a></span>},
+  {q: 'Do I need ClearDeals?', a: 'TreatLeads comes with ClearDeals, so every lead is one click from a proposal, a signature and a payment.'},
+  {q: 'Is there a contract?', a: 'No. Monthly plans are month to month and you can cancel any time. Your ad account, pages and leads stay yours.'},
 ];
 
 function FAQ({items = FAQS}) {
@@ -407,7 +412,7 @@ function Final() {
         </div>
         <div className="v2-final-go">
           <StartButton cta="final"/>
-          <span><Tbd>Trial / price line</Tbd></span>
+          <span>{PRICE_LINE}</span>
         </div>
       </div>
     </section>
@@ -430,7 +435,7 @@ function Footer() {
           <div className="footer-col">
             <h4>TreatLeads</h4>
             <a href={href('why')}>Why TreatLeads</a>
-            <a href={href('pricing')}>Pricing</a>
+            <a href={PRICING_HREF}>Pricing</a>
             <a href={startHref('footer')} onClick={() => onStart('footer')}>{CTA.start}</a>
           </div>
           <div className="footer-col">
@@ -603,12 +608,12 @@ function PricingTeaser() {
       <div className="v2-in cd-int-band reveal">
         <div>
           <div className="eyebrow">Pricing</div>
-          <h2><Tbd>Pricing headline</Tbd></h2>
-          <p>Run it yourself, or have our team build it with you. Your ad spend always goes straight to Facebook.</p>
+          <h2>Included in every ClearDeals plan.</h2>
+          <p>From $97 a month, with credits for ads and proposals in one pool. No retainer, and your ad spend goes straight to Facebook from your own account.</p>
         </div>
         <div className="cd-price-teaser-go">
           <StartButton cta="pricing_teaser"/>
-          <a href={href('pricing')} className="v2-btn ghost">Compare plans</a>
+          <a href={PRICING_HREF} className="v2-btn ghost">See pricing</a>
         </div>
       </div>
     </section>
@@ -770,7 +775,7 @@ function ProductPage({page}) {
  * Positioning: no competitor named. Agency cells describe the common retainer model in general terms. */
 const WHY_ROWS = [
   ['Who makes the ads', 'Their team, often with AI', 'You, in Ads Manager', 'Treat AI, while you watch'],
-  ['What you pay', 'Retainer + ad spend', 'Your time + ad spend', <Tbd>Plan price</Tbd>],
+  ['What you pay', 'Retainer + ad spend', 'Your time + ad spend', 'Included in ClearDeals, from $97/mo + ad spend'],
   ['Built for water treatment', 'Depends on the agency', 'No', 'Yes, from real dealer winners'],
   ['Knows your systems and offers', 'After an onboarding call', 'Only what you type', 'Reads your catalog and discounts'],
   ['Local water facts in the ad', 'Rarely', 'Only if you look them up', 'Hardness and PFAS for your area'],
@@ -780,7 +785,7 @@ const WHY_ROWS = [
 ];
 const WHY_FAQS = [
   {q: 'Isn’t this what my agency does?', a: 'Most of it, yes. The difference is you see every ad before it runs, you change it by typing, and you don’t pay a retainer for someone to do it for you.'},
-  {q: 'What if I don’t have time to run ads?', a: <span>It takes minutes, not hours. If you’d still rather hand it off, <Tbd>done-with-you option</Tbd>.</span>},
+  {q: 'What if I don’t have time to run ads?', a: 'It takes minutes, not hours: tell Treat AI what to promote and approve what it makes. Your ClearDeals account manager can walk you through your first campaign.'},
   {q: 'Can I keep my agency and try this?', a: 'Yes. Connect your ad account and build a few ads alongside what’s already running.'},
 ];
 
@@ -813,46 +818,10 @@ function WhyPage() {
   );
 }
 
-/* ═══════════════ /pricing: tiers are a working draft (2026-12-15 tiers: DIY / done-with-you / managed) ═══════════════ */
-const PLANS = [
-  {name: 'Self-serve', who: 'Run it yourself with Treat AI', price: <Tbd>Price</Tbd>,
-   items: ['Image ads, carousels and selfie ads', 'Your own landing pages and booking', 'Leads straight into ClearDeals', 'Treat AI remembers your preferences']},
-  {name: 'Done with you', who: 'We set it up, you run it', price: <Tbd>Price</Tbd>, hot: true,
-   items: ['Everything in Self-serve', 'Setup call with our ads team', 'First campaign built together', 'Monthly check-in on results']},
-  {name: 'Managed', who: 'Our team runs it for you', price: <Tbd>Price</Tbd>,
-   items: ['Everything in Done with you', 'We launch and manage the campaigns', 'Weekly creative refresh', 'Dedicated account manager']},
-];
-
-function PricingPage() {
-  return (
-    <>
-      <PageHero icon="Tag" eyebrow="Pricing" cta="pricing_hero"
-        h1="Pay for ads." em="Not for an agency."
-        sub="Your ad spend goes straight to Facebook from your own account. Pick how much help you want on top."/>
-      <section className="v2-sec white">
-        <div className="v2-in tl-plans">
-          {PLANS.map(p => (
-            <div className={`tl-plan${p.hot ? ' hot' : ''}`} key={p.name}>
-              <h3>{p.name}</h3>
-              <p className="tl-plan-who">{p.who}</p>
-              <div className="tl-plan-price">{p.price}</div>
-              <ul className="v2-checks">{p.items.map(t => <Ck key={t}>{t}</Ck>)}</ul>
-              <StartButton cta={'plan_' + p.name.toLowerCase().replace(/[^a-z]+/g, '_')} className={`v2-btn ${p.hot ? 'primary' : 'ghost'}`}/>
-            </div>
-          ))}
-        </div>
-        <p className="tl-plans-note">Plan details are a draft until pricing is final.</p>
-      </section>
-      <FAQ/>
-      <Final/>
-    </>
-  );
-}
-
 /* ═══════════════ App ═══════════════ */
 const PAGE_TITLES = {
   images: 'Image ads', carousels: 'Carousels', 'selfie-ads': 'Selfie ads', funnels: 'Funnels', launch: 'Launch', optimize: 'Optimize',
-  why: 'Why TreatLeads', pricing: 'Pricing',
+  why: 'Why TreatLeads',
 };
 if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — TreatLeads`;
 
@@ -860,7 +829,6 @@ function App() {
   useReveal();
   const body = PAGE && PRODUCT_PAGES[PAGE] ? <ProductPage page={PAGE}/>
     : PAGE === 'why' ? <WhyPage/>
-    : PAGE === 'pricing' ? <PricingPage/>
     : <Home/>;
   return (
     <>
