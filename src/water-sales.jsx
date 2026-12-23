@@ -2477,7 +2477,7 @@ function Footer() {
           </div>
           <div className="footer-col">
             <h4>Treat Engine</h4>
-            <a href="/ads">Water Leads</a>
+            <a href="/ads">TreatLeads</a>
             <a href="/blog">Blog</a>
             <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
             <a href="tel:+16173156471">+1 (617) 315-6471</a>
@@ -2632,7 +2632,7 @@ function CDNav() {
           <a href="/home" className="cd-global-logo" aria-label="Treat Engine home"><img src="/treat-engine-logo-white.png" alt="Treat Engine"/></a>
           <div className="cd-global-links">
             <a href="/home">Home</a>
-            <a href="/ads">Water Leads</a>
+            <a href="/ads">TreatLeads</a>
             <a href="/sales" className="on" aria-current="page">ClearDeals</a>
             <a href="/blog">Blog</a>
           </div>
