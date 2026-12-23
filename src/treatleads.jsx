@@ -165,10 +165,8 @@ const NAV_LINKS = [{slug: 'why', label: 'Why TreatLeads'}, {slug: 'pricing', lab
 
 function Wordmark({light}) {
   return (
-    <span className={`tl-word${light ? ' light' : ''}`}>
-      <span className="tl-word-mark" aria-hidden="true"><Ic n="Sparkles" size={15}/></span>
-      <span><b>Treat</b>Leads</span>
-    </span>
+    // The same logo the app's TreatLeads panel uses (treatprezi public/brand/treatleads-logo.png); all white on dark.
+    <img className={`tl-word${light ? ' light' : ''}`} src="/uploads/treatleads-logo.png" alt="TreatLeads by Treat Engine" width="378" height="137" draggable="false"/>
   );
 }
 

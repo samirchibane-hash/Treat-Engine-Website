@@ -11,14 +11,13 @@ body.tl .v2-cmp-col.new{border-color:rgba(124,58,237,.35);}
 body.tl .cd-mega-feature:hover,body.tl .cd-mega-item:hover .cd-mega-ic{border-color:rgba(124,58,237,.35);}
 
 /* ── Wordmark (until a TreatLeads logo exists) ── */
-.tl-word{display:inline-flex;align-items:center;gap:9px;font:600 21px/1 'DM Sans',sans-serif;letter-spacing:-.02em;color:var(--navy);}
-.tl-word b{font-weight:700;}
-.tl-word-mark{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#7c3aed,#d946ef);box-shadow:0 4px 12px -4px rgba(124,58,237,.6);}
-.tl-word.light{color:#fff;}
-.footer-brand .tl-word{font-size:22px;}
+.tl-word{display:block;height:42px;width:auto;}
+.tl-word.light{filter:brightness(0) invert(1);}
+.footer-brand .tl-word{height:46px;}
 .tl-final-word{margin-bottom:6px;}
-.tl-final-word .tl-word{font-size:26px;}
-.tl-final-word .tl-word-mark{width:36px;height:36px;}
+.tl-final-word .tl-word{height:54px;}
+.cd-bar-brand img.tl-word{height:46px;}
+@media (max-width:760px){.cd-bar-brand img.tl-word{height:40px;}}
 
 /* ── Product menu: 3-up Create row + text-only feature strip ── */
 .cd-mega-grid.tl-mega-3{grid-template-columns:repeat(3,1fr);}
@@ -86,8 +85,7 @@ h2 .tl-tbd{font-size:18px;}
 .tl-why-row.head > *{border-top:0;font:700 12px/1.3 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);display:flex;align-items:center;}
 .tl-why-us{background:var(--blue-light);color:var(--ink) !important;font-weight:500;}
 .tl-why-us i{font-style:normal;color:var(--blue);font-weight:700;margin-right:8px;}
-.tl-why-row.head .tl-why-us .tl-word{font-size:17px;text-transform:none;letter-spacing:-.01em;}
-.tl-why-row.head .tl-why-us .tl-word-mark{width:24px;height:24px;}
+.tl-why-row.head .tl-why-us .tl-word{height:30px;}
 @media (max-width:760px){
   .tl-why-row{grid-template-columns:1fr 1fr;}
   .tl-why-row > b{grid-column:1/-1;background:var(--cream);}
