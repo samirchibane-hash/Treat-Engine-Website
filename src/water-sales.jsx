@@ -2110,7 +2110,7 @@ function useWidth(ref, fallback) {
 const wiVars = (p) => ({'--wi-solid': p.color.solid, '--wi-tint': p.color.tint, '--wi-ink': p.color.ink});
 
 /* ── Feature grid ──────────────────────────────────────────────────────
- * Twelve cards, one function each. A card plays ONE beat of an existing value-prop scene,
+ * Used by the product pages (/sales itself shows the CD_STORY clips). One function per card. A card plays ONE beat of an existing value-prop scene,
  * cropped to that beat's control (WI_MOBILE boxes). Cards rest on the beat's finished
  * frame and only animate while hovered (mouse) or while centred on screen (touch), so
  * at most one plays at a time.
@@ -2211,33 +2211,6 @@ function WiCard({f}) {
       </div>
     </article>
     </div>
-  );
-}
-
-function WhatsInside() {
-  return (
-    <section className="features-section v2-features" id="features">
-      <div className="section-inner">
-        <div className="features-header reveal">
-          <div>
-            <div className="eyebrow">What's inside</div>
-            <h2 className="section-title">Everything your rep needs.<br/><em style={{fontStyle: 'italic', color: 'var(--navy)'}}>Even when they aren't there.</em></h2>
-          </div>
-          <div>
-            <p className="section-sub">Every tool works in both directions — a rep driving the tablet, or a homeowner scrolling the link alone on a Tuesday night.</p>
-          </div>
-        </div>
-
-        <div className="wig">
-          {FEATURES.map((f) => <WiCard key={f.prop + f.beat} f={f}/>)}
-        </div>
-
-        <p className="wi-also">
-          <strong>Also inside:</strong> maintenance plans, rentals, offline mode, team updates, and CRM integrations with ServiceTitan, GoHighLevel, Housecall Pro, Jobber and more
-        </p>
-
-      </div>
-    </section>
   );
 }
 
@@ -2886,49 +2859,6 @@ function V2Proof() {
   );
 }
 
-function V2Ways() {
-  return (
-    <section className="v2-sec white" id="ways">
-      <div className="v2-in">
-        <div className="v2-split">
-          <V2Head eyebrow="Two ways to sell" l1="One proposal engine." l2="Two ways to close."/>
-          <p>67% of water treatment sales that don't close on the first visit never close at all. ClearDeals runs the same guided proposal whether your rep is at the kitchen table or three counties away.</p>
-        </div>
-        <div className="v2-ways">
-          <div className="v2-way">
-            <div className="v2-way-media"><img loading="lazy" src="/uploads/cleardeals-in-use.webp" alt="Water technician walking a homeowner through a ClearDeals proposal on a tablet"/></div>
-            <div className="v2-way-body">
-              <span className="v2-pill" style={{alignSelf:'flex-start',textTransform:'uppercase',letterSpacing:'.06em',fontSize:11}}>In the home</span>
-              <h3>Close at the kitchen table</h3>
-              <p>Your rep builds the proposal live on a tablet — water test, recommended system, savings math, financing — and asks for the sale while they're still sitting there.</p>
-              <ul className="v2-checks">
-                <Ck>Test results, system and price assembled in front of the homeowner</Ck>
-                <Ck>Signature and deposit captured before the truck leaves</Ck>
-                <Ck>Runs fully offline — basements, well houses, dead zones</Ck>
-              </ul>
-              <span className="v2-way-tag">At the kitchen table →</span>
-            </div>
-          </div>
-          <div className="v2-way dark">
-            <div className="v2-way-media"><img loading="lazy" src="/uploads/cleardeals-remote-proposal.webp" alt="A ClearDeals proposal open on a laptop and a phone"/></div>
-            <div className="v2-way-body">
-              <span className="v2-pill" style={{alignSelf:'flex-start',textTransform:'uppercase',letterSpacing:'.06em',fontSize:11}}>Remote</span>
-              <h3>Close from three counties away</h3>
-              <p>Build it from the office and send the link. Pull the local water quality report for the address and let published utility data make the case — they walk the same sequence and sign at the bottom.</p>
-              <ul className="v2-checks">
-                <Ck>Public water-quality report for their address, not a sales claim</Ck>
-                <Ck>Quote referrals and out-of-area homes without the drive</Ck>
-                <Ck>"Let me think about it" gets the full walkthrough again</Ck>
-              </ul>
-              <span className="v2-way-tag">Sent, opened, signed →</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function V2Audiences() {
   const A = [
     {who: 'Owners & Managers', bar: 'var(--navy)', bg: '#e8ecf5', fg: 'var(--navy)', title: 'Control the price.\nSee every deal.',
@@ -2990,189 +2920,137 @@ function V2Compare() {
   );
 }
 
-/* ── Live in minutes ──────────────────────────────────────────────────────
- * The four setup steps play in order, like a quick run through sign-up: the active
- * card animates and lights up, the others rest on their finished state, and the
- * progress bar under them fills as the run goes. Hover (or tap) a card to jump to it.
- * Step 1 mirrors the brand-catalog import on /sales/start; step 2 uses the real
- * presentation-style covers (treatprezi public/presentation-styles).
- */
-const STEP_DUR = [5600, 5600, 4800, 4800];
-const CAT_BRANDS = [['Aerus', 'ae-wc200.webp'], ['Canopus', 'cn-200.webp'], ['Culligan', 'cul-smart-he.webp'], ['EcoWater', 'eco-ecr3700.webp']];
-const CAT_PRODUCTS = [['Smart HE Softener', 'Softeners', 'cul-smart-he.webp'], ['Smart HE Twin', 'Softeners', 'cul-smart-he-twin.webp'], ['Salt-Free Conditioner', 'Conditioners', 'cul-salt-free.webp'],
-  ['Smart HE Filter', 'Filters', 'cul-smart-he-filter.webp'], ['Smart RO', 'Drinking water', 'cul-smart-ro.webp'], ['Iron-Cleer', 'Filters', 'cul-iron-cleer.webp']];
-const CAT_TOTAL = 25;
-const STYLES = [['classic', 'Classic'], ['editorial', 'Fresh Pour'], ['bold', 'Clear & Bold'], ['marble', 'Marble'], ['ironclad', 'Ironclad']];
-const LENDERS = ['foundation-finance-mark.png', 'aqua-finance-mark.png', 'goodleap-logo.jpg', 'usbank-logo.png', 'greensky-mark.png', 'synchrony-mark.png', 'service-finance-mark.png', 'wisetack-mark.png'];
-const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-const span = (t, a, d) => ease((t - a) / d);          // 0→1 over [a, a+d]
-
-function StepCatalog({t}) {
-  const open = t > 900 && t < 2100;
-  const hl = t < 1500 ? 0 : 2;                          // highlight walks down to Culligan
-  const picked = t >= 2100;
-  const prep = span(t, 2300, 2500);
-  const done = t >= 4900;
-  const ready = Math.round(prep * CAT_TOTAL);
-  return (
-    <div className="sc">
-      <div className={`sc-picker${picked ? ' picked' : ''}`}>
-        {picked ? <img loading="lazy" src="/images/catalog/cul-smart-he.webp" alt=""/> : null}
-        <span className="sc-pick-txt"><b>{picked ? 'Culligan' : 'Select your brand'}</b><small>{picked ? `${CAT_TOTAL} products` : '11 major brands + independent'}</small></span>
-        <span className={`sc-chev${open ? ' up' : ''}`}>⌄</span>
-      </div>
-      <div className="sc-list" style={{opacity: open ? 1 : 0, transform: `translateY(${open ? 0 : -6}px)`}}>
-        {CAT_BRANDS.map(([n, img], i) => (
-          <div className={`sc-opt${i === hl ? ' hl' : ''}`} key={n}><img loading="lazy" src={`/images/catalog/${img}`} alt=""/>{n}</div>
-        ))}
-      </div>
-      <div className="sc-preview" style={{opacity: picked ? 1 : 0.35}}>
-        <div className={`sc-status${done ? ' done' : ''}`}>
-          <span>{done ? `✓ ${CAT_TOTAL} products ready` : picked ? 'Preparing your catalog…' : '186 products, ready to load'}</span>
-          {picked && !done && <span className="n">{ready} / {CAT_TOTAL}</span>}
-        </div>
-        <div className="sc-meter"><i style={{width: `${picked ? prep * 100 : 0}%`, background: done ? '#16a34a' : undefined}}/></div>
-        <div className="sc-grid">
-          {CAT_PRODUCTS.map(([n, c, img], i) => {
-            const on = picked && prep >= (i + 1) / CAT_PRODUCTS.length - 0.02;   // tiles light up in step with the counter
-            return (
-              <div className={`sc-prod${on ? ' on' : ''}`} key={n}>
-                <span className="ok"/>
-                <div className="ph"><img loading="lazy" src={`/images/catalog/${img}`} alt=""/></div>
-                <b>{n}</b>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StepTemplates({t}) {
-  // Walk through every style, then settle back on Classic.
-  const sel = t >= STEP_DUR[1] - 600 ? 0 : Math.min(STYLES.length - 1, Math.floor(t / 1000));
-  return (
-    <div className="stp">
-      <div className="stp-main">
-        {STYLES.map(([id, name], i) => (
-          <img loading="lazy" key={id} src={`/uploads/presentation-styles/${id}/cover-sm.jpg`} alt={`${name} presentation template`} style={{opacity: i === sel ? 1 : 0, transform: `scale(${i === sel ? 1 : 1.03})`}}/>
-        ))}
-        <span className="stp-name">{STYLES[sel][1]}</span>
-      </div>
-      <div className="stp-thumbs">
-        {STYLES.map(([id], i) => <img loading="lazy" key={id} className={i === sel ? 'on' : ''} src={`/uploads/presentation-styles/${id}/cover-sm.jpg`} alt=""/>)}
-      </div>
-      <span className="v2-ui-note">✓ Your logo &amp; brand colors applied</span>
-    </div>
-  );
-}
-
-function StepAgreement({t}) {
-  const drop = span(t, 700, 600);
-  const up = span(t, 1300, 1100);
-  const fields = ['Customer name', 'Address', 'System & price', 'Signature', 'Date'];
-  const ready = t >= 4000;
-  return (
-    <div className="sa">
-      <div className={`sa-drop${t < 700 ? ' pulse' : ''}`}><span className="ic">⤒</span><b>Drop PDF or DOCX</b></div>
-      <div className="v2-file" style={{opacity: drop, transform: `translateY(${(1 - drop) * -14}px)`}}>
-        <span className="pdf">PDF</span>
-        <div style={{flex: 1, minWidth: 0}}><b>Purchase-Agreement.pdf</b>
-          <div className="sa-bar"><i style={{width: `${up * 100}%`}}/></div>
-        </div>
-        <span className="ok" style={{opacity: up >= 1 ? 1 : 0}}>✓</span>
-      </div>
-      <div className="sa-fields">
-        {fields.map((f, i) => <span key={f} className={t > 2500 + i * 280 ? 'on' : ''}>✓ {f}</span>)}
-      </div>
-      <div className={`sa-ready${ready ? ' on' : ''}`}>{ready ? '✓ Ready for e-signature' : 'Mapping fields…'}</div>
-    </div>
-  );
-}
-
-function StepPayments({t}) {
-  const state = t < 900 ? 0 : t < 1500 ? 1 : 2;           // connect → connecting → connected
-  return (
-    <div className="sp">
-      <div className="v2-stripe">
-        <img loading="lazy" src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe"/>
-        {state === 0 && <span className="sp-btn">Connect</span>}
-        {state === 1 && <span className="sp-btn busy"><i className="spin"/>Connecting</span>}
-        {state === 2 && <span className="v2-conn">● Connected</span>}
-      </div>
-      <div className="v2-ui-label">FINANCING PARTNERS</div>
-      <div className="v2-lenders">
-        {LENDERS.map((l, i) => {
-          const k = span(t, 1700 + i * 200, 350);
-          return <span key={l} style={{opacity: k, transform: `scale(${0.7 + k * 0.3})`}}><img loading="lazy" src={`/uploads/lenders/${l}`} alt=""/></span>;
-        })}
-      </div>
-      <div className="sp-foot" style={{opacity: span(t, 3500, 400)}}>Offers show up in every proposal</div>
-    </div>
-  );
-}
-
-const STEP_UI = [StepCatalog, StepTemplates, StepAgreement, StepPayments];
-const STEP_COPY = [
-  ['Import your product catalog', 'Pick your brand and we load every system with photos and descriptions. You just set prices.'],
-  ['Choose a presentation template', 'Pick a ready-made, branded presentation — your logo and colors applied automatically — or send us yours.'],
-  ['Upload your agreement', 'Drop in your purchase agreement and we map the fields — or go live instantly on the ClearDeals Standard agreement.'],
-  ['Connect Stripe & financing', 'Link Stripe for deposits and invoices, then add the lenders you already work with.'],
+/* ═══════════════ How it works: one looping clip per step ═══════════════
+ * Clips: treatprezi campaigns/src/compositions/ClearDealsSite.tsx (render with scripts/render-cd-site.sh), the same
+ * light system as the TreatLeads loops on /ads. They carry no headline of their own; the words are here. Every figure in
+ * them is the Tarheel Pure Water demo deal. Order follows the sale: test → build → savings → send → sign → follow up. */
+const CD_STORY = [
+  {clip: 'water', eyebrow: 'Water test', l1: 'Show them', l2: 'their water.',
+   text: 'Type the ZIP and their local water report loads on its own. Log your in-home test and it sits right on top.',
+   checks: ['Public water data, not a sales claim', 'Flags what needs treatment'],
+   link: ['/sales/in-home', 'See in-home proposals'],
+   label: 'Typing ZIP code 28409, the local water report loading at 12.3 grains per gallon, then the in-home test results landing under it'},
+  {clip: 'build', eyebrow: 'System buildout', l1: 'Build the system.', l2: 'Watch the payment move.',
+   text: 'Tap in the softener, the RO and the add-ons. The total and the monthly payment update at your lender’s rate as you go.',
+   checks: ['Your catalog, at your prices', 'Packages, add-ons and care plans built in'],
+   link: ['/sales/in-home', 'See the buildout'],
+   label: 'Adding a softener, a reverse osmosis system and a booster pump while the monthly payment climbs to $150.98'},
+  {clip: 'savings', eyebrow: 'Savings', l1: 'Close on', l2: 'the savings.',
+   text: 'Put what hard water already costs them next to owning the system. Then show how far apart the two get over 20 years.',
+   checks: ['Monthly and 20-year views', 'Shows the year it pays for itself'],
+   link: ['/sales/in-home', 'See the comparison'],
+   label: 'Spending $165 a month now next to $151 a month to own the system, then a 20-year chart reaching $19,670 in savings'},
+  {clip: 'send', eyebrow: 'Remote sales', l1: 'Not ready yet?', l2: 'Send the link.',
+   text: 'They get the whole proposal on their phone: their water, their system, their payment. You see it the moment they open it.',
+   checks: ['Quote out-of-area homes without the drive', '“Let me think about it” gets the full pitch again'],
+   link: ['/sales/remote', 'See remote proposals'],
+   label: 'Sending a proposal, the tracker turning to Opened, and the homeowner scrolling her water results and recommended system on her phone'},
+  {clip: 'close', eyebrow: 'Financing and signature', l1: 'They pick how to pay.', l2: 'Then they sign.',
+   text: 'Your lenders, card, bank, check or cash, all inside the proposal. They sign on any device and your team gets the update.',
+   checks: ['Work with the lenders you already use', 'Draw it or type it'],
+   link: ['/sales/integrations', 'See lenders and integrations'],
+   label: 'Choosing financing at $111 a month, signing the agreement, and a Deal closed update'},
+  {clip: 'follow', eyebrow: 'Follow-up', l1: 'Clear AI follows up.', l2: 'Your rep books the install.',
+   text: 'Seven days of emails and texts, written from that customer’s own deal. When they reply, Clear AI steps back and your rep takes over.',
+   checks: ['Texts, emails and calls in one thread', 'Installs sync to Google Calendar'],
+   link: ['/sales/inbox', 'See Clear AI and the inbox'],
+   label: 'Clear AI writing a follow-up, the homeowner replying, Clear AI stepping back, the sales rep answering and the install landing on the calendar'},
 ];
 
-function V2Steps() {
+/** A silent loop that loads as it gets close and plays only while it's on screen. Reduced motion keeps the poster. */
+function LoopClip({name, label}) {
   const {useRef} = React;
-  const ref = useRef(null);
   const reduced = usePrefersReducedMotion();
-  const [inView, setInView] = useState(false);
-  const [active, setActive] = useState(0);
-  const [t, setT] = useState(0);
-  const tRef = useRef(0), aRef = useRef(0);
+  const ref = useRef(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) { setInView(true); return; }
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), {threshold: 0.3});
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!inView || reduced) return;
-    let raf, last = performance.now(), acc = 0;
-    const tick = (now) => {
-      const dt = Math.min(64, now - last); last = now;
-      tRef.current += dt;
-      if (tRef.current >= STEP_DUR[aRef.current] + 700) { tRef.current = 0; aRef.current = (aRef.current + 1) % 4; setActive(aRef.current); }
-      acc += dt; if (acc >= 33) { acc = 0; setT(tRef.current); }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, reduced]);
-  const go = (i) => { aRef.current = i; tRef.current = 0; setActive(i); setT(0); };
-  const fill = reduced ? 1 : (active + Math.min(1, t / STEP_DUR[active])) / 4;
+    const v = ref.current;
+    if (!v || reduced || !window.IntersectionObserver) return;
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.preload = 'auto'; near.disconnect(); } }, {rootMargin: '600px 0px'});
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { const p = v.play(); p && p.catch(() => {}); } else v.pause(); }, {threshold: 0.35});
+    near.observe(v); seen.observe(v);
+    return () => { near.disconnect(); seen.disconnect(); v.pause(); };
+  }, [reduced]);
   return (
-    <section className="v2-sec white" id="get-started" ref={ref}>
+    <video ref={ref} className="cd-loop" poster={`/uploads/sales-loops/cd-${name}-poster.jpg`} width="1080" height="1080"
+      muted loop playsInline preload="none" aria-label={label}>
+      <source src={`/uploads/sales-loops/cd-${name}.mp4`} type="video/mp4"/>
+    </video>
+  );
+}
+
+function SalesStory() {
+  return (
+    <section className="v2-sec white cd-story" id="features">
       <div className="v2-in">
-        <div className="v2-split">
-          <V2Head eyebrow="Getting started" l1="Live in minutes." l2="First proposal same day."/>
-          <p>No implementation project, no waiting on us. Sign up, follow four quick steps, and start building, sending and closing proposals within minutes.</p>
-        </div>
-        <div className="v2-steps">
-          {STEP_UI.map((UI, i) => {
-            const on = !reduced && i === active;
-            const st = on ? t : STEP_DUR[i];          // idle cards rest on their finished state
-            return (
-              <div className={`v2-step${on ? ' on' : ''}`} key={i} onMouseEnter={() => !reduced && i !== active && go(i)} onClick={() => !reduced && go(i)}>
-                <div className="v2-step-ui"><UI t={st}/></div>
-                <div className="v2-step-body"><span className="v2-step-num">{i + 1}</span><h3>{STEP_COPY[i][0]}</h3><p>{STEP_COPY[i][1]}</p></div>
+        <V2Head center eyebrow="How it works" l1="From water test" l2="to signed install."
+          sub="At the kitchen table or three counties away, it’s the same guided proposal. Here’s what each step looks like."/>
+        <ol className="cd-story-list">
+          {CD_STORY.map((s, i) => (
+            <li className="cd-story-row reveal" key={s.clip}>
+              <div className="cd-story-copy">
+                <div className="cd-story-eyebrow"><span className="cd-story-n">{i + 1}</span>{s.eyebrow}</div>
+                <h3>{s.l1}<br/><em>{s.l2}</em></h3>
+                <p>{s.text}</p>
+                <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>
+                <a className="cd-story-link" href={s.link[0]}>{s.link[1]} <span aria-hidden="true">→</span></a>
               </div>
-            );
-          })}
+              <div className="cd-story-media"><LoopClip name={s.clip} label={s.label}/></div>
+            </li>
+          ))}
+        </ol>
+        <div className="v2-center-cta"><TrialButton cta="how_story"/></div>
+      </div>
+    </section>
+  );
+}
+
+const CD_OWNERS = [
+  {clip: 'redline', title: 'Nobody sells below your floor.', text: 'Set a red line on any product. Reps can price above it, never under it.',
+   label: 'An owner setting a $6,200 red line, a rep’s $5,900 price being refused, then $6,495 saving'},
+  {clip: 'board', title: 'A deal board that moves itself.', text: 'Cards move when customers sign and pay, and the leaderboard keeps score.',
+   label: 'A deal moving from Sent to Signed to Paid on its own, then the sales rep taking first place on the leaderboard'},
+];
+
+function OwnerClips() {
+  return (
+    <section className="v2-sec cream" id="owners">
+      <div className="v2-in">
+        <V2Head center eyebrow="For owners and managers" l1="Hold your price." l2="See every deal."/>
+        <div className="cd-duo">
+          {CD_OWNERS.map(o => (
+            <div className="cd-duo-card reveal" key={o.clip}>
+              <LoopClip name={o.clip} label={o.label}/>
+              <h3>{o.title}</h3>
+              <p>{o.text}</p>
+            </div>
+          ))}
         </div>
-        <div className="v2-strip">
-          <span>Sign up</span><span className="track"><span style={{width: `${fill * 100}%`}}/></span><span>First proposal sent — same day</span>
-          <TrialButton cta="steps" label={CTA.start} className="v2-btn light"/>
+        <p className="wi-also">
+          <strong>Also inside:</strong> AI pitch scoring, maintenance plans, rentals, offline mode, team updates, and CRM integrations with ServiceTitan, GoHighLevel, Housecall Pro, Jobber and more
+        </p>
+      </div>
+    </section>
+  );
+}
+
+const SETUP_STEPS = [
+  ['Import your catalog', 'Pick your brand and we load every system with photos and descriptions. You just set prices.'],
+  ['Choose a presentation', 'Pick a ready-made style. Your logo and colors go on it for you, or send us yours.'],
+  ['Upload your agreement', 'We map the fields for e-signature. Or start today on the ClearDeals Standard agreement.'],
+  ['Connect Stripe and financing', 'Take deposits online and add the lenders you already work with.'],
+];
+
+function SetupSection() {
+  return (
+    <section className="v2-sec white" id="get-started">
+      <div className="v2-in cd-setup">
+        <div className="cd-setup-media reveal"><LoopClip name="setup" label="Picking a brand and the catalog loading, then the presentation, agreement, payments and lenders each getting checked off"/></div>
+        <div>
+          <V2Head eyebrow="Getting started" l1="Live in minutes." l2="First proposal same day."/>
+          <ol className="cd-setup-steps">
+            {SETUP_STEPS.map(([t, d], i) => <li key={t}><span className="cd-story-n">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
+          </ol>
+          <TrialButton cta="steps" label={CTA.start}/>
         </div>
       </div>
     </section>
@@ -5116,11 +4994,11 @@ function App() {
       <>
         <V2Hero/>
         <V2Proof/>
-        <V2Ways/>
+        <SalesStory/>
+        <OwnerClips/>
         <V2Audiences/>
-        <WhatsInside/>
         <V2Compare/>
-        <V2Steps/>
+        <SetupSection/>
         <V2Integrations/>
         <V2Results/>
         <PricingTeaser/>
