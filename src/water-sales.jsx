@@ -206,7 +206,7 @@ function PrIco({kind}) {
 // "250 credits a month for proposals and ads" with an (i) that says what credits
 // buy. Opens on hover, focus or tap; Escape or tapping away closes it.
 // Mirrors the app's credit costs (treatprezi src/lib/credits.ts for documents,
-// supabase/functions/_shared/adCredits.ts for TreatLeads ads: image 4, carousel 8, selfie video ~10).
+// supabase/functions/_shared/adCredits.ts for TreatLeads ads: image 4, carousel 8, selfie video ~10, new funnel 12).
 function CreditsIncluded({credits}) {
   const [open, setOpen] = useState(false);
   const wrap = React.useRef(null);
@@ -220,7 +220,7 @@ function CreditsIncluded({credits}) {
   }, [open]);
   return (
     <>
-      <span className="pr-lead">{credits} credits</span> a month for proposals and ads
+      <span className="pr-lead">{credits} credits</span> a month for proposals, ads and funnels
       <span className="pr-info-wrap" ref={wrap} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
         <button
           type="button"
@@ -242,11 +242,12 @@ function CreditsIncluded({credits}) {
               <li><b>Agreement · 1</b> — when you generate one to close</li>
               <li><b>Install document · 1</b> — when you generate one</li>
             </ul>
-            <span className="pr-pop-head tl">TreatLeads ads</span>
+            <span className="pr-pop-head tl">TreatLeads ads and funnels</span>
             <ul>
               <li><b>Image ad · 4</b></li>
               <li><b>Carousel · 8</b></li>
               <li><b>Selfie video ad · about 10</b> — longer videos use a little more</li>
+              <li><b>New funnel · 12</b> — researched and written for your area</li>
             </ul>
             Plan credits refresh every month. Credits you buy never expire.
           </span>
@@ -433,7 +434,7 @@ function Pricing() {
 
         <div className="pr-foot reveal">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ink-muted)" strokeWidth="1.5"><circle cx="7" cy="7" r="6"/><path d="M7 5v3"/><circle cx="7" cy="9.5" r=".5" fill="var(--ink-muted)"/></svg>
-          <span>Starter includes 250 credits a month and Pro 1,000, shared by proposals and ads, starting with your free week. Need more? Packs are 50 credits for $25, or turn on auto-reload and we'll add 50 whenever you run low. Plan credits refresh monthly; pack credits never expire. Ad spend isn't a credit: you pay Facebook directly from your own ad account. Upgrade, downgrade or cancel any time.</span>
+          <span>Starter includes 250 credits a month and Pro 1,000, shared by proposals, ads and funnels, starting with your free week. Need more? Packs are 50 credits for $25, or turn on auto-reload and we'll add 50 whenever you run low. Plan credits refresh monthly; pack credits never expire. Ad spend isn't a credit: you pay Facebook directly from your own ad account. Upgrade, downgrade or cancel any time.</span>
         </div>
       </div>
     </section>
@@ -2082,6 +2083,7 @@ const PLAN_USES = [
   {key: 'images',    label: 'Image ads',        sub: '4 credits each',          per: 4,   max: 80,  step: 1, start: 10, icon: 'Image',             tl: true},
   {key: 'carousels', label: 'Carousels',        sub: '8 credits each',          per: 8,   max: 40,  step: 1, start: 3,  icon: 'GalleryHorizontal', tl: true},
   {key: 'selfies',   label: 'Selfie video ads', sub: 'About 10 credits each',   per: 10,  max: 30,  step: 1, start: 2,  icon: 'Smartphone',        tl: true},
+  {key: 'funnels',   label: 'Funnels',          sub: '12 credits each',         per: 12,  max: 20,  step: 1, start: 1,  icon: 'Filter',            tl: true},
 ];
 const PACK = {credits: 50, usd: 25};
 
@@ -2106,7 +2108,7 @@ function CreditPlanner() {
     <section className="v2-sec cream pr-plan-sec" id="credits">
       <div className="v2-in">
         <V2Head center eyebrow="Credits" l1="One pool of credits." l2="Spend it your way."
-          sub="Proposals and ads draw from the same credits. Set a typical month and see which plan fits."/>
+          sub="Proposals, ads and funnels draw from the same credits. Set a typical month and see which plan fits."/>
         <div className="pr-plan reveal">
           <div className="pr-plan-rows">
             {PLAN_USES.map(u => (
@@ -2136,7 +2138,7 @@ function CreditPlanner() {
               <span className="pr-meter-mark" style={{left: pct(250) + '%'}}><em>Starter 250</em></span>
               <span className="pr-meter-mark" style={{left: pct(1000) + '%'}}><em>Pro 1,000</em></span>
             </div>
-            <div className="pr-meter-key"><span><i className="cd"/>Proposals</span><span><i className="tl"/>Ads</span></div>
+            <div className="pr-meter-key"><span><i className="cd"/>Proposals</span><span><i className="tl"/>Ads and funnels</span></div>
             <div className="pr-plan-fit">
               <span className="pr-plan-k">Best fit</span>
               <b>{fit.name}{fit.packs > 0 && <> + {fit.packs} credit pack{fit.packs > 1 ? 's' : ''}</>}</b>
@@ -2152,9 +2154,10 @@ function CreditPlanner() {
 }
 
 const PRICING_FAQS = [
-  {q: 'Is TreatLeads extra?', a: 'No. Every ClearDeals plan comes with TreatLeads: image ads, carousels, selfie video ads, funnels and launching to Facebook and Instagram. Ads use the same credits as your proposals.'},
+  {q: 'Is TreatLeads extra?', a: 'No. Every ClearDeals plan comes with TreatLeads: image ads, carousels, selfie video ads, funnels and launching to Facebook and Instagram. Ads and funnels use the same credits as your proposals.'},
   {q: 'Who pays for the ads?', a: 'You do, straight to Facebook, from your own ad account. Your budget never passes through us and we never mark it up. You set the daily budget when you launch and can change it any time.'},
   {q: 'How many ads can I make?', a: 'An image ad uses 4 credits, a carousel 8 and a selfie video ad about 10. Starter’s 250 credits a month covers about 100 proposals, or a mix like 60 proposals and a dozen ads. Pro’s 1,000 covers four times that.'},
+  {q: 'What does a funnel cost?', a: 'A new funnel uses 12 credits. That covers researching your area’s water, writing the page and your first 10 changes in the chat. After that, a chat change is 1 credit, a new AI photo 1 or 2, and a full rewrite 3. Your own photos are free.'},
   {q: 'What if I run out of credits?', a: 'Buy a pack of 50 credits for $25, or turn on auto-reload and we’ll add 50 whenever you run low. Pack credits never expire. If you keep running out, Pro is usually cheaper.'},
   {q: `How does the free trial work?`, a: `Pick a plan and add a card at checkout. The first ${TRIAL_DAYS} days are free, with credits to try both: send a few proposals and make your first ads. Cancel before day ${TRIAL_DAYS + 1} and you’re never charged. Annual plans skip the trial and bill up front.`},
   {q: 'Do I have to use both?', a: 'No. Plenty of dealers start with proposals and open TreatLeads when they want more water tests. It’s already in your account when you do.'},
