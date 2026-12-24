@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Treat Engine — The Complete Growth System for Water Treatment Dealers</title>
-<meta name="description" content="Treat Engine is a boutique agency built exclusively for residential water treatment dealers: pre-qualified appointments (Water Leads) and in-home and remote closing with ClearDeals.">
+<title>Treat Engine | Leads, Proposals and Signatures for Water Treatment Dealers</title>
+<meta name="description" content="Software built only for water treatment dealers. TreatLeads makes your ads and books water tests. ClearDeals builds the proposal and gets it signed. First 7 days free.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -86,42 +86,82 @@
 }
 @media (prefers-reduced-motion:reduce){.hs *{transition:none !important;animation:none !important;}}
 
-/* The system */
-.h-ways{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
-.h-way{background:#fff;border:1px solid var(--cream-dark);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-card);display:flex;flex-direction:column;}
-.h-way.navy{background:var(--navy);border-color:var(--navy);}
-.h-services{padding-top:96px;}
-.h-way-media{position:relative;height:320px;overflow:hidden;background:var(--cream-mid);}
-.h-reel{display:flex;align-items:center;}
-.h-reel-track{display:flex;gap:16px;padding-left:16px;width:max-content;animation:h-reel 28s linear infinite;}
-.h-reel:hover .h-reel-track{animation-play-state:paused;}
-.h-reel-track img{display:block;width:192px;height:240px;object-fit:cover;border-radius:12px;box-shadow:0 12px 28px -8px rgba(28,24,20,.28);}
-@keyframes h-reel{from{transform:translateX(0);}to{transform:translateX(-50%);}}
-.h-reel-tag{position:absolute;left:16px;bottom:14px;background:rgba(15,27,51,.78);color:#fff;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:600;letter-spacing:.06em;}
-.h-photo img{display:block;width:100%;height:100%;object-fit:cover;}
-.h-photo .h-reel-tag{z-index:1;}
-@media (prefers-reduced-motion:reduce){.h-reel-track{animation:none;}}
-.h-way-body{padding:32px 36px 36px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;flex:1;}
-.h-way-body h3{font-size:30px;font-weight:600;line-height:1.2;color:var(--ink);}
-.h-way.navy .h-way-body h3{color:#fff;}
-.h-way-body>p{font-size:15.5px;line-height:1.6;color:var(--ink-muted);}
-.h-way.navy .h-way-body>p{color:rgba(255,255,255,.75);}
-.h-way-body .v2-checks{width:100%;}
-.h-way-cta{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:2px;}
-.h-way-cta span{font-size:13.5px;color:var(--ink-muted);}
-.h-way.navy .h-way-cta span{color:rgba(255,255,255,.7);}
+main h2,main h3{text-wrap:balance;} main p{text-wrap:pretty;}
+/* Sarah's story: a line down the middle that fills as you scroll (--p, set at the bottom of the page) */
+.st{overflow:hidden;}
+.st-track{position:relative;}
+.st-line{position:absolute;left:50%;top:0;bottom:300px;width:3px;margin-left:-1.5px;background:var(--cream-dark);border-radius:3px;}
+.st-line i{position:absolute;inset:0;background:linear-gradient(180deg,#8b5cf6 0%,#8b5cf6 44%,var(--blue) 56%,var(--blue) 90%,var(--green) 100%);border-radius:3px;clip-path:inset(0 0 calc(100% - var(--p,1)*100%) 0);}
+.st-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:var(--white);padding:34px 0 30px;}
+.st-head img{height:58px;width:auto;}
+.st-head h2{font-size:clamp(32px,3.6vw,46px);font-weight:600;letter-spacing:-.02em;line-height:1.1;}
+.st-head p{font-size:17px;color:var(--ink-muted);max-width:480px;}
+.st-list{list-style:none;padding:56px 0 72px;display:grid;gap:88px;}
+.st-step{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);align-items:center;}
+.st-step>*{grid-row:1;}
+.st-copy{grid-column:1;justify-self:end;max-width:400px;}
+.st-dot{grid-column:2;justify-self:center;width:19px;height:19px;border-radius:50%;background:var(--white);border:3px solid var(--cream-dark);transition:background .3s,border-color .3s,box-shadow .3s;}
+.st-media{grid-column:3;max-width:500px;width:100%;}
+.st-step:nth-child(even) .st-copy{grid-column:3;justify-self:start;}
+.st-step:nth-child(even) .st-media{grid-column:1;justify-self:end;}
+.st-loop{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:24px;background:#fff;}
+.st-when{display:inline-block;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:99px;}
+.st-step.tl .st-when{color:#6d28d9;background:#f3eeff;} .st-step.cd .st-when{color:var(--blue-dark);background:var(--blue-light);}
+.st-step.tl.on .st-dot{background:#8b5cf6;border-color:#8b5cf6;box-shadow:0 0 0 7px rgba(139,92,246,.18);}
+.st-step.cd.on .st-dot{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 7px rgba(59,130,246,.18);}
+.st-copy h3{margin:16px 0 12px;font-size:clamp(28px,3vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.12;}
+.st-copy h3 em{display:block;color:var(--navy);}
+.st-copy p{font-size:17px;line-height:1.6;color:var(--ink-mid);margin-bottom:14px;}
+.st-step.tl .v2-link{color:#6d28d9;} .st-copy .v2-link{font-size:15px;}
+.st-end{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;background:var(--white);padding-top:10px;}
+.st-tanks{position:relative;width:min(460px,88vw);aspect-ratio:1028/968;}
+.st-tanks img{position:absolute;inset:0;width:100%;height:100%;}
+.st-tanks{margin-left:min(-190px * .5,0px);}
+.st-tanks .c{clip-path:inset(100% 0 0 0);transition:clip-path 1.5s cubic-bezier(.65,0,.2,1) .25s;}
+.st-end.on .c{clip-path:inset(0);}
+.st-tag{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff;font-weight:600;font-size:16px;border-radius:99px;padding:10px 20px 10px 14px;opacity:0;transform:scale(.9);transition:opacity .35s 1.3s,transform .5s cubic-bezier(.16,1,.3,1) 1.3s;}
+.st-tag svg{width:19px;} .st-end.on .st-tag{opacity:1;transform:none;}
+.st-end h2{font-size:clamp(34px,4vw,52px);font-weight:600;letter-spacing:-.02em;line-height:1.1;}
+.st-end h2 em,.st-head h2 em{color:var(--navy);}
+.st-note{font-size:13px;color:var(--ink-muted);}
 
-/* About */
-.h-about{display:grid;grid-template-columns:470px minmax(0,1fr);gap:96px;align-items:start;margin-bottom:56px;}
-.h-about .v2-head{margin-bottom:0;}
-.h-about-copy{display:flex;flex-direction:column;gap:18px;}
-.h-about-copy h3{font-size:30px;font-weight:600;line-height:1.27;color:var(--ink);}
-.h-about-copy p{font-size:17px;line-height:1.65;color:var(--ink-muted);}
-.h-values{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
-.h-value{background:#fff;border:1px solid var(--cream-dark);border-radius:20px;padding:26px 26px 28px;display:flex;flex-direction:column;gap:12px;}
-.h-value i{display:block;width:36px;height:4px;border-radius:4px;}
-.h-value h4{font-size:21px;font-weight:600;line-height:1.3;color:var(--ink);}
-.h-value p{font-size:14.5px;line-height:1.6;color:var(--ink-muted);}
+/* Treat AI */
+.tl-ai{background:linear-gradient(90deg,hsl(262,83%,58%),hsl(293,69%,49%));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap;padding:.08em .1em .12em;margin:0 -.1em;}
+.ai{background:radial-gradient(900px 520px at 50% 0,#33246b 0%,rgba(51,36,107,0) 70%),var(--navy-deep);}
+.ai .tl-ai{background-image:linear-gradient(90deg,#b79cff,#f08cf5);}
+@media (forced-colors:active){.tl-ai{background:none;-webkit-text-fill-color:currentColor;}}
+.ai-two{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1000px;margin:0 auto;}
+.ai-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:14px;color:#fff;}
+.ai-card .st-loop{border-radius:18px;}
+.ai-card>div{padding:24px 16px 16px;}
+.ai-card h3{font-size:27px;font-weight:600;margin-bottom:10px;}
+.ai-card p{font-size:16px;line-height:1.6;color:rgba(255,255,255,.76);margin-bottom:14px;}
+.ai-card a,.ai-more a{font-size:15px;font-weight:600;color:#cbb8ff;} .ai-card a:hover,.ai-more a:hover{text-decoration:underline;}
+.ai-more{text-align:center;margin-top:36px;color:rgba(255,255,255,.76);font-size:16px;}
+
+/* One price */
+.op{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--cream-dark);border-radius:26px;overflow:hidden;background:#fff;max-width:1000px;margin:0 auto;box-shadow:var(--shadow-float);}
+.op-col{padding:40px 44px 42px;} .op-col.tl{background:linear-gradient(180deg,#f5f0ff,#fff);} .op-col.cd{background:linear-gradient(180deg,#eaf3ff,#fff);border-left:1px solid var(--cream-dark);}
+.op-col img{display:block;height:54px;width:auto;margin-bottom:18px;}
+.op-col b{font-family:'Playfair Display',serif;font-size:28px;font-weight:600;}
+.op-col ul{list-style:none;display:grid;gap:11px;margin-top:18px;}
+.op-col li{position:relative;padding-left:28px;font-size:16px;line-height:1.5;color:var(--ink-mid);}
+.op-col li::before{content:"✓";position:absolute;left:0;top:0;font-weight:700;color:var(--blue-dark);} .op-col.tl li::before{color:#7c3aed;}
+.op-plus{position:absolute;left:50%;top:128px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--ink);color:#fff;font-size:25px;line-height:44px;text-align:center;z-index:1;}
+.op-price{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto;gap:36px;align-items:center;padding:30px 44px;border-top:1px solid var(--cream-dark);background:var(--cream);}
+.op-price span{font-weight:600;font-size:15px;color:var(--ink-muted);} .op-price p{line-height:1.2;color:var(--ink-muted);} .op-price p b{font-size:40px;font-weight:700;letter-spacing:-.03em;color:var(--ink);} .op-price small{font-size:14px;color:var(--ink-muted);}
+.op-go{display:flex;flex-direction:column;gap:12px;align-items:center;}
+.op-fine{text-align:center;font-size:14px;color:var(--ink-muted);margin-top:22px;}
+
+/* Closing card with the team (same as /sales and /ads) */
+.v2-final-card{grid-template-columns:minmax(0,1fr) minmax(0,480px) !important;padding-block:56px !important;}
+.v2-final-card .v2-checks{margin-top:26px;}
+.v2-final-go{display:flex;flex-direction:column;gap:14px;text-align:center;}
+.v2-final-go .v2-btn{position:relative;font-size:20px;padding:26px 32px;border-radius:14px;box-shadow:0 18px 40px -10px rgba(59,130,246,.65);}
+.v2-final-go span{font-size:14px;color:rgba(255,255,255,.7);}
+.v2-final-team{position:relative;margin-bottom:-26px;}
+.v2-final-team::before{content:"";position:absolute;inset:4% -6% 0;background:radial-gradient(closest-side,rgba(96,150,255,.55),rgba(96,150,255,0));}
+.v2-final-team img{position:relative;display:block;width:100%;height:auto;}
 
 /* Dealer results */
 .h-vids{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
@@ -150,11 +190,7 @@
 .h-post-body p{font-size:14.5px;line-height:1.6;color:var(--ink-muted);}
 .h-post-body .v2-link{margin-top:auto;}
 
-@media (max-width:1180px){
-}
 @media (max-width:1024px){
-  .h-about{grid-template-columns:1fr;gap:28px;}
-  .h-values,.h-vids{grid-template-columns:1fr 1fr;}
 }
 @media (max-width:768px){
   .h-hero{padding:96px 0 0;}
@@ -162,19 +198,6 @@
   .h-hero h1{font-size:40px;}
   .h-hero-sub{font-size:16.5px;}
   .h-hero-ctas{width:100%;} .h-hero-ctas .v2-btn{width:100%;}
-  .h-ways,.h-values,.h-vids,.h-posts{grid-template-columns:1fr;gap:16px;}
-  .h-way.navy{order:2;}
-  .h-way-media{height:240px;}
-  .h-reel-track img{width:152px;height:190px;}
-  .h-services{padding-top:56px;}
-  .h-way-body{padding:26px 22px 28px;}
-  .h-way-body h3{font-size:26px;}
-  .h-way-cta{flex-direction:column;align-items:stretch;width:100%;gap:12px;text-align:center;}
-  .h-way-cta .v2-btn{width:100%;}
-  .h-way.navy .h-way-cta .v2-btn{width:auto;align-self:flex-start;}
-  .h-about-copy h3{font-size:26px;}
-  .h-about-copy p{font-size:16px;}
-  .h-value h4{font-size:20px;}
   .h-vid-frame{height:200px;}
   .h-clients{padding:48px 20px 56px;}
   .h-clients p{margin-bottom:26px;}
@@ -182,6 +205,35 @@
   .h-res-more{margin-top:16px;}
   .h-res-more .v2-btn{width:100%;}
 }
+.h-clients-top{padding:52px 32px 56px;border-top:1px solid var(--cream-dark);}
+.h-clients-top p{margin-bottom:28px;}
+@media (max-width:1024px){
+  .st-step{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);}
+  .v2-final-card{grid-template-columns:minmax(0,1fr) !important;} .v2-final-team{width:100%;max-width:480px;margin-inline:auto;}
+}
+@media (max-width:768px){
+  .ai-two{gap:16px;} .ai-card{border-radius:22px;padding:10px;}
+  .op{grid-template-columns:1fr;} .op-col{padding:30px 24px;} .op-col.cd{border-left:0;border-top:1px solid var(--cream-dark);padding-top:42px;}
+  .op-plus{display:none;}
+  .op-price{grid-template-columns:1fr 1fr;gap:22px 14px;padding:26px 24px;} .op-go{grid-column:1/-1;} .op-go .v2-btn{width:100%;}
+  .v2-final-card{padding-block:40px 32px !important;} .v2-final-go .v2-btn{font-size:18px;padding:22px 24px;}
+}
+@media (max-width:640px){
+  /* phones: the line runs down the left, words above the clip */
+  .st-line{left:9px;margin-left:0;}
+  .st-head{margin-left:-20px;padding-left:20px;} .st-head p{font-size:16px;}
+  .st-list{gap:60px;padding:36px 0 52px;}
+  .st-step{grid-template-columns:21px minmax(0,1fr);column-gap:16px;align-items:start;row-gap:20px;}
+  .st-step .st-copy,.st-step:nth-child(even) .st-copy{grid-column:2;grid-row:1;justify-self:start;max-width:none;}
+  .st-step .st-media,.st-step:nth-child(even) .st-media{grid-column:2;grid-row:2;justify-self:stretch;max-width:none;}
+  .st-dot{grid-column:1;grid-row:1;margin-top:7px;} .st-loop{border-radius:18px;}
+  .st-end{margin-left:-20px;padding-left:20px;} .st-end .v2-btn{width:100%;}
+}
+@media (min-width:641px) and (max-width:768px){.st-step{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);}.st-list{gap:64px;}.st-copy h3{font-size:26px;}.st-copy p{font-size:16px;}}
+@media (prefers-reduced-motion:reduce){.st-tanks .c,.st-tag,.st-dot{transition:none;}}
+@media (max-width:1024px){.h-vids{grid-template-columns:1fr 1fr;}}
+@media (max-width:768px){.h-posts{grid-template-columns:minmax(0,1fr);gap:16px;}}
+@media (max-width:640px){.h-vids{grid-template-columns:minmax(0,1fr);gap:16px;}.h-vid-frame{height:340px;}.ai-two{grid-template-columns:minmax(0,1fr);}.st-tanks{margin-left:0;}}
 @media (min-width:769px){ .h-res-more{display:none;} }
 @media (max-width:768px){ .h-res-head>.v2-btn{display:none;} }
 </style>
@@ -284,103 +336,8 @@ gtag('config', 'AW-16631843401');
   })();
   </script>
 
-  <div class="v2-ticker" aria-hidden="true">
-    <div class="v2-ticker-track" id="ticker"></div>
-  </div>
-
-
-  <section class="v2-sec white h-services" id="services">
-    <div class="v2-in">
-      <div class="h-ways">
-        <article class="h-way reveal">
-          <div class="h-way-media h-reel" aria-label="A few of the Facebook and Instagram ads we run for dealers">
-            <div class="h-reel-track">
-              <img src="/uploads/home-ad-1.webp" alt="Water treatment ad: drink, shower and cook with toxin-free water" width="432" height="540">
-              <img src="/uploads/home-ad-2.webp" alt="Water treatment ad: upgrade to premium water quality" width="432" height="540">
-              <img src="/uploads/home-ad-3.webp" alt="Water treatment ad: premium water from every tap" width="432" height="540">
-              <img src="/uploads/home-ad-5.webp" alt="Water treatment ad: schedule a free water test" width="432" height="540">
-              <img src="/uploads/home-ad-1.webp" alt="" aria-hidden="true" width="432" height="540">
-              <img src="/uploads/home-ad-2.webp" alt="" aria-hidden="true" width="432" height="540">
-              <img src="/uploads/home-ad-3.webp" alt="" aria-hidden="true" width="432" height="540">
-              <img src="/uploads/home-ad-5.webp" alt="" aria-hidden="true" width="432" height="540">
-            </div>
-            <span class="h-reel-tag">Facebook · Instagram · Google</span>
-          </div>
-          <div class="h-way-body">
-            <span class="v2-pill">Stage 01 · TreatLeads</span>
-            <h3>We fill your calendar — you show up and close.</h3>
-            <p>Pre-qualified appointments with homeowners who are ready to buy — delivered to your calendar every week.</p>
-            <ul class="v2-checks">
-              <li class="v2-check"><i>✓</i>Facebook &amp; Google campaigns built for water treatment</li>
-              <li class="v2-check"><i>✓</i>Pre-qualified and appointment-set before they reach you</li>
-              <li class="v2-check"><i>✓</i>Done-for-you creative — scripts, video, image ads</li>
-              <li class="v2-check"><i>✓</i>Live reporting on cost per lead and cost per install</li>
-            </ul>
-            <div class="h-way-cta">
-              <a class="v2-btn primary" href="/ads">See TreatLeads →</a>
-              <span>Free 30-minute strategy call</span>
-            </div>
-          </div>
-        </article>
-        <article class="h-way navy reveal">
-          <div class="h-way-media h-photo">
-            <span class="h-reel-tag">Kitchen table · Remote link</span>
-            <img src="/uploads/cleardeals-in-use.webp" alt="A water treatment technician walking a homeowner through a ClearDeals proposal on a tablet at the kitchen table" width="1160" height="767" loading="lazy">
-          </div>
-          <div class="h-way-body">
-            <span class="v2-pill onnavy">Stage 02 · ClearDeals</span>
-            <h3>Close in the home — or from anywhere.</h3>
-            <p>One proposal your team can present, quote, and sign at the kitchen table — or send as a link the homeowner opens from their couch.</p>
-            <ul class="v2-checks dark">
-              <li class="v2-check"><i>✓</i>Branded proposals with the water test, system and price — built in minutes</li>
-              <li class="v2-check"><i>✓</i>Remote close: build it from the office and send one link to review and sign</li>
-              <li class="v2-check"><i>✓</i>E-signatures, financing, and deposits — in person or online</li>
-              <li class="v2-check"><i>✓</i>Dealer-controlled pricing floors protect your margins</li>
-            </ul>
-            <div class="h-way-cta">
-              <a class="v2-btn light" href="/api/checkout?cta=home&amp;from=/home">Try ClearDeals Free →</a>
-              <span>$0 today · Cancel anytime</span>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="v2-sec cream">
-    <div class="v2-in">
-      <div class="h-about reveal">
-        <div class="v2-head">
-          <div class="eyebrow">About Treat Engine</div>
-          <h2>One industry.<br><em>Two services. Zero generalists.</em></h2>
-        </div>
-        <div class="h-about-copy">
-          <h3>We only work with water treatment dealers.</h3>
-          <p>That's not a marketing line — it's a business decision. By focusing on a single industry, we've built playbooks, creative frameworks, and sales systems that a generalist agency simply can't match. We know the buyer, the product, the seasonality, and the competition. That knowledge compounds into results.</p>
-          <p>Treat Engine was built because water treatment dealers deserved better than recycled home services templates and agencies who needed 90 days just to understand the product.</p>
-        </div>
-      </div>
-      <div class="h-values">
-        <div class="h-value reveal"><i style="background:var(--navy)"></i><h4>One industry, only</h4><p>We work exclusively with water treatment dealers. No learning curve, no generalist guesswork.</p></div>
-        <div class="h-value reveal"><i style="background:var(--blue)"></i><h4>Boutique by design</h4><p>Small team, deep expertise, personal relationships. Your account isn't handed to a junior coordinator.</p></div>
-        <div class="h-value reveal"><i style="background:var(--green)"></i><h4>Month-to-month</h4><p>No long-term contracts on any service. We earn your business every single month.</p></div>
-        <div class="h-value reveal"><i style="background:var(--amber)"></i><h4>Dealer-first, always</h4><p>Your data, your brand, your customers. We build the engine; you own the results.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="v2-sec white">
-    <div class="v2-in">
-      <div class="v2-head center reveal">
-        <div class="eyebrow">Dealer results</div>
-        <h2>From the dealers<br><em>themselves.</em></h2>
-      </div>
-      <div class="h-vids" id="vids"></div>
-    </div>
-  </section>
-
-  <section class="h-clients">
-    <p>Clients we've worked with</p>
+  <section class="h-clients h-clients-top">
+    <p>Water treatment dealers we’ve worked with</p>
     <div class="v2-logos">
       <img src="uploads/kinetico-sw-idaho.png" alt="Kinetico of SW Idaho" loading="lazy">
       <img src="uploads/watersurgeon.webp" alt="Watersurgeon" loading="lazy">
@@ -395,15 +352,99 @@ gtag('config', 'AW-16631843401');
     </div>
   </section>
 
+  <!-- One homeowner from ad to install. The line down the middle fills as you scroll; the loops all star the same Sarah. -->
+  <section class="v2-sec white st" id="services">
+    <div class="v2-in">
+      <div class="v2-head center reveal"><div class="eyebrow">How it works</div><h2>Meet Sarah.<br><em>Your next install.</em></h2><p>She has hard water and a phone. Here’s how she goes from scrolling Facebook on Tuesday to signing with you on Wednesday.</p></div>
+      <div class="st-track" id="st">
+        <div class="st-line" aria-hidden="true"><i></i></div>
+      <div class="st-head tl reveal"><img src="/uploads/treatleads-logo.png" alt="TreatLeads" width="378" height="137" loading="lazy"><h2>Get the leads.<br><em>Book the water tests.</em></h2><p>Your ads, your page and your calendar, all working together.</p></div>
+        <ol class="st-list">
+        <li class="st-step tl">
+          <div class="st-copy reveal"><span class="st-when">Monday</span><h3>Pick a system. <em>Get three ads.</em></h3><p>Choose what you want to sell and the offer. Treat AI designs the ads with your logo and your systems. Pick your favorites and launch.</p><a class="v2-link" href="/ads/images">See the ads →</a></div>
+          <i class="st-dot" aria-hidden="true"></i>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-create-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Picking a whole-home softener and an offer, then choosing favorites from three finished ads"><source src="/uploads/treatleads/how-create.mp4" type="video/mp4"></video></div>
+        </li>
+        <li class="st-step tl">
+          <div class="st-copy reveal"><span class="st-when">Tuesday night</span><h3>Sarah taps your ad. <em>Now you have her number.</em></h3><p>It opens a page about the water in her town, not your generic home page. She fills in her name and phone, and the lead is yours.</p><a class="v2-link" href="/ads/funnels">See the pages →</a></div>
+          <i class="st-dot" aria-hidden="true"></i>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-optin-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="A homeowner named Sarah Mitchell filling in her name and phone number, then arriving as a new lead"><source src="/uploads/treatleads/how-optin.mp4" type="video/mp4"></video></div>
+        </li>
+        <li class="st-step tl">
+          <div class="st-copy reveal"><span class="st-when">Two minutes later</span><h3>She picks a time. <em>It lands on your calendar.</em></h3><p>Wednesday at 9:00 AM. No phone tag, no typing her into another app. Her details are already in ClearDeals.</p><a class="v2-link" href="/ads/launch">See how ads go live →</a></div>
+          <i class="st-dot" aria-hidden="true"></i>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-book-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Picking a day and time for a free water test, then the booked visit and the new lead"><source src="/uploads/treatleads/how-book.mp4" type="video/mp4"></video></div>
+        </li>
+        </ol>
+      <div class="st-head cd reveal"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="350" height="143" loading="lazy"><h2>Run the visit.<br><em>Leave with a signature.</em></h2><p>Water test, proposal, financing and agreement on one tablet.</p></div>
+        <ol class="st-list">
+        <li class="st-step cd">
+          <div class="st-copy reveal"><span class="st-when">Wednesday, 9:00 AM</span><h3>Show her <em>what’s in her water.</em></h3><p>Her local water report is already loaded. Test at the sink, and your numbers sit right on top of it.</p><a class="v2-link" href="/sales/in-home">See the in-home visit →</a></div>
+          <i class="st-dot" aria-hidden="true"></i>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-water-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="A local water report loading from a ZIP code, with the in-home test results added on top"><source src="/uploads/sales-loops/cd-water.mp4" type="video/mp4"></video></div>
+        </li>
+        <li class="st-step cd">
+          <div class="st-copy reveal"><span class="st-when">9:40 AM</span><h3>Give her options. <em>She picks the bigger one.</em></h3><p>Two systems, side by side, with the monthly payment on each. She taps the one she wants. No math on the back of a brochure.</p><a class="v2-link" href="/sales/in-home">See proposals →</a></div>
+          <i class="st-dot" aria-hidden="true"></i>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-options-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Comparing two system options by monthly payment, then Sarah choosing Option B"><source src="/uploads/sales-loops/cd-options.mp4" type="video/mp4"></video></div>
+        </li>
+        <li class="st-step cd">
+          <div class="st-copy reveal"><span class="st-when">10:15 AM</span><h3>She signs <em>before you leave.</em></h3><p>Financing, card, bank, check or cash. She picks how to pay, signs on your tablet, and the office knows right away.</p><a class="v2-link" href="/sales/integrations">See financing and payments →</a></div>
+          <i class="st-dot" aria-hidden="true"></i>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-close-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Choosing financing, signing the agreement and the deal closing"><source src="/uploads/sales-loops/cd-close.mp4" type="video/mp4"></video></div>
+        </li>
+        </ol>
+        <div class="st-end" id="stEnd">
+          <div class="st-tanks" role="img" aria-label="A water softener system turning from a pencil drawing into the real thing">
+            <img src="/uploads/home-hero/sketch-right.webp" width="1028" height="968" alt="" loading="lazy"><img class="c" src="/uploads/home-hero/tanks-color.webp" width="1028" height="968" alt="" loading="lazy">
+          </div>
+          <span class="st-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>Installed</span>
+          <h2>Sarah gets great water.<br><em>You get the job.</em></h2>
+          <a class="v2-btn primary" href="/api/checkout?plan=starter&amp;cta=home_story&amp;from=%2F">Try It Free →</a>
+          <p class="st-note">Sarah is an example customer. Your timeline depends on your market and your team.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-sec ai">
+    <div class="v2-in">
+      <div class="v2-head center dark reveal"><h2><span class="tl-ai">Treat AI</span> does the busywork.<br><em>You do the installs.</em></h2><p>It works in both, all day, so you don’t have to hire for it or stay up late doing it yourself.</p></div>
+      <div class="ai-two">
+        <article class="ai-card reveal"><video class="st-loop" poster="/uploads/treatleads/how-team-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Treat AI checking off five jobs, copywriter, designer, video editor, page builder and media buyer, then a booked water test"><source src="/uploads/treatleads/how-team.mp4" type="video/mp4"></video><div><h3>Before the visit</h3><p>Writes the ads, designs them, cuts your selfie videos, builds the page and sets up the campaign. You say yes.</p><a href="/ads">See it in TreatLeads →</a></div></article>
+        <article class="ai-card reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-follow-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Treat AI following up with a homeowner, stepping back when he replies, and the install landing on the calendar"><source src="/uploads/sales-loops/cd-follow.mp4" type="video/mp4"></video><div><h3>After the visit</h3><p>Didn’t sign? It follows up by text and email for seven days, from their own proposal. When they answer, your rep takes over.</p><a href="/sales/inbox">See it in ClearDeals →</a></div></article>
+      </div>
+      <p class="ai-more reveal">Already use ChatGPT, Claude or Grok? <a href="/sales/ai">Ask them about your deals too →</a></p>
+    </div>
+  </section>
+
+  <section class="v2-sec cream">
+    <div class="v2-in">
+      <div class="v2-head center reveal"><div class="eyebrow">Dealer results</div><h2>Don’t take our word for it.<br><em>Ask these dealers.</em></h2></div>
+      <div class="h-vids" id="vids"></div>
+    </div>
+  </section>
+
   <section class="v2-sec white">
     <div class="v2-in">
-      <div class="h-res-head reveal">
-        <div class="v2-head">
-          <div class="eyebrow">Resources</div>
-          <h2>Insights from the<br><em>field.</em></h2>
+      <div class="v2-head center reveal"><div class="eyebrow">Pricing</div><h2>Two products.<br><em>One price.</em></h2><p>Every plan comes with both. Use one today and the other when you’re ready.</p></div>
+      <div class="op reveal">
+        <div class="op-col tl"><img src="/uploads/treatleads-logo.png" alt="TreatLeads" width="378" height="137" loading="lazy"><b>Fills your calendar</b><ul><li>Image ads, carousels and selfie video ads</li><li>Pages that book free water tests</li><li>Launch to Facebook and Instagram</li><li>No markup on your ad spend</li></ul></div>
+        <span class="op-plus" aria-hidden="true">+</span>
+        <div class="op-col cd"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="350" height="143" loading="lazy"><b>Closes the job</b><ul><li>Proposals with their water and your prices</li><li>Financing, signatures and payments</li><li>Send it by link when they need to think</li><li>Texts, calendar and deal board for the team</li></ul></div>
+        <div class="op-price">
+          <div><span>Starter</span><p><b>$97</b>/mo</p><small>1 office, up to 5 users</small></div>
+          <div><span>Pro</span><p><b>$299</b>/mo</p><small>Unlimited offices and users</small></div>
+          <div class="op-go"><a class="v2-btn primary" href="/api/checkout?plan=starter&amp;cta=home_price&amp;from=%2F">Try It Free →</a><a class="v2-link" href="/pricing">Compare plans →</a></div>
         </div>
-        <a class="v2-btn ghost" href="/blog">View all posts →</a>
       </div>
+      <p class="op-fine">First 7 days free. Month to month, cancel anytime. Ad spend is separate and goes straight to Facebook.</p>
+    </div>
+  </section>
+
+  <section class="v2-sec cream h-blog">
+    <div class="v2-in">
+      <div class="h-res-head reveal"><div class="v2-head"><h2>From the <em>blog.</em></h2></div><a class="v2-btn ghost" href="/blog">View all posts →</a></div>
       <div class="h-posts">
         <a class="h-post reveal" href="/blog/cleardeals-november-2026-chatgpt-claude-grok">
           <img src="/uploads/whats-new-november-2026-blog-hero-1920x1080.jpg" alt="" loading="lazy">
@@ -440,16 +481,18 @@ gtag('config', 'AW-16631843401');
   <section class="v2-final">
     <div class="v2-final-card reveal">
       <div>
-        <div class="eyebrow dark">One system, two services</div>
-        <h2>Ready to run <em>the full system?</em></h2>
-        <p class="lede">Explore the two services that make up the Treat Engine system. Start with the one that fits where you are today — or run the full stack from day one.</p>
-        <div class="v2-final-ctas"><a class="v2-btn primary" href="#services">See both services →</a></div>
-      </div>
-      <div class="v2-final-panel">
+        <h2>Your next install <em>is scrolling right now.</em></h2>
+        <p class="lede">Make your first ad today. Have a proposal ready for the first water test.</p>
         <ul class="v2-checks dark">
-          <li class="v2-check"><i>✓</i>No pitch deck, no pressure</li>
-          <li class="v2-check"><i>✓</i>30 minutes, straight answers</li>
+          <li class="v2-check"><i>✓</i>TreatLeads and ClearDeals, both included</li>
+          <li class="v2-check"><i>✓</i>Built only for water treatment dealers</li>
+          <li class="v2-check"><i>✓</i>Month to month, cancel anytime</li>
         </ul>
+      </div>
+      <div class="v2-final-go">
+        <div class="v2-final-team"><img src="/uploads/team/dealer-team.webp" width="1200" height="730" loading="lazy" decoding="async" alt="A water treatment company’s sales manager, owner and sales rep standing in front of water softeners"></div>
+        <a class="v2-btn primary" href="/api/checkout?plan=starter&amp;cta=home_final&amp;from=%2F">Try It Free →</a>
+        <span>First 7 days free · Then from $97/mo</span>
       </div>
     </div>
   </section>
@@ -460,9 +503,9 @@ gtag('config', 'AW-16631843401');
     <div class="footer-top">
       <div class="footer-brand">
         <img src="/treat-engine-logo-white.png" alt="Treat Engine">
-        <p>Sales &amp; marketing growth engine for residential water treatment dealers.</p>
+        <p>Software for water treatment dealers. Get the leads, close the jobs.</p>
       </div>
-      <div class="footer-col"><h4>Services</h4><a href="/ads">TreatLeads</a><a href="/sales">ClearDeals</a></div>
+      <div class="footer-col"><h4>Products</h4><a href="/ads">TreatLeads</a><a href="/sales">ClearDeals</a></div>
       <div class="footer-col"><h4>Resources</h4><a href="/blog">Blog</a><a href="/roi-calculator">Lead Gen ROI Calculator</a></div>
       <div class="footer-col"><h4>Contact</h4><a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a><a href="tel:+16173156471">+1 (617) 315-6471</a></div>
     </div>
@@ -476,8 +519,6 @@ gtag('config', 'AW-16631843401');
 
 <script>
 (function(){
-  var items=['TreatLeads','Done-for-you ads','Pre-qualified appointments','Appointment setting','ClearDeals','E-signatures','In-home & remote proposals','Integrated financing','Real-time analytics'];
-  document.getElementById('ticker').innerHTML=items.concat(items).map(function(t){return '<span class="v2-ticker-item">'+t+'</span>';}).join('');
   var vids=[
     {id:'962w9l5cvf',name:'Kinetico Water of SW ID',role:'Meridian, ID'},
     {id:'ro32wp7l3l',name:'Select Source Water',role:'Riverside, CA'},
@@ -488,6 +529,24 @@ gtag('config', 'AW-16631843401');
     return '<div class="h-vid reveal"><div class="h-vid-frame"><div class="v2-wistia"><wistia-player media-id="'+t.id+'" player-color="1a2744" style="background-image:url(https://fast.wistia.com/embed/medias/'+t.id+'/swatch)"></wistia-player></div></div>'+
       '<div class="h-vid-meta"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span><b>'+t.name+'</b><span>'+t.role+'</span></div></div>';
   }).join('');
+})();
+</script>
+<script>
+/* Story: loops load near the screen and play only on it; the line fills to the middle of the screen. */
+(function(){
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches, IO=window.IntersectionObserver;
+  var track=document.getElementById('st'),line=track.querySelector('.st-line'),end=document.getElementById('stEnd'),dots=[].slice.call(track.querySelectorAll('.st-dot'));
+  if(still||!IO){end.classList.add('on');dots.forEach(function(d){d.parentNode.classList.add('on');});return;}
+  var near=new IO(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.preload='auto';near.unobserve(e.target);}});},{rootMargin:'600px 0px'});
+  var seen=new IO(function(es){es.forEach(function(e){if(e.isIntersecting){var p=e.target.play();p&&p.catch(function(){});}else e.target.pause();});},{threshold:.35});
+  document.querySelectorAll('.st-loop').forEach(function(v){near.observe(v);seen.observe(v);});
+  new IO(function(es,o){if(es[0].isIntersecting){end.classList.add('on');o.disconnect();}},{threshold:.35}).observe(end);
+  var due=false;
+  function fill(){due=false;var y=innerHeight*.55,r=line.getBoundingClientRect();
+    line.style.setProperty('--p',Math.max(0,Math.min(1,(y-r.top)/r.height)));
+    dots.forEach(function(d){d.parentNode.classList.toggle('on',d.getBoundingClientRect().top<y);});}
+  function ask(){if(!due){due=true;requestAnimationFrame(fill);}}
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);fill();
 })();
 </script>
 <script src="https://fast.wistia.com/player.js" async></script>
