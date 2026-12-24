@@ -116,11 +116,16 @@ const Soon = ({children = 'Coming soon'}) => <i className="cd-soon">{children}</
 
 const Ck = ({children}) => <li className="v2-check"><i>✓</i><span>{children}</span></li>;
 
+/** "Treat AI" wears its app gradient in headlines (h1, h2, step titles). Body text and buttons stay plain. */
+const ai = (t) => (typeof t === 'string' && t.includes('Treat AI')
+  ? t.split('Treat AI').flatMap((x, i) => (i ? [<span className="tl-ai" key={i}>Treat AI</span>, x] : [x]))
+  : t);
+
 function V2Head({eyebrow, l1, l2, sub, center}) {
   return (
     <div className={`v2-head${center ? ' center' : ''}`}>
       <div className="eyebrow">{eyebrow}</div>
-      <h2>{l1}{l2 && <><br/><em>{l2}</em></>}</h2>
+      <h2>{ai(l1)}{l2 && <><br/><em>{ai(l2)}</em></>}</h2>
       {sub && <p>{sub}</p>}
     </div>
   );
@@ -298,7 +303,7 @@ function PageHero({icon, eyebrow, h1, em, sub, media, badge, stacked, cta}) {
     <header className={`cd-hero${media ? '' : ' no-media'}${stacked ? ' stacked' : ''}`}>
       <div className="cd-hero-copy">
         <span className="cd-eyebrow"><Ic n={icon} size={15}/>{eyebrow}{badge && <Soon>{badge}</Soon>}</span>
-        <h1>{h1}<br/><em>{em}</em></h1>
+        <h1>{ai(h1)}<br/><em>{ai(em)}</em></h1>
         <p>{sub}</p>
         <div className="v2-hero-ctas cd-hero-ctas">
           <StartButton cta={cta || 'page_' + (PAGE || 'home').replace(/[^a-z]+/g, '_')}/>
@@ -627,7 +632,7 @@ function Story() {
             <li className="tl-story-row reveal" key={s.clip}>
               <div className="tl-story-copy">
                 <div className="tl-story-eyebrow"><span className="tl-step-n">{i + 1}</span>{s.eyebrow}</div>
-                <h3>{s.l1}<br/><em>{s.l2}</em></h3>
+                <h3>{ai(s.l1)}<br/><em>{ai(s.l2)}</em></h3>
                 <p>{s.text}</p>
                 <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>
                 <div className="tl-story-links">{s.links.map(([slug, t]) => <a key={slug} href={href(slug)}>{t} <span aria-hidden="true">→</span></a>)}</div>
