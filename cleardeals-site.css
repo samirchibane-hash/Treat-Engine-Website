@@ -789,7 +789,6 @@ a.is-loading{opacity:.7;cursor:progress;pointer-events:none;}
 }
 .pr-final-logos{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
 .pr-final-logos img{height:40px;width:auto;display:block;}
-.pr-final-logos img.pr-final-tl{filter:brightness(0) invert(1);}
 .pr-final-logos span{font:600 22px/1 'DM Sans',sans-serif;color:rgba(255,255,255,.55);}
 
 /* ── /sales How it works: a copy column and a square loop per step, sides alternating (same layout as /ads) ── */

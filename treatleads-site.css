@@ -12,7 +12,6 @@ body.tl .cd-mega-feature:hover,body.tl .cd-mega-item:hover .cd-mega-ic{border-co
 
 /* ── Wordmark (until a TreatLeads logo exists) ── */
 .tl-word{display:block;height:42px;width:auto;}
-.tl-word.light{filter:brightness(0) invert(1);}
 .footer-brand .tl-word{height:46px;}
 .tl-final-word{margin-bottom:6px;}
 .tl-final-word .tl-word{height:54px;}

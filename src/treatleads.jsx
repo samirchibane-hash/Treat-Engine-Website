@@ -179,8 +179,8 @@ const NAV_LINKS = [{href: href('why'), slug: 'why', label: 'Why TreatLeads'}];
 
 function Wordmark({light}) {
   return (
-    // The same logo the app's TreatLeads panel uses (treatprezi public/brand/treatleads-logo.png); all white on dark.
-    <img className={`tl-word${light ? ' light' : ''}`} src="/uploads/treatleads-logo.png" alt="TreatLeads by Treat Engine" width="378" height="137" draggable="false"/>
+    // The same logo the app's TreatLeads panel uses (treatprezi public/brand/treatleads-logo.png); on dark: white words, blue gear.
+    <img className="tl-word" src={`/uploads/treatleads-logo${light ? '-white' : ''}.png`} alt="TreatLeads by Treat Engine" width="378" height={light ? 143 : 137} draggable="false"/>
   );
 }
 

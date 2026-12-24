@@ -2264,7 +2264,7 @@ function PricingFinal() {
           <div className="pr-final-logos">
             <img src="/uploads/cleardeals-logo-white.png" alt="ClearDeals" width="345" height="143"/>
             <span aria-hidden="true">+</span>
-            <img src="/uploads/treatleads-logo.png" alt="TreatLeads" width="378" height="137" className="pr-final-tl"/>
+            <img src="/uploads/treatleads-logo-white.png" alt="TreatLeads" width="378" height="143"/>
           </div>
           <h2>Get the leads.<br/><em>Close the deals.</em></h2>
           <p>Facebook and Instagram ads that book water tests, and the proposals that turn them into installs. One plan.</p>
