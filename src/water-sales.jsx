@@ -143,1939 +143,21 @@ function useReveal() {
   }, []);
 }
 
-
-
-
-
-
-// The problem section and the motions section were saying the same thing twice.
-// Fused: one header carries the stakes, two cards carry the only two ways the
-// proposal ever reaches a homeowner.
-
-/* ─────────────────────────── WHAT'S INSIDE ───────────────────────────
- * Capsules up top, then two columns: the value prop's copy on the left and a
- * native animation of the real product on the right. Each animation is four
- * beats, and each beat is one bullet on the left, so the bullet lights up as
- * its beat plays and clicking a bullet jumps to it.
- *
- * Congruence rules (same as the ClearDeals campaign pipeline):
- *  - Every surface shaped like the app is rebuilt from the real component with
- *    VERBATIM copy. The source file is named above each piece.
- *  - Money is Commers Water's real catalog: products.price_cents, their
- *    Commers Customer Care Plan rates, and their financing partner (US Bank
- *    Avvance, 9.99% APR / 60 months) run through the app's own
- *    amortizedMonthlyPayment.
- *  - Ad furniture (product photos, the cursor, the phone bezel) only ever sits
- *    on the canvas, never inside something shaped like the app.
- */
-
 const Lu = window.LucideReact || {};
 function Ic({n, size = 16, color, sw = 2, style}) {
   const C = Lu[n];
   return C ? <C size={size} color={color} strokeWidth={sw} style={style} aria-hidden="true"/> : null;
 }
-
-/* ClearDeals app tokens: treatprezi/src/index.css :root (mirrored in campaigns/src/brand.ts). */
-const APP = {
-  bg: 'hsl(40, 25%, 93%)',
-  fg: 'hsl(216, 50%, 12%)',
-  card: '#fff',
-  primary: 'hsl(213, 93%, 28%)',
-  primary5: 'hsla(213, 93%, 28%, 0.05)',
-  primary10: 'hsla(213, 93%, 28%, 0.10)',
-  primary20: 'hsla(213, 93%, 28%, 0.20)',
-  secondary: 'hsl(35, 20%, 88%)',
-  muted: 'hsl(220, 15%, 94%)',
-  mutedFg: 'hsl(216, 15%, 50%)',
-  border: 'hsl(220, 15%, 88%)',
-  border60: 'hsla(220, 15%, 88%, 0.6)',
-  destructive: 'hsl(0, 75%, 55%)',
-  emerald: '#10b981',
-  emerald700: '#047857',
-  emerald100: '#d1fae5',
-  amber: '#f59e0b',
-  amber700: '#b45309',
-  amber100: '#fef3c7',
-  green50: '#f0fdf4',
-  green100: '#dcfce7',
-  green200: '#bbf7d0',
-  green500: '#22c55e',
-  green600: '#16a34a',
-  green700: '#15803d',
-  waterButton: 'linear-gradient(to right, hsl(205, 85%, 45%), hsl(180, 65%, 45%))',
-  surface: 'linear-gradient(180deg, hsl(213, 60%, 97%) 0%, #fff 100%)',
-  soft: '0 4px 20px hsla(205, 30%, 20%, 0.08)',
-  md: '0 4px 12px hsla(216, 30%, 15%, 0.10)',
-  lg: '0 8px 30px hsla(216, 30%, 15%, 0.12)',
-  font: "'Inter', system-ui, sans-serif",
-};
-
-/* Commers Water — confirmed lineup, every item over the $1,500 retail floor. */
-const WI_P = {
-  wwhs:   {name: 'Whole House System WWHS', category: 'Softeners', retail: 5799, img: '/uploads/whats-inside/wwhs.webp', ar: 420 / 740, care: 15.99},
-  croPro: {name: 'CRO PRO 20 R0', category: 'Reverse Osmosis', retail: 2999, img: '/uploads/whats-inside/cropro20.webp', ar: 541 / 783, care: 26.99},
-  vortex: {name: 'The Vortex', category: 'Softeners', retail: 4399, img: '/uploads/whats-inside/vortex.webp', ar: 420 / 859},
-  evolve: {name: 'Evolve Series Well Water Conditioner', category: 'Filters', retail: 4899, img: '/uploads/whats-inside/evolve.webp', ar: 420 / 813},
-};
-const WI_FIN = {partner: 'US Bank Avvance', apr: 9.99, months: 60};
-const WI_CUSTOMER = 'Sarah Mitchell';
-const WI_RED_LINE = 4600;
-
-/* src/lib/utils.ts → amortizedMonthlyPayment */
-function amortized(principal, apr, months) {
-  const r = apr / 100 / 12;
-  if (r <= 0) return principal / months;
-  const f = Math.pow(1 + r, months);
-  return (principal * r * f) / (f - 1);
-}
-const monthly = (dollars) => amortized(dollars, WI_FIN.apr, WI_FIN.months);
-const usd0 = (n) => '$' + Math.round(n).toLocaleString('en-US');
-const usd2 = (n) => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
-/* ── motion ─────────────────────────────────────────────────────────── */
-const BEAT = 4200;                       // ms per beat
-const BEATS = 4;
-const LOOP = BEAT * BEATS;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const prog = (t, at, dur) => clamp01((t - at) / dur);
 const easeOut = (p) => 1 - Math.pow(1 - p, 3);
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 const back = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
-const lerp = (a, b, p) => a + (b - a) * p;
-/** Fade + lift in, starting at `at` ms. */
-const rise = (t, at = 0, dist = 16, dur = 520) => {
-  const p = easeOut(prog(t, at, dur));
-  return {opacity: p, transform: `translateY(${(1 - p) * dist}px)`};
-};
 /** Overshoot scale 0 → 1 (badges, checks). */
 const pop = (t, at, dur = 420) => { const p = prog(t, at, dur); return p <= 0 ? 0 : back(p); };
 /** Characters typed so far. */
 const typed = (s, t, at, per = 85) => s.slice(0, Math.max(0, Math.floor((t - at) / per)));
-/** Small horizontal shake used on a rejected field. */
-const shake = (t, at, dur = 420) => { const p = prog(t, at, dur); return p > 0 && p < 1 ? Math.sin(p * Math.PI * 6) * 9 * (1 - p) : 0; };
-
-/* ── canvas furniture ───────────────────────────────────────────────── */
-
-/** True inside a cropped card scene: beats skip the equipment photo and audience pill. */
-const WiMobile = React.createContext(false);
-
-/** Audience tag — the app's own bg-primary/10 text-primary tint. */
-function AudiencePill({label, side}) {
-  if (React.useContext(WiMobile)) return null;
-  return (
-    <div data-wi="pill" style={{position: 'absolute', top: 30, [side]: 34, padding: '10px 20px', borderRadius: 999,
-      background: APP.primary10, color: APP.primary, fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em', whiteSpace: 'nowrap'}}>
-      {label}
-    </div>
-  );
-}
-
-/** The client's own system photo, near full canvas height, bleeding off one edge. */
-function ProductBleed({p, side, t, height = 600, bottom = -70, inset = -34}) {
-  if (React.useContext(WiMobile)) return null;
-  const s = lerp(1, 1.035, t / BEAT);
-  return (
-    <img loading="lazy" data-wi="product" src={p.img} alt="" draggable="false"
-      style={{position: 'absolute', bottom, [side]: inset, height, width: 'auto', transformOrigin: `${side} bottom`,
-        transform: `scale(${s})`, filter: 'drop-shadow(0 24px 40px rgba(20,30,50,.18))', pointerEvents: 'none'}}/>
-  );
-}
-
-function Cursor({x, y, down}) {
-  return (
-    <svg data-wi="cursor" width="30" height="30" viewBox="0 0 24 24" style={{position: 'absolute', left: x, top: y, transform: `scale(${down ? 0.86 : 1})`,
-      transformOrigin: '4px 3px', filter: 'drop-shadow(0 3px 6px rgba(0,0,0,.25))', pointerEvents: 'none', zIndex: 5}}>
-      <path d="M4 3l15 8.2-6.6 1.5L9.3 19z" fill="#111" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round"/>
-    </svg>
-  );
-}
-
-/** Where the pointer is between two points, with a press window. */
-function pointer(t, from, to, moveAt, moveDur, pressAt) {
-  const p = easeInOut(prog(t, moveAt, moveDur));
-  return {x: lerp(from[0], to[0], p), y: lerp(from[1], to[1], p), down: t >= pressAt && t < pressAt + 180, pressed: t >= pressAt};
-}
-
-/** A plain phone bezel — the customer's side of the link. Furniture, not app UI. */
-function Phone({children, s = 1.45, scroll = 0}) {
-  return (
-    <div style={{transform: `scale(${s})`, transformOrigin: 'top left'}}>
-      <div style={{width: 336, height: 680, borderRadius: 48, background: '#0f172a', padding: 12, boxShadow: '0 30px 60px rgba(15,23,42,.28)'}}>
-        <div style={{width: '100%', height: '100%', borderRadius: 37, background: APP.bg, overflow: 'hidden', position: 'relative'}}>
-          <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 46, background: APP.bg, zIndex: 1}}/>
-          <div style={{position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', width: 92, height: 26, borderRadius: 20, background: '#0f172a', zIndex: 2}}/>
-          <div style={{padding: '52px 18px 18px', transform: `translateY(${-scroll}px)`}}>{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Scales a real-px app surface on an inner element (the outer one carries rise()). */
-const Scaled = ({s, origin = 'top left', children, width}) => (
-  <div style={{transform: `scale(${s})`, transformOrigin: origin, width}}>{children}</div>
-);
-
-const cardBase = {background: APP.card, borderRadius: 12, boxShadow: APP.soft};
-
-/* ═════════════════════ 1 · QUICK ONBOARDING ═════════════════════
- * Rebuilt from src/components/dashboard/launchpad/LaunchpadPanel.tsx +
- * LaunchpadStepCard.tsx. Titles, metas, state pills and hero lines are verbatim.
- */
-const LP_STEPS = [
-  {icon: 'ShoppingCart', title: 'Build your product catalog',
-    todo: "Your systems and pricing — the wizard can't recommend anything without them", done: '4 active products'},
-  {icon: 'Wrench', title: 'Create a maintenance plan',
-    todo: 'Recurring service billed monthly through Stripe', done: '1 active plan'},
-  {icon: 'MonitorPlay', title: 'Set up your presentation',
-    todo: 'Use the ClearDeals deck, or send us yours to build', review: 'We’re getting your deck live', done: 'ClearDeals presentation — live'},
-  {icon: 'FileSignature', title: 'Set up your agreement',
-    todo: 'Use the ClearDeals contract, or send us yours to code in', done: 'ClearDeals agreement — live'},
-  {icon: 'CreditCard', title: 'Connect Stripe',
-    todo: 'Take deposits and invoice from inside ClearDeals', done: 'Connected and ready to take payments'},
-  {icon: 'Landmark', title: 'Connect your financing partners',
-    todo: "Add each lender's application link so reps can apply on the spot", done: '1 partner ready to apply with'},
-];
-const LP_STATE = {
-  complete: {label: 'Complete', bg: 'rgba(16,185,129,.10)', fg: APP.emerald700, bd: 'rgba(16,185,129,.25)'},
-  in_review: {label: 'In progress', bg: 'rgba(245,158,11,.10)', fg: APP.amber700, bd: 'rgba(245,158,11,.25)'},
-  todo: {label: 'Not started', bg: APP.primary5, fg: APP.primary, bd: APP.primary20},
-};
-
-function LpMarker({state, index, s = 1}) {
-  const base = {width: 32, height: 32, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transform: `scale(${s})`};
-  if (state === 'complete') return <span style={{...base, background: APP.emerald, color: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.08)'}}><Ic n="Check" size={16} sw={3}/></span>;
-  if (state === 'in_review') return <span style={{...base, background: 'rgba(245,158,11,.15)', color: '#d97706', border: '1px solid rgba(245,158,11,.3)'}}><Ic n="Clock" size={16}/></span>;
-  return <span style={{...base, background: APP.card, color: APP.primary, border: `2px solid ${APP.primary20}`, fontSize: 13, fontWeight: 700}}>{index}</span>;
-}
-
-function LpStepCard({i, state, markerPop = 1}) {
-  const step = LP_STEPS[i];
-  const done = state === 'complete';
-  const meta = state === 'complete' ? step.done : state === 'in_review' ? step.review : step.todo;
-  const pill = LP_STATE[state];
-  return (
-    <div style={{borderRadius: 16, border: `1px solid ${APP.border60}`, background: APP.card, display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px'}}>
-      <LpMarker state={state} index={i + 1} s={state === 'todo' ? 1 : markerPop}/>
-      <div style={{flex: 1, minWidth: 0}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-          <Ic n={step.icon} size={16} color={done ? APP.mutedFg : APP.primary}/>
-          <div style={{fontSize: 14, fontWeight: 600, color: done ? APP.mutedFg : APP.fg, whiteSpace: 'nowrap'}}>{step.title}</div>
-        </div>
-        <div style={{fontSize: 13, color: APP.mutedFg, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{meta}</div>
-      </div>
-      <span style={{flexShrink: 0, height: 24, padding: '0 10px', borderRadius: 999, border: `1px solid ${pill.bd}`, background: pill.bg, color: pill.fg,
-        fontSize: 11, fontWeight: 600, display: 'inline-flex', alignItems: 'center'}}>{pill.label}</span>
-      <Ic n="ChevronDown" size={16} color={APP.mutedFg}/>
-    </div>
-  );
-}
-
-function LpHero({settled, total = 6}) {
-  const complete = settled >= total;
-  const remaining = total - settled;
-  const pct = (settled / total) * 100;
-  return (
-    <div style={{borderRadius: 16, border: `1px solid ${complete ? 'rgba(16,185,129,.3)' : APP.primary20}`,
-      background: complete ? 'rgba(16,185,129,.05)' : APP.surface, padding: 22, display: 'flex', alignItems: 'center', gap: 16}}>
-      <div style={{flex: 1, minWidth: 0}}>
-        {complete ? (
-          <>
-            <div style={{fontSize: 15, fontWeight: 700, color: APP.fg, display: 'flex', alignItems: 'center', gap: 8}}>
-              <Ic n="PartyPopper" size={16} color="#059669"/>You’re ready to sell
-            </div>
-            <div style={{fontSize: 13, color: APP.mutedFg, marginTop: 4}}>Every setup step is done. Start a proposal and walk a customer through it end to end.</div>
-          </>
-        ) : (
-          <>
-            <div style={{fontSize: 15, fontWeight: 700, color: APP.fg}}>{remaining} step{remaining === 1 ? '' : 's'} left before your first proposal</div>
-            <div style={{fontSize: 13, color: APP.mutedFg, marginTop: 4}}>Work top to bottom — your catalog and plans are what everything else builds on.</div>
-          </>
-        )}
-        <div style={{marginTop: 16, display: 'flex', alignItems: 'center', gap: 12}}>
-          <div style={{height: 8, flex: 1, borderRadius: 999, background: APP.muted, overflow: 'hidden'}}>
-            <div style={{height: '100%', width: `${pct}%`, borderRadius: 999, background: complete ? APP.emerald : APP.primary}}/>
-          </div>
-          <span style={{fontSize: 12.5, fontWeight: 600, color: APP.mutedFg, fontVariantNumeric: 'tabular-nums'}}>{Math.round(settled)}/{total}</span>
-        </div>
-      </div>
-      <div style={{height: 40, padding: '0 16px', borderRadius: 12, background: APP.primary, color: '#fff', fontSize: 13, fontWeight: 600,
-        display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0}}>
-        {complete ? <>New Proposal <Ic n="ArrowRight" size={14}/></> : <><Ic n="CalendarDays" size={14}/>Book an Onboarding Call</>}
-      </div>
-    </div>
-  );
-}
-
-/** Settled count that ticks up at the given moments. */
-const settledAt = (t, base, ticks) => base + ticks.filter((at) => t >= at).length;
-
-function OnboardingBeat({beat, t}) {
-  const W = 500, S = 1.42;
-  if (beat === 0) {
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="right" t={t}/>
-        <AudiencePill label="Owners" side="left"/>
-        <div style={{position: 'absolute', left: 40, top: 92}}>
-          <Scaled s={S} width={W}>
-            <div style={rise(t, 80)}>
-              <div style={{fontSize: 24, fontWeight: 700, letterSpacing: '-0.025em', color: APP.primary, display: 'flex', alignItems: 'center', gap: 8}}>
-                <Ic n="Rocket" size={24}/>Launchpad
-              </div>
-              <div style={{fontSize: 14, color: APP.mutedFg, marginTop: 2}}>Six steps to a proposal wizard your reps can close deals with.</div>
-            </div>
-            <div style={{...rise(t, 300), marginTop: 22}}><LpHero settled={0}/></div>
-            <div style={{marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12}}>
-              {[0, 1].map((i) => <div key={i} style={rise(t, 700 + i * 260)}><LpStepCard i={i} state="todo"/></div>)}
-            </div>
-          </Scaled>
-        </div>
-      </>
-    );
-  }
-  if (beat === 1) {
-    // Catalog + maintenance plan. The four photos are furniture on the canvas, counting the
-    // catalog up to "4 active products" the way the meta line does.
-    const photos = [WI_P.wwhs, WI_P.evolve, WI_P.vortex, WI_P.croPro];
-    const catDone = t >= 2000, planDone = t >= 2900;
-    return (
-      <>
-        <ProductBleed p={WI_P.croPro} side="left" t={t} height={520} inset={-60}/>
-        <AudiencePill label="Owners" side="right"/>
-        <div style={{position: 'absolute', right: 40, top: 96, display: 'flex', gap: 14}}>
-          {photos.map((p, i) => {
-            const s = pop(t, 350 + i * 300);
-            return (
-              <div key={p.name} style={{width: 92, height: 112, borderRadius: 14, background: '#fff', boxShadow: APP.md,
-                display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${s})`, opacity: Math.min(1, s)}}>
-                <img loading="lazy" src={p.img} alt="" style={{maxHeight: 96, maxWidth: 80}}/>
-              </div>
-            );
-          })}
-        </div>
-        <div style={{position: 'absolute', right: 40, top: 236}}>
-          <Scaled s={S} origin="top right" width={W}>
-            <LpHero settled={settledAt(t, 0, [2000, 2900])}/>
-            <div style={{marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12}}>
-              <LpStepCard i={0} state={catDone ? 'complete' : 'todo'} markerPop={pop(t, 2000)}/>
-              <LpStepCard i={1} state={planDone ? 'complete' : 'todo'} markerPop={pop(t, 2900)}/>
-            </div>
-          </Scaled>
-        </div>
-      </>
-    );
-  }
-  if (beat === 2) {
-    const deckDone = t >= 1300, agreementDone = t >= 2300;
-    return (
-      <>
-        <ProductBleed p={WI_P.vortex} side="right" t={t}/>
-        <AudiencePill label="Owners" side="left"/>
-        <div style={{position: 'absolute', left: 40, top: 150}}>
-          <Scaled s={S} width={W}>
-            <LpHero settled={settledAt(t, 2, [1300, 2300])}/>
-            <div style={{marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12}}>
-              <LpStepCard i={2} state={deckDone ? 'complete' : 'todo'} markerPop={pop(t, 1300)}/>
-              <LpStepCard i={3} state={agreementDone ? 'complete' : 'todo'} markerPop={pop(t, 2300)}/>
-            </div>
-          </Scaled>
-        </div>
-      </>
-    );
-  }
-  const stripe = t >= 1300, fin = t >= 2300;
-  return (
-    <>
-      <ProductBleed p={WI_P.evolve} side="left" t={t} height={560} inset={-80}/>
-      <AudiencePill label="Owners" side="right"/>
-      <div style={{position: 'absolute', right: 40, top: 96}}>
-        <Scaled s={S} origin="top right" width={W}>
-          <div style={{transform: `scale(${t >= 2300 ? lerp(0.97, 1, pop(t, 2300)) : 1})`, transformOrigin: 'center'}}>
-            <LpHero settled={settledAt(t, 4, [1300, 2300])}/>
-          </div>
-          <div style={{marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12}}>
-            <LpStepCard i={3} state="complete"/>
-            <LpStepCard i={4} state={stripe ? 'complete' : 'todo'} markerPop={pop(t, 1300)}/>
-            <LpStepCard i={5} state={fin ? 'complete' : 'todo'} markerPop={pop(t, 2300)}/>
-          </div>
-        </Scaled>
-      </div>
-    </>
-  );
-}
-
-/* ═════════════════════ 2 · PRICING CONTROL ═════════════════════
- * RedLineEditorCard ← src/components/settings/ProductCatalogCard.tsx (Red Line card)
- * RepPriceCard / locked row ← src/components/settings/RepProductPricingCard.tsx
- * Error string ← src/lib/repPricing.ts → repPriceError()
- */
-const RL_ERROR = `Can't be below the ${usd0(WI_RED_LINE)} red line.`;
-const RL_NOTE = `Red line ${usd2(WI_RED_LINE)}. You can't price below this.`;
-
-function Caret({h = 22, w = 2, on = true}) {
-  return on ? <span style={{display: 'inline-block', width: w, height: h, background: APP.primary, marginLeft: 2}}/> : null;
-}
-const blink = (t) => Math.floor(t / 420) % 2 === 0;
-
-function RedLineEditorCard({value, caret}) {
-  return (
-    <div style={{...cardBase, padding: 22, width: 470}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 9}}>
-        <Ic n="ArrowDownToLine" size={20} color={APP.primary} sw={2.2}/>
-        <span style={{fontSize: 18, fontWeight: 600, color: APP.fg}}>Red Line</span>
-        <span style={{fontSize: 13, color: APP.mutedFg}}>(optional)</span>
-        <span style={{marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 500, color: APP.mutedFg}}>
-          <Ic n="EyeOff" size={13} color={APP.mutedFg}/>Admins &amp; managers only
-        </span>
-      </div>
-      <div style={{fontSize: 13.5, color: APP.mutedFg, marginTop: 8, lineHeight: 1.4}}>
-        The lowest retail price a rep can set for this product. Leave blank to keep a fixed price reps can't change.
-      </div>
-      <div style={{marginTop: 18, width: 250}}>
-        <div style={{fontSize: 13, fontWeight: 500, color: APP.fg, marginBottom: 7}}>Red Line (USD)</div>
-        <div style={{height: 42, borderRadius: 10, border: `1px solid ${caret ? APP.primary : APP.border}`, boxShadow: caret ? `0 0 0 3px ${APP.primary10}` : 'none',
-          display: 'flex', alignItems: 'center', paddingLeft: 12, gap: 3}}>
-          <span style={{fontSize: 16, color: APP.mutedFg}}>$</span>
-          <span style={{fontSize: 16, fontWeight: 500, color: value ? APP.fg : APP.mutedFg, fontVariantNumeric: 'tabular-nums'}}>{value || 'None'}</span>
-          <Caret h={18} on={caret}/>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function RepPriceCard({value, note, error, showSave, savePressed, badge = 0, caret, dx = 0}) {
-  return (
-    <div style={{width: 560, background: APP.card, borderRadius: 22, boxShadow: APP.lg, padding: '28px 30px 26px', position: 'relative', transform: `translateX(${dx}px)`}}>
-      {badge > 0 && (
-        <div style={{position: 'absolute', top: 24, right: 30, padding: '6px 16px', borderRadius: 999, background: APP.primary10, color: APP.primary,
-          fontSize: 17, fontWeight: 600, transform: `scale(${badge})`}}>Your price</div>
-      )}
-      <div style={{fontSize: 21, color: APP.fg, fontWeight: 500, marginBottom: 12}}>Your retail price</div>
-      <div style={{display: 'flex', gap: 12}}>
-        <div style={{flex: 1, height: 66, borderRadius: 14, border: `${error ? 3 : 1}px solid ${error ? APP.destructive : APP.border}`,
-          boxShadow: error ? '0 0 0 5px hsla(0, 75%, 55%, 0.14)' : 'none', display: 'flex', alignItems: 'center', paddingLeft: 20, gap: 6}}>
-          <span style={{fontSize: 27, color: APP.mutedFg}}>$</span>
-          <span style={{fontSize: 32, fontWeight: 600, color: APP.fg, fontVariantNumeric: 'tabular-nums'}}>{value}</span>
-          <Caret h={34} w={3} on={caret}/>
-        </div>
-        {showSave && (
-          <div style={{height: 66, padding: '0 28px', borderRadius: 14, background: APP.primary, color: '#fff', display: 'flex', alignItems: 'center',
-            fontSize: 22, fontWeight: 600, transform: `scale(${savePressed ? 0.96 : 1})`}}>Save</div>
-        )}
-      </div>
-      <div style={{marginTop: 14, fontSize: 19, lineHeight: 1.3, color: error ? APP.destructive : APP.mutedFg, fontWeight: error ? 700 : 400}}>{note}</div>
-    </div>
-  );
-}
-
-function LockedRow({p, wiggle = 0}) {
-  return (
-    <div style={{...cardBase, width: 560, padding: '20px 24px', display: 'flex', gap: 24, alignItems: 'flex-start'}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 0}}>
-        <div style={{width: 64, height: 64, borderRadius: 10, border: `1px solid ${APP.border60}`, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
-          <img loading="lazy" src={p.img} alt="" style={{maxHeight: 56, maxWidth: 56}}/>
-        </div>
-        <div style={{minWidth: 0}}>
-          <div style={{fontSize: 17, fontWeight: 600, color: APP.fg}}>{p.name}</div>
-          <div style={{fontSize: 14, color: APP.mutedFg, marginTop: 3}}>{p.category}</div>
-        </div>
-      </div>
-      <div style={{width: 236, flexShrink: 0}}>
-        <div style={{fontSize: 14, fontWeight: 500, color: APP.fg, marginBottom: 4}}>Retail price</div>
-        <div style={{display: 'flex', alignItems: 'center', gap: 7, height: 30, fontSize: 18, fontWeight: 600, color: APP.fg, fontVariantNumeric: 'tabular-nums'}}>
-          {usd2(p.retail)}
-          <span style={{display: 'inline-flex', transform: `rotate(${wiggle}deg)`}}><Ic n="Lock" size={15} color={APP.mutedFg}/></span>
-        </div>
-        <div style={{fontSize: 13.5, lineHeight: 1.3, color: APP.mutedFg, marginTop: 2}}>Fixed price. Your admin hasn't set a red line on this product.</div>
-      </div>
-    </div>
-  );
-}
-
-function PricingBeat({beat, t}) {
-  if (beat === 0) {
-    const v = typed('4600', t, 1100, 170);
-    const shown = v.length === 4 ? '4,600' : v;
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="right" t={t}/>
-        <AudiencePill label="Owners & Managers" side="left"/>
-        <div style={{position: 'absolute', left: 50, top: 108, width: 520, ...rise(t, 80)}}>
-          <div style={{fontSize: 13, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', color: APP.mutedFg}}>{WI_P.wwhs.name}</div>
-          <div style={{fontSize: 30, fontWeight: 700, color: APP.fg, letterSpacing: '-0.02em', marginTop: 4, fontVariantNumeric: 'tabular-nums'}}>{usd2(WI_P.wwhs.retail)} <span style={{fontSize: 16, fontWeight: 500, color: APP.mutedFg}}>retail</span></div>
-        </div>
-        <div style={{position: 'absolute', left: 36, top: 210, ...rise(t, 350)}}>
-          <Scaled s={1.42} width={470}><RedLineEditorCard value={shown} caret={t > 700 && t < 3200 && blink(t)}/></Scaled>
-        </div>
-      </>
-    );
-  }
-  if (beat === 1) {
-    const v = typed('4200', t, 600, 170);
-    const shown = v.length === 4 ? '4,200' : v;
-    const rejected = t >= 1900;
-    const pt = pointer(t, [560, 640], [760, 452], 1100, 600, 1760);
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="left" t={t} height={560} inset={-110}/>
-        <AudiencePill label="Sales Reps" side="right"/>
-        <div style={{position: 'absolute', right: 44, top: 108, width: 560, textAlign: 'right', ...rise(t, 60)}}>
-          <div style={{fontSize: 13, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', color: APP.mutedFg}}>{WI_P.wwhs.name}</div>
-        </div>
-        <div style={{position: 'absolute', right: 44, top: 330, ...rise(t, 150)}}>
-          <RepPriceCard value={shown} caret={!rejected && blink(t)} showSave={t >= 600} savePressed={pt.down}
-            error={rejected} note={rejected ? RL_ERROR : RL_NOTE} dx={shake(t, 1900)}/>
-        </div>
-        {t < 2600 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-      </>
-    );
-  }
-  if (beat === 2) {
-    const v = typed('5299', t, 500, 170);
-    const shown = v.length === 4 ? '5,299' : v;
-    const saved = t >= 1900;
-    const pt = pointer(t, [520, 640], [690, 350], 1000, 600, 1760);
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="right" t={t}/>
-        <AudiencePill label="Sales Reps" side="left"/>
-        <div style={{position: 'absolute', left: 44, top: 108, width: 560, ...rise(t, 60)}}>
-          <div style={{fontSize: 13, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', color: APP.mutedFg}}>{WI_P.wwhs.name}</div>
-        </div>
-        <div style={{position: 'absolute', left: 44, top: 250, ...rise(t, 150)}}>
-          <RepPriceCard value={shown} caret={!saved && blink(t)} showSave={!saved} savePressed={pt.down}
-            note={RL_NOTE} badge={saved ? pop(t, 1900) : 0}/>
-        </div>
-        {t < 2500 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-      </>
-    );
-  }
-  const pt = pointer(t, [300, 660], [800, 330], 700, 700, 1500);
-  const wig = t >= 1500 && t < 2100 ? Math.sin(prog(t, 1500, 600) * Math.PI * 5) * 14 * (1 - prog(t, 1500, 600)) : 0;
-  return (
-    <>
-      <ProductBleed p={WI_P.croPro} side="left" t={t} height={520} inset={-90}/>
-      <AudiencePill label="Sales Reps" side="right"/>
-      <div style={{position: 'absolute', right: 36, top: 220, ...rise(t, 100)}}>
-        <Scaled s={1.26} origin="top right" width={560}><LockedRow p={WI_P.croPro} wiggle={wig}/></Scaled>
-      </div>
-      {t < 2800 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-    </>
-  );
-}
-
-/* ═════════════════════ 3 · IN-HOME PRESENTATION ═════════════════════
- * Water Test ← src/components/proposal/wizard/WaterTestStep.tsx (Exact Values mode)
- * Buildout ← ProductSelectionStep.tsx (horizontal card, Selected chips, summary)
- * Maintenance ← MaintenanceStep.tsx (Covered by this plan / Plan total)
- * Value ← ValueProjectionChart.tsx + src/lib/valueProjection.ts (linear model)
- */
-/** NewProposal.tsx → the wizard card's CardTitle + CardDescription (BASE_STEP_META). */
-function StepHeader({title, description}) {
-  return (
-    <div style={{marginBottom: 20}}>
-      <div style={{fontSize: 22, fontWeight: 600, letterSpacing: '-0.015em', color: APP.fg, lineHeight: 1}}>{title}</div>
-      <div style={{fontSize: 13.5, color: APP.mutedFg, marginTop: 7}}>{description}</div>
-    </div>
-  );
-}
-const wizardCard = {background: APP.card, borderRadius: 12, boxShadow: APP.soft, padding: 24};
-
-/* The public report the app's own tap-water-report edge function returns for ZIP 55449
- * (Blaine, MN — Commers Water's home market), fetched 2026-09-24. EPA SDWIS + UCMR 5,
- * USGS/EPA Water Quality Portal. */
-const AREA = {
-  zip: '55449', utilityName: 'Blaine', utilityCity: 'Blaine', populationServed: 70220, source: 'groundwater',
-  hardness: {gpg: 16, mgL: 274, band: 'very hard', county: 'Anoka County', samples: 38},
-  detected: [
-    {label: 'PFBA', value: '25.2 ppt', benchmark: null},
-    {label: 'Lead', value: '0 ppb', benchmark: 'EPA action level 15 ppb', zeroGoal: true},
-  ],
-};
-
-/* WaterTestStep.tsx today: the ZIP's public report (AreaWaterPreview → AreaWaterStep) always
- * shows; "+ Log water test" opens a sheet, and the saved readings sit above the report as
- * tiles, with the tap hardness set against the area's on the hardness card. Like the app,
- * no "not detected" tallies. Colours are AreaWaterStep's own hexes. */
-const WS = {ink: '#0f1c2e', body: '#4b5b72', faint: '#8592a6', navy: '#05418a', line: '#e6e8ec', red: '#b42318', redBg: '#fdecec', green: '#157f3d', greenBg: '#e9f8ef'};
-const WS_CARD = {background: '#fff', border: `1px solid ${WS.line}`, borderRadius: 14, boxShadow: '0 1px 3px rgba(15,26,46,.06)'};
-const WS_EYEBROW = {fontSize: 10.5, fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase'};
-const WT_READINGS = [
-  {label: 'Hardness', value: '18', unit: 'gpg', needs: true},
-  {label: 'Iron', value: '0.4', unit: 'ppm', needs: true},
-  {label: 'TDS', value: '350', unit: 'ppm', needs: false},
-];
-const HARD_BANDS = [['soft', '#cde9d6'], ['moderately hard', '#dce6f2'], ['hard', '#f6d9a8'], ['very hard', '#e9a3a3']];
-const WT_PRESS = 1450;              // "+ Log water test" tapped
-const WT_TILES = 1750;              // in-home tiles start landing
-
-function Shimmer({w, h = 12, r = 6, style}) {
-  return <div style={{width: w, height: h, borderRadius: r, background: 'linear-gradient(90deg, #eef0f3 0%, #f7f8fa 50%, #eef0f3 100%)', ...style}}/>;
-}
-
-function WaterStepCard({t}) {
-  const loaded = t >= 520;
-  const logged = t >= WT_PRESS + 120;
-  const open = easeInOut(prog(t, WT_PRESS + 120, 420));     // in-home block grows in
-  const pt = pointer(t, [400, 210], [436, 52], 650, 650, WT_PRESS);
-  const r = AREA.hardness;
-  return (
-    <div style={{...cardBase, padding: '18px 20px', width: 520, position: 'relative', fontFamily: APP.font}}>
-      <div style={{...WS_EYEBROW, display: 'flex', alignItems: 'center', gap: 6, color: WS.navy}}>
-        <Ic n="MapPin" size={12} sw={1.75}/>Water test · ZIP {AREA.zip}
-      </div>
-      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 6}}>
-        <div style={{fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: WS.ink}}>
-          {logged ? 'Sarah’s water test results' : 'What’s in your area’s water'}
-        </div>
-        <div style={{display: 'inline-flex', alignItems: 'center', gap: 6, height: 34, padding: '0 13px', borderRadius: 10, flexShrink: 0,
-          border: `1.5px solid ${WS.navy}`, color: WS.navy, background: t >= WT_PRESS && t < WT_PRESS + 180 ? '#eef4fc' : '#fff',
-          fontSize: 13, fontWeight: 600, transform: `scale(${t >= WT_PRESS && t < WT_PRESS + 160 ? 0.96 : 1})`}}>
-          <Ic n={logged ? 'PenLine' : 'Plus'} size={14} sw={logged ? 1.75 : 2}/>{logged ? 'Edit readings' : 'Log water test'}
-        </div>
-      </div>
-
-      {/* Your in-home test — the readings the rep just logged. */}
-      <div style={{height: open * 104, overflow: 'hidden'}}>
-        <div style={{paddingTop: 12}}>
-          <div style={{...WS_EYEBROW, display: 'flex', alignItems: 'center', gap: 6, color: WS.navy}}>
-            <Ic n="FlaskConical" size={13} sw={1.75}/>Your in-home test
-            <span style={{textTransform: 'none', letterSpacing: 0, fontWeight: 500, color: WS.body, fontSize: 12, opacity: prog(t, WT_TILES + 900, 300)}}>· 2 need treatment · 1 within range</span>
-          </div>
-          <div style={{display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 8}}>
-            {WT_READINGS.map((x, i) => {
-              const at = WT_TILES + i * 260;
-              return (
-                <div key={x.label} style={{...WS_CARD, position: 'relative', overflow: 'hidden', padding: '8px 10px 9px 13px',
-                  transform: `scale(${lerp(0.9, 1, Math.min(1, pop(t, at, 380)))})`, opacity: prog(t, at, 160)}}>
-                  <span style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, background: x.needs ? '#dc2626' : '#16a34a'}}/>
-                  <div style={{fontSize: 12, fontWeight: 500, color: WS.body}}>{x.label}</div>
-                  <div style={{display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 2}}>
-                    <span style={{fontSize: 19, fontWeight: 700, color: WS.ink, fontVariantNumeric: 'tabular-nums'}}>{x.value}</span>
-                    <span style={{fontSize: 11.5, fontWeight: 600, color: WS.body}}>{x.unit}</span>
-                  </div>
-                  <span style={{display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 3, padding: '2px 7px', borderRadius: 999, fontSize: 10.5, fontWeight: 600,
-                    background: x.needs ? WS.redBg : WS.greenBg, color: x.needs ? WS.red : WS.green, transform: `scale(${pop(t, at + 220, 360)})`, transformOrigin: 'left center'}}>
-                    <Ic n={x.needs ? 'AlertTriangle' : 'Check'} size={11} sw={1.75}/>{x.needs ? 'Needs treatment' : 'Within range'}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div style={{...WS_EYEBROW, color: WS.faint, marginTop: lerp(12, 12, open), height: open * 14, overflow: 'hidden', opacity: open}}>{logged ? 'Your area’s water' : ''}</div>
-
-      {/* The ZIP's public report: ready before any test is run. */}
-      {!loaded ? (
-        <div style={{marginTop: 4}}>
-          <div style={{...WS_CARD, padding: 14, display: 'flex', gap: 12, alignItems: 'center'}}>
-            <Shimmer w={36} h={36} r={10}/><div style={{flex: 1}}><Shimmer w="40%" h={9}/><Shimmer w="70%" style={{marginTop: 8}}/></div>
-          </div>
-          <div style={{...WS_CARD, padding: 14, marginTop: 10}}><Shimmer w="30%"/><Shimmer w="55%" h={26} style={{marginTop: 10}}/><Shimmer w="100%" h={8} style={{marginTop: 12}}/></div>
-        </div>
-      ) : (
-        <div style={{marginTop: 4}}>
-          <div style={{...WS_CARD, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, ...rise(t, 520, 10, 360)}}>
-            <span style={{width: 36, height: 36, borderRadius: 10, background: '#ebf2fc', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
-              <Ic n="Building2" size={18} color={WS.navy} sw={1.75}/>
-            </span>
-            <div style={{minWidth: 0}}>
-              <div style={{...WS_EYEBROW, color: WS.faint}}>Your water utility</div>
-              <div style={{fontSize: 14, color: WS.body, marginTop: 2}}><span style={{fontWeight: 600, color: WS.ink}}>{AREA.utilityName}</span> · serving {AREA.populationServed.toLocaleString()} people · {AREA.source}</div>
-              <div style={{fontSize: 12, color: WS.body, marginTop: 3, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap'}}>
-                Detected:{AREA.detected.map((c) => (
-                  <span key={c.label} style={{display: 'inline-flex', gap: 4, padding: '1px 8px', borderRadius: 999, background: '#eef0f3'}}>
-                    <span style={{fontWeight: 600, color: WS.ink}}>{c.label}</span>{c.value}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div style={{...WS_CARD, padding: '14px 16px', marginTop: 10, display: 'flex', gap: 18, alignItems: 'center', ...rise(t, 640, 10, 360)}}>
-            <div style={{flexShrink: 0}}>
-              <div style={{fontSize: 12, fontWeight: 500, color: WS.body}}>Water hardness</div>
-              <div style={{display: 'flex', alignItems: 'baseline', gap: 4}}>
-                <span style={{fontSize: 36, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1, color: WS.ink}}>{r.gpg}</span>
-                <span style={{fontSize: 13, fontWeight: 600, color: WS.body}}>gpg</span>
-              </div>
-              <span style={{display: 'inline-block', marginTop: 4, padding: '3px 9px', borderRadius: 999, fontSize: 11, fontWeight: 600, background: WS.redBg, color: WS.red}}>Typically {r.band}</span>
-            </div>
-            <div style={{flex: 1, minWidth: 0}}>
-              <div style={{fontSize: 12.5, lineHeight: 1.45, color: WS.body}}>Typically {r.band} ({r.mgL} mg/L) across {r.county}.</div>
-              <div style={{display: 'flex', gap: 3, marginTop: 9, alignItems: 'center'}}>
-                {HARD_BANDS.map(([b, c]) => <span key={b} style={{flex: 1, height: b === r.band ? 9 : 6, borderRadius: 999, background: c}}/>)}
-              </div>
-              <div style={{display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 9, padding: '4px 9px', borderRadius: 8, background: '#f4f5f7', fontSize: 11.5, color: WS.body,
-                transform: `scale(${pop(t, WT_TILES + 950, 400)})`, transformOrigin: 'left center'}}>
-                <Ic n="FlaskConical" size={12} sw={1.75}/>Your tap, from the in-home test: <span style={{fontWeight: 600, color: WS.ink}}>18 gpg</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-      {t < WT_PRESS + 350 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-    </div>
-  );
-}
-
-const CAT_PILL = {
-  'Softeners': {bg: '#dbeafe', fg: '#1d4ed8'},
-  'Reverse Osmosis': {bg: '#cffafe', fg: '#0e7490'},
-  'Filters': {bg: '#dcfce7', fg: '#15803d'},
-};
-
-function BuildoutCard({t}) {
-  const p = WI_P.croPro;
-  const added = t >= 1700;
-  const count = added ? 2 : 1;
-  const total = WI_P.wwhs.retail + (added ? p.retail : 0);
-  const cat = CAT_PILL[p.category];
-  return (
-    <div style={{...wizardCard, width: 540}}>
-      <StepHeader title="Choose Products" description="Select products/services for this customer"/>
-      <div style={{fontSize: 12, fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase', color: APP.mutedFg}}>Selected</div>
-      <div style={{display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8}}>
-        {[WI_P.wwhs, ...(added ? [p] : [])].map((x, i) => (
-          <div key={x.name} style={{display: 'flex', alignItems: 'center', gap: 6, background: APP.primary10, border: `1px solid ${APP.primary20}`, borderRadius: 999,
-            padding: '6px 6px 6px 12px', transform: `scale(${i === 1 ? pop(t, 1700) : 1})`}}>
-            <span style={{fontSize: 14, fontWeight: 500, color: APP.primary}}>{x.name}</span>
-            <Ic n="X" size={14} color={APP.primary}/>
-          </div>
-        ))}
-      </div>
-      <div style={{marginTop: 16, display: 'flex', gap: 20, borderRadius: 12, border: `1px solid ${APP.border}`, background: APP.card, overflow: 'hidden'}}>
-        <div style={{width: 150, minHeight: 190, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
-          <img loading="lazy" src={p.img} alt="" style={{maxHeight: 170, maxWidth: 130}}/>
-        </div>
-        <div style={{flex: 1, padding: '20px 20px 20px 0', display: 'flex', flexDirection: 'column', justifyContent: 'space-between'}}>
-          <div>
-            <span style={{display: 'inline-block', fontSize: 12, fontWeight: 600, padding: '2px 10px', borderRadius: 999, background: cat.bg, color: cat.fg, marginBottom: 6}}>{p.category}</span>
-            <div style={{display: 'flex', justifyContent: 'space-between', gap: 12}}>
-              <div style={{fontSize: 18, fontWeight: 600, color: APP.fg, lineHeight: 1.25}}>{p.name}</div>
-              <div style={{textAlign: 'right', flexShrink: 0}}>
-                <div style={{fontSize: 24, fontWeight: 700, color: APP.primary, lineHeight: 1}}>{usd0(monthly(p.retail))}<span style={{fontSize: 14, fontWeight: 500, opacity: .7}}>/mo</span></div>
-                <div style={{fontSize: 12, color: APP.mutedFg, marginTop: 2}}>{usd0(p.retail)} retail</div>
-              </div>
-            </div>
-          </div>
-          <div style={{marginTop: 18}}>
-            <div style={{display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 14px', borderRadius: 10, fontSize: 14, fontWeight: 500,
-              background: added ? APP.primary : APP.card, color: added ? '#fff' : APP.fg, border: `1px solid ${added ? APP.primary : APP.border}`,
-              transform: `scale(${t >= 1600 && t < 1760 ? 0.96 : 1})`}}>
-              {added ? <><Ic n="Check" size={16}/> Added</> : 'Add to System'}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style={{marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: `1px solid ${APP.border}`, paddingTop: 12}}>
-        <span style={{fontSize: 14, color: APP.mutedFg}}>{count} product{count > 1 ? 's' : ''} selected</span>
-        <div style={{textAlign: 'right'}}>
-          <div style={{fontSize: 21, fontWeight: 700, color: APP.primary, lineHeight: 1}}>{usd0(monthly(total))}<span style={{fontSize: 14, fontWeight: 500, opacity: .7}}>/mo</span></div>
-          <div style={{fontSize: 12, color: APP.mutedFg, marginTop: 2}}>{usd0(total)} retail</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MaintenancePlanCard({t}) {
-  const rows = [WI_P.wwhs, WI_P.croPro];
-  const shownRows = rows.filter((_, i) => t >= 900 + i * 450);
-  const total = shownRows.reduce((s, r) => s + r.care, 0);
-  return (
-    <div style={{...wizardCard, width: 560}}>
-    <StepHeader title="Maintenance Package" description="Offer a recurring maintenance plan for the equipment"/>
-    <div style={{borderRadius: 12, padding: 20, border: `2px solid ${APP.primary}`}}>
-      <div style={{display: 'flex', alignItems: 'flex-start', gap: 12}}>
-        <span style={{fontSize: 22, lineHeight: 1}}>🔧</span>
-        <div style={{flex: 1}}>
-          <div style={{fontSize: 16, fontWeight: 600, color: APP.fg}}>Commers Customer Care Plan</div>
-          <div style={{fontSize: 12, color: APP.mutedFg, marginTop: 2, lineHeight: 1.5}}>Commers provides professional repair and replacement services for residential and commercial water treatment systems.</div>
-        </div>
-        <div style={{display: 'inline-flex', padding: 4, borderRadius: 12, background: APP.muted}}>
-          <span style={{fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: APP.card, boxShadow: APP.soft, color: APP.fg}}>Monthly</span>
-        </div>
-      </div>
-      <div style={{marginTop: 16, borderRadius: 12, overflow: 'hidden', border: `1px solid ${APP.green200}`}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', background: APP.green50, borderBottom: `1px solid ${APP.green200}`}}>
-          <Ic n="ShieldCheck" size={14} color={APP.green600}/>
-          <span style={{fontSize: 12, fontWeight: 600, color: APP.green700, textTransform: 'uppercase', letterSpacing: '.03em'}}>Covered by this plan</span>
-        </div>
-        {rows.map((r, i) => {
-          const on = t >= 900 + i * 450;
-          return (
-            <div key={r.name} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'rgba(240,253,244,.3)',
-              borderTop: i ? `1px solid ${APP.green100}` : 'none', ...rise(t, 900 + i * 450, 10, 360), opacity: on ? rise(t, 900 + i * 450, 10, 360).opacity : 0}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-                <Ic n="Check" size={14} color={APP.green500}/>
-                <span style={{fontSize: 14, fontWeight: 500, color: APP.fg}}>{r.name}</span>
-              </div>
-              <div><span style={{fontSize: 14, fontWeight: 700, color: APP.fg}}>{usd2(r.care)}</span><span style={{fontSize: 12, color: APP.mutedFg}}>/mo</span></div>
-            </div>
-          );
-        })}
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'rgba(220,252,231,.6)', borderTop: `1px solid ${APP.green200}`}}>
-          <span style={{fontSize: 12, fontWeight: 600, color: APP.green700, textTransform: 'uppercase', letterSpacing: '.03em'}}>Plan total</span>
-          <div><span style={{fontSize: 20, fontWeight: 700, color: APP.fg, fontVariantNumeric: 'tabular-nums'}}>{usd2(total)}</span><span style={{fontSize: 12, color: APP.mutedFg}}>/mo</span></div>
-        </div>
-      </div>
-    </div>
-    </div>
-  );
-}
-
-/* The homeowner's spending today is the example customer's own input (Step 6 "Current
- * Spending", rep-editable); the system side is Commers' real price + care plan + term. */
-const VP_CURRENT = 150;
-const VP_SYSTEM = WI_P.wwhs.retail + WI_P.croPro.retail;
-const VP_MAINT = WI_P.wwhs.care + WI_P.croPro.care;
-const VP_EQUIP_MO = monthly(VP_SYSTEM);
-const vpCost = {
-  current: (m) => VP_CURRENT * m,
-  purchase: (m) => VP_SYSTEM + VP_MAINT * m,
-  finance: (m) => VP_EQUIP_MO * Math.min(m, WI_FIN.months) + VP_MAINT * m,
-};
-const VP_SAVINGS = Math.max(vpCost.current(240) - vpCost.purchase(240), vpCost.current(240) - vpCost.finance(240));
-const VP_COLORS = {current: '#eb6834', purchase: '#eda100', finance: '#2a78d6'};
-
-function ValueCard({t}) {
-  const W = 480, H = 150, years = 15, maxY = 30000;
-  const x = (m) => 40 + (m / (years * 12)) * (W - 52);
-  const y = (v) => 10 + (1 - v / maxY) * (H - 34);
-  const draw = easeInOut(prog(t, 1000, 2000));
-  const path = (fn) => {
-    const pts = [];
-    const last = Math.round(years * 12 * draw);
-    for (let m = 0; m <= last; m += 3) pts.push(`${pts.length ? 'L' : 'M'}${x(m).toFixed(1)},${y(fn(m)).toFixed(1)}`);
-    return pts.join(' ');
-  };
-  const savings = VP_SAVINGS * easeOut(prog(t, 300, 1400));
-  return (
-    <div style={{...wizardCard, width: 560}}>
-      <StepHeader title="Value Comparison" description="Compare current spending vs. financing and rental options"/>
-      <div style={{...cardBase, borderRadius: 16, border: `1px solid ${APP.border}`, boxShadow: 'none', padding: 16, textAlign: 'center'}}>
-        <div style={{fontSize: 12, fontWeight: 500, letterSpacing: '.04em', textTransform: 'uppercase', color: APP.mutedFg}}>Best net savings over 20 years</div>
-        <div style={{fontSize: 36, fontWeight: 700, color: APP.fg, marginTop: 4, fontVariantNumeric: 'tabular-nums'}}>{usd0(savings)}</div>
-        <div style={{fontSize: 12, color: APP.mutedFg, marginTop: 2}}>vs. {usd0(vpCost.current(240))} spent doing nothing</div>
-      </div>
-      <div style={{...cardBase, borderRadius: 16, border: `1px solid ${APP.border}`, boxShadow: 'none', padding: 16, marginTop: 14}}>
-        <div style={{fontSize: 14, fontWeight: 600, color: APP.fg}}>Cumulative cost, first 15 years</div>
-        <div style={{fontSize: 12, color: APP.mutedFg, marginBottom: 6}}>Each dot marks the break-even point — where the system has paid for itself.</div>
-        <svg width={W} height={H} style={{display: 'block'}}>
-          {[0, 10000, 20000, 30000].map((v) => (
-            <g key={v}>
-              <line x1={40} x2={W - 12} y1={y(v)} y2={y(v)} stroke={APP.border} strokeDasharray="3 3"/>
-              <text x={34} y={y(v) + 4} fontSize="11" textAnchor="end" fill={APP.mutedFg}>{v ? `$${v / 1000}k` : '$0'}</text>
-            </g>
-          ))}
-          {[0, 5, 10, 15].map((yr) => (
-            <text key={yr} x={x(yr * 12)} y={H - 4} fontSize="11" textAnchor="middle" fill={APP.mutedFg}>{yr ? `Yr ${yr}` : 'Today'}</text>
-          ))}
-          {['current', 'purchase', 'finance'].map((k) => (
-            <path key={k} d={path(vpCost[k])} fill="none" stroke={VP_COLORS[k]} strokeWidth="2.5" strokeLinejoin="round"/>
-          ))}
-          {['purchase', 'finance'].map((k) => {
-            let be = null;
-            for (let m = 1; m <= years * 12; m++) if (vpCost.current(m) >= vpCost[k](m)) { be = m; break; }
-            if (!be || be > years * 12 * draw) return null;
-            return <circle key={k} cx={x(be)} cy={y(vpCost[k](be))} r={5 * pop(t, 1000 + (be / (years * 12)) * 2000)} fill={VP_COLORS[k]} stroke="#fff" strokeWidth="2"/>;
-          })}
-        </svg>
-        <div style={{display: 'flex', justifyContent: 'center', gap: 16, marginTop: 6}}>
-          {[['current', 'Current Spending'], ['purchase', 'Pay In Full'], ['finance', 'Finance Plan']].map(([k, l]) => (
-            <span key={k} style={{display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: APP.fg}}>
-              <span style={{width: 10, height: 10, borderRadius: 2, background: VP_COLORS[k]}}/>{l}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PresentationBeat({beat, t}) {
-  if (beat === 0) return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="right" t={t}/>
-      <AudiencePill label="Sales Reps" side="left"/>
-      <div style={{position: 'absolute', left: 36, top: 104, ...rise(t, 80)}}><Scaled s={1.36} width={520}><WaterStepCard t={t}/></Scaled></div>
-    </>
-  );
-  if (beat === 1) return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="left" t={t} height={540} inset={-120}/>
-      <AudiencePill label="Sales Reps" side="right"/>
-      <div style={{position: 'absolute', right: 30, top: 84, ...rise(t, 80)}}><Scaled s={1.26} origin="top right" width={540}><BuildoutCard t={t}/></Scaled></div>
-      {t < 2400 && (() => { const pt = pointer(t, [520, 690], [398, 540], 700, 700, 1600); return <Cursor x={pt.x} y={pt.y} down={pt.down}/>; })()}
-    </>
-  );
-  if (beat === 2) return (
-    <>
-      <ProductBleed p={WI_P.croPro} side="right" t={t} height={520} inset={-70}/>
-      <AudiencePill label="Sales Reps" side="left"/>
-      <div style={{position: 'absolute', left: 36, top: 110, ...rise(t, 80)}}><Scaled s={1.3} width={560}><MaintenancePlanCard t={t}/></Scaled></div>
-    </>
-  );
-  return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="left" t={t} height={520} inset={-150}/>
-      <AudiencePill label="Sales Reps & Homeowners" side="right"/>
-      <div style={{position: 'absolute', right: 30, top: 88, ...rise(t, 80)}}><Scaled s={1.16} origin="top right" width={560}><ValueCard t={t}/></Scaled></div>
-    </>
-  );
-}
-
-/* ═════════════════════ 4 · VIRTUAL SALES ═════════════════════
- * Share menu + toast ← src/pages/ProposalProfile.tsx (handleEmailJourney strings)
- * Water ← src/components/journey/WaterStep.tsx
- * Option card ← src/components/journey/OptionsStep.tsx
- * Updates ← src/components/dashboard/UpdatesCard.tsx; messages from
- *   guided-proposal-checkout and _shared/dealClosed.ts
- */
-function ShareMenu({focused, t0}) {
-  const items = [['copy', 'Copy', 'Copy customer link'], ['email', 'Mail', 'Email to customer'], ['preview', 'ExternalLink', 'Preview as customer']];
-  const s = lerp(0.95, 1, easeOut(prog(t0, 0, 200)));
-  return (
-    <div style={{width: 288, display: 'flex', flexDirection: 'column', alignItems: 'flex-end'}}>
-      <div style={{height: 32, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 14px', borderRadius: 12, border: `2px solid ${APP.primary}`,
-        color: APP.primary, background: 'hsla(213, 93%, 28%, 0.06)', fontSize: 13, fontWeight: 500}}>
-        <Ic n="Share2" size={14}/>Share<Ic n="ChevronDown" size={14} style={{opacity: .6}}/>
-      </div>
-      <div style={{marginTop: 4, width: 288, padding: 4, borderRadius: 12, border: `1px solid ${APP.border}`, background: APP.card, boxShadow: APP.md,
-        transform: `scale(${s})`, transformOrigin: 'top right', opacity: prog(t0, 0, 150)}}>
-        <div style={{padding: '6px 8px', fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '.05em', color: APP.mutedFg}}>Customer journey</div>
-        {items.map(([id, icon, label]) => (
-          <div key={id} style={{display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 4, fontSize: 14,
-            background: focused === id ? APP.primary : 'transparent', color: focused === id ? '#fff' : APP.fg}}>
-            <Ic n={icon} size={16}/>{label}
-          </div>
-        ))}
-        <p style={{margin: 0, padding: '4px 8px 6px', fontSize: 11, lineHeight: 1.6, color: APP.mutedFg}}>
-          One page with their details, system, plan and agreement to sign. Sections with no data are skipped.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function SentToast() {
-  return (
-    <div style={{width: 356, padding: '22px 30px 22px 22px', borderRadius: 10, border: `1px solid ${APP.border}`, background: APP.bg, color: APP.fg, boxShadow: APP.lg}}>
-      <div style={{fontSize: 14, fontWeight: 600}}>Customer link sent</div>
-      <div style={{fontSize: 14, opacity: .9, marginTop: 2}}>Emailed to sarah@example.com.</div>
-    </div>
-  );
-}
-
-function JourneyHeader({icon, eyebrow, title, intro}) {
-  return (
-    <div>
-      <div style={{display: 'flex', alignItems: 'center', gap: 8, color: APP.primary}}>
-        <Ic n={icon} size={14}/><span style={{fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em'}}>{eyebrow}</span>
-      </div>
-      <div style={{fontSize: 23, fontWeight: 700, letterSpacing: '-0.025em', color: APP.fg, marginTop: 8, lineHeight: 1.2}}>{title}</div>
-      {intro && <div style={{fontSize: 13.5, lineHeight: 1.55, color: APP.mutedFg, marginTop: 8}}>{intro}</div>}
-    </div>
-  );
-}
-
-const WATER_READINGS = [
-  {label: 'Hardness', value: '18 Grains', fail: true},
-  {label: 'Iron', value: '0.4 ppm', fail: true},
-  {label: 'TDS', value: '350 ppm', fail: false},
-  {label: 'Chlorine', value: '1.5 ppm', fail: false},
-];
-
-function AreaWaterJourney() {
-  const card = {background: APP.card, borderRadius: 12, border: `1px solid ${APP.border60}`, boxShadow: APP.soft, padding: 16, marginTop: 14};
-  return (
-    <>
-      <JourneyHeader icon="Droplets" eyebrow="Step two" title="What's in your water"
-        intro="We looked up the public testing records for your water utility, along with typical water hardness where you live."/>
-      <div style={card}>
-        <div style={{fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em', color: APP.primary}}>Your water utility</div>
-        <div style={{fontSize: 17, fontWeight: 600, color: APP.fg, marginTop: 6}}>{AREA.utilityName}</div>
-        <div style={{fontSize: 13, color: APP.mutedFg, marginTop: 2}}>{AREA.utilityCity} · serving {AREA.populationServed.toLocaleString()} people · {AREA.source}</div>
-      </div>
-      <div style={card}>
-        <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between'}}>
-          <div style={{fontSize: 14.5, fontWeight: 500, color: APP.fg}}>Water hardness</div>
-          <div style={{fontSize: 23, fontWeight: 700, color: APP.destructive, fontVariantNumeric: 'tabular-nums'}}>{AREA.hardness.gpg} <span style={{fontSize: 13, fontWeight: 600}}>gpg</span></div>
-        </div>
-        <div style={{fontSize: 13, color: APP.mutedFg, marginTop: 4, lineHeight: 1.5}}>
-          Typically <span style={{fontWeight: 500, color: APP.fg}}>{AREA.hardness.band}</span> ({AREA.hardness.mgL} mg/L) across {AREA.hardness.county}, from {AREA.hardness.samples} measurements.
-        </div>
-        <div style={{fontSize: 13.5, color: APP.mutedFg, marginTop: 10, lineHeight: 1.55}}>
-          Hard water is what leaves scale in your water heater, spots on glassware and stiffness in laundry. It is also the easiest thing on this page to fix.
-        </div>
-      </div>
-      <div style={card}>
-        <div style={{fontSize: 14.5, fontWeight: 500, color: APP.fg}}>Detected in your utility’s testing</div>
-        {AREA.detected.map((c, i) => (
-          <div key={c.label} style={{padding: '12px 0', borderTop: i ? `1px solid ${APP.border60}` : 'none'}}>
-            <div style={{display: 'flex', justifyContent: 'space-between', gap: 12}}>
-              <div>
-                <div style={{fontSize: 14, fontWeight: 500, color: APP.fg}}>{c.label}</div>
-                <div style={{fontSize: 12.5, color: APP.mutedFg}}>{c.value}{c.benchmark ? ` · ${c.benchmark}` : ''}</div>
-              </div>
-              <span style={{alignSelf: 'flex-start', fontSize: 12, fontWeight: 600, padding: '4px 9px', borderRadius: 8, background: APP.muted, color: APP.mutedFg}}>Detected</span>
-            </div>
-            {c.zeroGoal && <div style={{fontSize: 12.5, color: APP.mutedFg, marginTop: 4, lineHeight: 1.5}}>EPA’s health goal for lead is zero — there is no amount it considers safe to drink.</div>}
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function JourneyWater({t}) {
-  return (
-    <>
-      <div style={rise(t, 200)}>
-        <JourneyHeader icon="FlaskConical" eyebrow="Step two" title="What's in your water"
-          intro="We tested your water and found 2 results that need attention. Here's exactly what we measured."/>
-      </div>
-      <div style={{...cardBase, border: `1px solid ${APP.border60}`, padding: '4px 16px', marginTop: 16}}>
-        {WATER_READINGS.map((r, i) => (
-          <div key={r.label} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 0',
-            borderTop: i ? `1px solid ${APP.border60}` : 'none', ...rise(t, 700 + i * 320, 10, 380)}}>
-            <div>
-              <div style={{fontSize: 14, fontWeight: 500, color: APP.fg}}>{r.label}</div>
-              <div style={{fontSize: 12.5, color: APP.mutedFg}}>{r.value}</div>
-            </div>
-            <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 8, padding: '4px 9px', fontSize: 12, fontWeight: 600,
-              background: r.fail ? 'hsla(0, 75%, 55%, 0.1)' : 'rgba(16,185,129,.1)', color: r.fail ? APP.destructive : APP.emerald700,
-              transform: `scale(${pop(t, 900 + i * 320)})`}}>
-              <Ic n={r.fail ? 'AlertTriangle' : 'CheckCircle2'} size={13}/>{r.fail ? 'Needs treatment' : 'Within range'}
-            </span>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function JourneyOptionCard({selected, pressed, badge}) {
-  const p = WI_P.wwhs;
-  return (
-    <div style={{background: APP.card, borderRadius: 12, overflow: 'hidden', border: `1px solid ${selected ? APP.primary : APP.border60}`,
-      boxShadow: selected ? `0 0 0 2px hsla(213, 93%, 28%, 0.2), ${APP.soft}` : APP.soft}}>
-      <div style={{padding: 18}}>
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-          <div style={{fontSize: 17, fontWeight: 600, color: APP.fg}}>Option B</div>
-          {selected && (
-            <div style={{display: 'flex', alignItems: 'center', gap: 4, padding: '2px 10px', borderRadius: 999, background: APP.primary, color: '#fff',
-              fontSize: 12, fontWeight: 600, transform: `scale(${badge})`}}><Ic n="Check" size={12} sw={3}/>Your choice</div>
-          )}
-        </div>
-        <div style={{fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em', color: APP.fg, marginTop: 14, fontVariantNumeric: 'tabular-nums'}}>{usd0(p.retail)}</div>
-        <div style={{fontSize: 13.5, color: APP.mutedFg, marginTop: 2}}>or {usd0(monthly(p.retail))}/mo with financing</div>
-      </div>
-      <div style={{borderTop: `1px solid ${APP.border60}`}}>
-        <div style={{background: 'hsla(220, 15%, 94%, 0.4)', padding: 12, display: 'flex', justifyContent: 'center'}}>
-          <img loading="lazy" src={p.img} alt="" style={{height: 96, width: 'auto'}}/>
-        </div>
-        <div style={{padding: '12px 18px', fontSize: 14.5, fontWeight: 500, color: APP.fg, textDecoration: 'underline', textDecorationColor: APP.border, textUnderlineOffset: 4}}>{p.name}</div>
-      </div>
-      <div style={{padding: 18, borderTop: `1px solid ${APP.border60}`}}>
-        <div style={{minHeight: 42, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 14, fontWeight: 500,
-          background: selected ? APP.secondary : APP.waterButton, color: selected ? APP.fg : '#fff', boxShadow: selected ? 'none' : APP.lg,
-          transform: `scale(${pressed ? 0.97 : 1})`}}>
-          {selected && <Ic n="Check" size={16} sw={2.5}/>}{selected ? 'Selected' : 'Choose Option B'}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const FEED_STYLE = {
-  option_selected: {icon: 'ListChecks', bg: 'hsla(213, 93%, 28%, 0.15)', fg: APP.primary},
-  guided_agreement: {icon: 'PenLine', bg: APP.amber100, fg: APP.amber700},
-  deal_closed: {icon: 'Trophy', bg: APP.emerald100, fg: APP.emerald700},
-};
-const feedMessage = (type) => ({
-  option_selected: `${WI_CUSTOMER} chose "Option B" on their guided proposal.`,
-  guided_agreement: `${WI_CUSTOMER} generated their agreement from the guided proposal and can sign it now.`,
-  deal_closed: `${WI_CUSTOMER}'s deal has been closed.`,
-}[type]);
-
-function UpdatesFeed({rows}) {
-  return (
-    <div style={{width: 380, borderRadius: 16, border: `1px solid ${APP.border60}`, background: APP.card, overflow: 'hidden', boxShadow: APP.lg}}>
-      <div style={{padding: '20px 20px 16px', borderBottom: `1px solid hsla(220, 15%, 88%, 0.4)`, display: 'flex', alignItems: 'center', gap: 12}}>
-        <div style={{width: 44, height: 44, borderRadius: 999, background: APP.primary, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Ic n="Bell" size={20} color="#fff"/></div>
-        <div>
-          <div style={{fontSize: 15, fontWeight: 700, letterSpacing: '-0.025em', color: APP.fg}}>Updates</div>
-          <div style={{fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.1em', color: APP.mutedFg}}>From your team</div>
-        </div>
-      </div>
-      {rows.map((r, i) => {
-        const st = FEED_STYLE[r.type];
-        const e = r.enter == null ? 1 : r.enter;
-        return (
-          <div key={r.type} style={{maxHeight: 120 * e, opacity: e, overflow: 'hidden', borderTop: i ? `1px solid hsla(220, 15%, 88%, 0.3)` : 'none',
-            background: r.unread ? APP.primary5 : APP.card}}>
-            <div style={{padding: '14px 20px', display: 'flex', alignItems: 'flex-start', gap: 10}}>
-              <div style={{marginTop: 2, flexShrink: 0, width: 24, height: 24, borderRadius: 999, background: st.bg, color: st.fg, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-                <Ic n={st.icon} size={12}/>
-              </div>
-              <div style={{flex: 1, minWidth: 0}}>
-                <div style={{fontSize: 13, lineHeight: 1.4, color: APP.fg}}>{feedMessage(r.type)}</div>
-                <div style={{fontSize: 11, color: 'hsla(216, 15%, 50%, 0.6)', marginTop: 4}}>
-                  {r.when}<span style={{marginLeft: 6, color: APP.primary, fontWeight: 500}}>· View proposal →</span>
-                </div>
-              </div>
-              {r.unread && <span style={{marginTop: 6, flexShrink: 0, width: 8, height: 8, borderRadius: 999, background: APP.primary}}/>}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-const enterAt = (t, at) => easeOut(prog(t, at, 500));
-
-function VirtualBeat({beat, t}) {
-  if (beat === 0) {
-    const menuAt = 900, emailAt = 1700, sentAt = 2300;
-    const pt = pointer(t, [300, 640], t < menuAt ? [800, 175] : [640, 290], t < menuAt ? 200 : 1100, t < menuAt ? 650 : 500, t < menuAt ? 760 : 2150);
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="left" t={t} height={560} inset={-130}/>
-        <AudiencePill label="Sales Reps" side="right"/>
-        <div style={{position: 'absolute', right: 56, top: 150}}>
-          <Scaled s={1.85} origin="top right" width={288}>
-            {t < sentAt
-              ? (t >= menuAt
-                  ? <ShareMenu focused={t >= emailAt ? 'email' : undefined} t0={t - menuAt}/>
-                  : <div style={{display: 'flex', justifyContent: 'flex-end', ...rise(t, 100)}}><div style={{height: 32, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 14px', borderRadius: 12,
-                      border: `2px solid ${APP.primary}`, color: APP.primary, fontSize: 13, fontWeight: 500}}><Ic n="Share2" size={14}/>Share<Ic n="ChevronDown" size={14} style={{opacity: .6}}/></div></div>)
-              : null}
-          </Scaled>
-        </div>
-        {t >= sentAt && <div style={{position: 'absolute', right: 56, top: 280, ...rise(t, sentAt, 20)}}><Scaled s={1.7} origin="top right" width={356}><SentToast/></Scaled></div>}
-        {t < sentAt + 300 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-      </>
-    );
-  }
-  if (beat === 1) return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="right" t={t} height={560} inset={-60}/>
-      <AudiencePill label="Homeowners" side="left"/>
-      <div style={{position: 'absolute', left: 190, top: 64, ...rise(t, 0, 40, 700)}}>
-        <Phone scroll={lerp(0, 400, easeInOut(prog(t, 1200, 2400)))}><AreaWaterJourney/></Phone>
-      </div>
-    </>
-  );
-  if (beat === 2) {
-    const pressAt = 1700, selected = t >= pressAt + 120;
-    const pt = pointer(t, [820, 700], [520, 640], 800, 700, pressAt);
-    return (
-      <>
-        <AudiencePill label="Homeowners" side="right"/>
-        <div style={{position: 'absolute', left: 262, top: 40, ...rise(t, 0, 40, 700)}}>
-          <Phone s={1.3}>
-            <JourneyHeader icon="Columns3" eyebrow="Your options" title={selected ? 'You chose Option B' : 'Compare your options'}/>
-            <div style={{marginTop: 14}}><JourneyOptionCard selected={selected} pressed={pt.down} badge={pop(t, pressAt + 120)}/></div>
-          </Phone>
-        </div>
-        {t < 2600 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-      </>
-    );
-  }
-  return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="left" t={t} height={560} inset={-110}/>
-      <AudiencePill label="Sales Reps" side="right"/>
-      <div style={{position: 'absolute', right: 44, top: 130}}>
-        <Scaled s={1.62} origin="top right" width={380}>
-          <UpdatesFeed rows={[
-            ...(t >= 1700 ? [{type: 'guided_agreement', when: 'less than a minute ago', unread: true, enter: enterAt(t, 1700)}] : []),
-            {type: 'option_selected', when: t >= 1700 ? '1 minute ago' : 'less than a minute ago', unread: true, enter: enterAt(t, 400)},
-          ]}/>
-        </Scaled>
-      </div>
-    </>
-  );
-}
-
-/* ═════════════════════ 5 · PAYMENTS & AGREEMENTS ═════════════════════
- * Method chooser ← src/components/journey/CheckoutStep.tsx (MethodChooser / MethodCard)
- * Invoice ← src/components/journey/InvoiceCard.tsx
- * Signing ← src/components/signature/ContractSigner.tsx
- * Deal closed ← UpdatesCard.tsx + _shared/dealClosed.ts
- */
-/** Brand marks on the canvas — furniture beside the app, never inside it. */
-function PartnerBadge({src, alt, h, style}) {
-  return (
-    <div style={{position: 'absolute', background: '#fff', borderRadius: 16, boxShadow: APP.md, padding: '14px 20px', display: 'flex', alignItems: 'center', ...style}}>
-      <img loading="lazy" src={src} alt={alt} style={{height: h, width: 'auto', display: 'block'}}/>
-    </div>
-  );
-}
-
-function MethodCard({icon, title, detail, note, hot, logo}) {
-  return (
-    <div style={{display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, border: `1px solid ${hot ? 'hsla(213, 93%, 28%, 0.4)' : APP.border60}`,
-      background: hot ? 'hsla(213, 93%, 28%, 0.03)' : APP.card, padding: 16, boxShadow: APP.soft}}>
-      {logo
-        ? <img loading="lazy" src={logo} alt="" style={{width: 44, height: 44, flexShrink: 0, borderRadius: 12, border: `1px solid ${APP.border}`, background: '#fff', objectFit: 'contain', padding: 2}}/>
-        : <div style={{width: 44, height: 44, flexShrink: 0, borderRadius: 12, background: APP.primary10, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-            <Ic n={icon} size={19} color={APP.primary}/>
-          </div>}
-      <div style={{flex: 1, minWidth: 0}}>
-        <div style={{fontSize: 15, fontWeight: 600, color: APP.fg, lineHeight: 1.3}}>{title}</div>
-        <div style={{fontSize: 13.5, color: APP.mutedFg}}>{detail}</div>
-        {note && <div style={{fontSize: 10.5, lineHeight: 1.45, color: APP.mutedFg, marginTop: 4}}>{note}</div>}
-      </div>
-      <Ic n="ChevronRight" size={18} color={APP.mutedFg}/>
-    </div>
-  );
-}
-
-function InvoiceCard({paid, pressed}) {
-  const today = new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
-  return (
-    <div style={{borderRadius: 12, padding: 18, boxShadow: APP.soft, border: `1px solid ${paid ? 'rgba(16,185,129,.3)' : 'hsla(213, 93%, 28%, 0.25)'}`,
-      background: paid ? 'rgba(16,185,129,.06)' : 'hsla(213, 93%, 28%, 0.04)'}}>
-      <div style={{display: 'flex', justifyContent: 'space-between', gap: 12}}>
-        <div>
-          <div style={{fontSize: 15, fontWeight: 600, color: APP.fg}}>Deposit</div>
-          {paid
-            ? <div style={{display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 500, color: APP.emerald700, marginTop: 2}}><Ic n="CheckCircle2" size={14}/>Paid on {today}</div>
-            : <div style={{fontSize: 13.5, color: APP.mutedFg, marginTop: 2}}>Due today</div>}
-        </div>
-        <div style={{fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: APP.fg, fontVariantNumeric: 'tabular-nums'}}>{usd2(500)}</div>
-      </div>
-      {!paid && (
-        <div style={{marginTop: 14, height: 44, borderRadius: 10, background: APP.waterButton, color: '#fff', fontSize: 14.5, fontWeight: 500, boxShadow: APP.lg,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transform: `scale(${pressed ? 0.97 : 1})`}}>
-          <Ic n="CreditCard" size={16}/>Pay Now
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** A handwritten "Sarah Mitchell", drawn in with stroke-dashoffset. */
-const SIG_PATH = 'M14 58c10-22 26-40 34-36 8 4-24 34-16 40 10 8 30-26 38-22 6 3-8 24-2 26 8 2 16-22 22-20 5 2-4 18 2 18 7 0 12-18 18-16 5 2-2 14 4 14 8 0 18-30 26-28 6 2-10 30-4 30 6 0 16-16 22-14 5 2-2 12 4 12 10 0 26-20 40-24';
-
-function SignCard({t}) {
-  const name = typed(WI_CUSTOMER, t, 400, 55);
-  const draw = easeInOut(prog(t, 1300, 1300));
-  const pressAt = 3000;
-  return (
-    <div style={{...cardBase, boxShadow: APP.lg, padding: 20, width: 440}}>
-      <div style={{fontSize: 17, fontWeight: 600, color: APP.fg, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14}}>
-        <Ic n="PenLine" size={19} color={APP.primary}/>Sign This Agreement
-      </div>
-      <div style={{fontSize: 13.5, fontWeight: 500, color: APP.fg, marginBottom: 6}}>Your Full Name</div>
-      <div style={{height: 46, borderRadius: 10, border: `1px solid ${t > 300 && t < 1300 ? APP.primary : APP.border}`, display: 'flex', alignItems: 'center',
-        padding: '0 12px', fontSize: 17, color: name ? APP.fg : APP.mutedFg}}>
-        {name || 'Enter your full legal name'}<Caret h={20} on={t > 300 && t < 1300 && blink(t)}/>
-      </div>
-      <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', padding: 4, borderRadius: 8, background: APP.muted, marginTop: 14}}>
-        <span style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 13, fontWeight: 500, padding: '6px 0', borderRadius: 6, background: APP.card, color: APP.fg, boxShadow: '0 1px 2px rgba(0,0,0,.06)'}}><Ic n="PenLine" size={15}/>Draw Signature</span>
-        <span style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 13, fontWeight: 500, padding: '6px 0', color: APP.mutedFg}}><Ic n="Type" size={15}/>Type to Sign</span>
-      </div>
-      <div style={{marginTop: 12, height: 110, borderRadius: 8, border: `2px dashed hsla(216, 15%, 50%, 0.3)`, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-        <svg width="330" height="90" viewBox="0 0 330 90">
-          <path d={SIG_PATH} fill="none" stroke={APP.fg} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
-            pathLength="1" strokeDasharray="1" strokeDashoffset={1 - draw}/>
-        </svg>
-      </div>
-      <div style={{fontSize: 11.5, color: APP.mutedFg, marginTop: 6}}>Use your finger or stylus to draw your signature above.</div>
-      <div style={{fontSize: 11.5, color: APP.mutedFg, marginTop: 12}}>By clicking "Sign Agreement", you agree to the terms outlined in the document above.</div>
-      <div style={{marginTop: 12, height: 46, borderRadius: 10, background: APP.waterButton, color: '#fff', fontSize: 15, fontWeight: 500, boxShadow: APP.lg,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transform: `scale(${t >= pressAt && t < pressAt + 180 ? 0.97 : 1})`}}>
-        <Ic n="PenLine" size={16}/>Sign Agreement
-      </div>
-    </div>
-  );
-}
-
-function PaymentsBeat({beat, t}) {
-  if (beat === 0) {
-    const pt = pointer(t, [780, 720], [470, 628], 1500, 800, 2600);
-    const total = WI_P.wwhs.retail;
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="right" t={t} height={560} inset={-60}/>
-        <AudiencePill label="Homeowners" side="left"/>
-        <div style={{position: 'absolute', left: 190, top: 44, ...rise(t, 0, 40, 700)}}>
-          <Phone s={1.3}>
-            <JourneyHeader icon="Handshake" eyebrow="Last step" title="How would you like to move forward?"
-              intro="Choose how you'd like to pay, then generate your agreement and sign it right here."/>
-            <div style={{display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16}}>
-              <div style={rise(t, 700, 12)}>
-                <MethodCard icon="Landmark" logo="/uploads/whats-inside/us-bank-avvance.png" title={`Apply for financing with ${WI_FIN.partner}`}
-                  detail={`About ${usd0(monthly(total))}/mo for ${WI_FIN.months} months`}
-                  note="For illustration only — not an offer of credit. Subject to credit approval."/>
-              </div>
-              <div style={rise(t, 950, 12)}>
-                <MethodCard icon="CreditCard" title="Pay by card or bank transfer" detail={`${usd2(total)} in full, securely online`} hot={pt.pressed}/>
-              </div>
-            </div>
-          </Phone>
-        </div>
-        <PartnerBadge src="/uploads/whats-inside/usbank-logo.png" alt="U.S. Bank" h={34} style={{right: 40, top: 100, transform: `scale(${pop(t, 500)})`}}/>
-        <PartnerBadge src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe" h={38} style={{right: 40, top: 180, padding: '10px 20px', transform: `scale(${pop(t, 750)})`}}/>
-        {t < 3300 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-      </>
-    );
-  }
-  if (beat === 1) {
-    const pressAt = 1500, paid = t >= 2100;
-    const pt = pointer(t, [300, 700], [360, 440], 500, 800, pressAt);
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="right" t={t} height={560} inset={-40}/>
-        <AudiencePill label="Homeowners" side="left"/>
-        <div style={{position: 'absolute', left: 40, top: 170, ...rise(t, 80)}}>
-          <Scaled s={1.45} width={440}>
-            <InvoiceCard paid={paid} pressed={pt.down}/>
-            <div style={{marginTop: 10, borderRadius: 12, padding: 18, border: `1px solid hsla(213, 93%, 28%, 0.25)`, background: 'hsla(213, 93%, 28%, 0.04)', boxShadow: APP.soft}}>
-              <div style={{display: 'flex', justifyContent: 'space-between', gap: 12}}>
-                <div>
-                  <div style={{fontSize: 15, fontWeight: 600, color: APP.fg}}>One-Time Purchase</div>
-                  <div style={{display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: APP.mutedFg, marginTop: 2}}><Ic n="CalendarClock" size={14}/>Due at installation — or pay now if you'd prefer</div>
-                </div>
-                <div style={{fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: APP.fg, fontVariantNumeric: 'tabular-nums'}}>{usd2(WI_P.wwhs.retail - 500)}</div>
-              </div>
-            </div>
-          </Scaled>
-        </div>
-        <div style={{position: 'absolute', left: 44, top: 540, display: 'flex', alignItems: 'center', gap: 10, fontSize: 17, fontWeight: 600, color: APP.mutedFg, ...rise(t, 400)}}>
-          Payments by <img loading="lazy" src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe" style={{height: 34}}/>
-        </div>
-        {t < 2300 && <Cursor x={pt.x} y={pt.y} down={pt.down}/>}
-      </>
-    );
-  }
-  if (beat === 2) return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="left" t={t} height={540} inset={-130}/>
-      <AudiencePill label="Homeowners" side="right"/>
-      <div style={{position: 'absolute', right: 40, top: 76, ...rise(t, 80)}}><Scaled s={1.44} origin="top right" width={440}><SignCard t={t}/></Scaled></div>
-    </>
-  );
-  return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="right" t={t} height={560} inset={-60}/>
-      <AudiencePill label="Owners & Managers" side="left"/>
-      <div style={{position: 'absolute', left: 40, top: 110}}>
-        <Scaled s={1.62} width={380}>
-          <UpdatesFeed rows={[
-            ...(t >= 1000 ? [{type: 'deal_closed', when: 'less than a minute ago', unread: true, enter: enterAt(t, 1000)}] : []),
-            {type: 'guided_agreement', when: '4 minutes ago', unread: false, enter: enterAt(t, 150)},
-          ]}/>
-        </Scaled>
-      </div>
-      {t >= 1400 && (
-        <div style={{position: 'absolute', left: 60, top: 560, transform: `scale(${pop(t, 1400, 520)})`, transformOrigin: 'left center',
-          display: 'flex', alignItems: 'center', gap: 10, background: APP.emerald100, color: APP.emerald700, padding: '12px 20px', borderRadius: 999,
-          fontSize: 20, fontWeight: 700, boxShadow: APP.md}}>
-          <Ic n="Trophy" size={20}/>{usd0(WI_P.wwhs.retail)} closed
-        </div>
-      )}
-    </>
-  );
-}
-
-
-/* ═════════════════════ 6 · UPSELLS & AI COACHING ═════════════════════
- * Add-ons ← ProductSelectionStep.tsx (upsell chips, offered once the system is added;
- *   productPriceCents folds selected upsells into the card and summary prices)
- * Discounts ← ContractsTab.tsx promosSlide + promoLabel
- * Pitch Analysis ← src/components/proposal/PitchAnalysisSheet.tsx
- * Upsells and promotions are Commers Water's own (product_upsells / promotions).
- */
-const UPSELLS = [
-  {name: 'Recycling of Old Systems', price: 150},
-  {name: 'Connect Ice Machine', price: 100},
-  {name: 'Basement mounting board', price: 100},
-  {name: 'Drill Counter', price: 100},
-];
-const PICKS = [{i: 0, at: 1500}, {i: 1, at: 2300}];
-const PROMOS = [
-  {name: 'Trade In Discount', label: '$400 off', off: 400, at: 1300},
-  {name: 'Free Recycling of Old System', label: '$150 off', off: 150, at: 2100},
-  {name: 'Free Basic Installation', label: 'Free Installation', off: 0, at: null},
-];
-
-function UpsellCard({t}) {
-  const p = WI_P.wwhs;
-  const on = PICKS.filter((k) => t >= k.at).map((k) => k.i);
-  const price = p.retail + on.reduce((s, i) => s + UPSELLS[i].price, 0);
-  return (
-    <div style={{...wizardCard, width: 560}}>
-      <StepHeader title="Choose Products" description="Select products/services for this customer"/>
-      <div style={{display: 'flex', gap: 18, borderRadius: 12, border: `1px solid ${APP.border}`, overflow: 'hidden'}}>
-        <div style={{width: 140, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
-          <img loading="lazy" src={p.img} alt="" style={{maxHeight: 190, maxWidth: 120}}/>
-        </div>
-        <div style={{flex: 1, padding: '18px 18px 18px 0'}}>
-          <span style={{display: 'inline-block', fontSize: 12, fontWeight: 600, padding: '2px 10px', borderRadius: 999, background: CAT_PILL.Softeners.bg, color: CAT_PILL.Softeners.fg, marginBottom: 6}}>{p.category}</span>
-          <div style={{display: 'flex', justifyContent: 'space-between', gap: 12}}>
-            <div style={{fontSize: 18, fontWeight: 600, color: APP.fg, lineHeight: 1.25}}>{p.name}</div>
-            <div style={{textAlign: 'right', flexShrink: 0}}>
-              <div style={{fontSize: 24, fontWeight: 700, color: APP.primary, lineHeight: 1}}>{usd0(monthly(price))}<span style={{fontSize: 14, fontWeight: 500, opacity: .7}}>/mo</span></div>
-              <div style={{fontSize: 12, color: APP.mutedFg, marginTop: 2, fontVariantNumeric: 'tabular-nums'}}>{usd0(price)} retail</div>
-            </div>
-          </div>
-          <div style={{marginTop: 14, fontSize: 12, fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: APP.mutedFg}}>Add-ons</div>
-          <div style={{display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6}}>
-            {UPSELLS.map((u, i) => {
-              const active = on.includes(i);
-              const pk = PICKS.find((k) => k.i === i);
-              const press = pk && t >= pk.at - 160 && t < pk.at;
-              return (
-                <span key={u.name} style={{display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500, padding: '6px 12px', borderRadius: 999,
-                  border: `1px solid ${active ? APP.primary : APP.border}`, background: active ? APP.primary10 : 'hsla(220, 15%, 94%, 0.4)',
-                  color: active ? APP.primary : APP.mutedFg, transform: `scale(${press ? 0.95 : 1})`}}>
-                  <Ic n={active ? 'Check' : 'Plus'} size={12}/>{u.name}<span style={{fontSize: 11, opacity: .8}}>+{usd0(u.price)}</span>
-                </span>
-              );
-            })}
-          </div>
-          <div style={{marginTop: 16, display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 14px', borderRadius: 10, fontSize: 14, fontWeight: 500, background: APP.primary, color: '#fff'}}>
-            <Ic n="Check" size={16}/> Added
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PromosCard({t}) {
-  const active = PROMOS.filter((p) => p.at != null && t >= p.at);
-  return (
-    <div style={{...wizardCard, width: 520}}>
-      <div style={{fontSize: 12, fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: APP.primary}}>Discounts</div>
-      <div style={{fontSize: 20, fontWeight: 600, color: APP.fg, marginTop: 6}}>Add promotions or discounts?</div>
-      <div style={{fontSize: 13.5, color: APP.mutedFg, marginTop: 4}}>Optional — stack as many as you like.</div>
-      <div style={{display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 16}}>
-        {PROMOS.map((p) => {
-          const on = active.includes(p);
-          const press = p.at != null && t >= p.at - 160 && t < p.at;
-          return (
-            <span key={p.name} style={{display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 500,
-              border: `1px solid ${on ? APP.primary : 'transparent'}`, background: on ? APP.primary5 : 'hsla(220, 15%, 94%, 0.4)', color: on ? APP.primary : APP.mutedFg,
-              transform: `scale(${press ? 0.95 : 1})`}}>
-              <Ic n="Tag" size={12}/>{p.name}<span style={{opacity: .7}}>· {p.label}</span>{on && <Ic n="X" size={12}/>}
-            </span>
-          );
-        })}
-      </div>
-      {active.length > 0 && (
-        <div style={{fontSize: 11.5, color: APP.mutedFg, marginTop: 12}}>
-          {active.length === 1 ? 'This discount applies' : `These ${active.length} discounts apply`} to the agreement and any Stripe invoice you generate.
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Illustrative analysis output — the sheet, its sections and score bands are the real component's. */
-const PITCH = {
-  rep: 'Jordan Ellis', score: 8,
-  summary: 'Strong discovery that tied the 16 grain hardness to the softener before any price came up. The close came a few minutes late.',
-  strengths: ['Opened with their own water report instead of a product pitch.', 'Anchored the monthly payment right after the total.'],
-  improvements: ['Ask for the decision straight after the savings comparison.'],
-  next: ['Send the customer link tonight so their spouse can see it.'],
-};
-
-function PitchSheet({t}) {
-  const done = t >= 1500;
-  const date = new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
-  const section = (icon, title, items, color, bg, at) => (
-    <div style={{...rise(t, at, 10, 400), paddingTop: 14, marginTop: 14, borderTop: `1px solid hsla(220, 15%, 88%, 0.3)`}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-        <span style={{width: 24, height: 24, borderRadius: 8, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Ic n={icon} size={14} color={color}/></span>
-        <span style={{fontSize: 13, fontWeight: 600, color: APP.fg}}>{title}</span>
-      </div>
-      {items.map((it) => (
-        <div key={it} style={{display: 'flex', gap: 10, marginTop: 8, paddingLeft: 4}}>
-          <span style={{marginTop: 6, width: 6, height: 6, borderRadius: 999, background: color, flexShrink: 0}}/>
-          <span style={{fontSize: 13, lineHeight: 1.55, color: 'hsla(216, 50%, 12%, 0.8)'}}>{it}</span>
-        </div>
-      ))}
-    </div>
-  );
-  return (
-    <div style={{width: 470, background: APP.card, borderRadius: 16, boxShadow: APP.lg, overflow: 'hidden'}}>
-      <div style={{padding: '20px 22px 14px', borderBottom: `1px solid hsla(220, 15%, 88%, 0.4)`, display: 'flex', alignItems: 'center', gap: 12}}>
-        <div style={{width: 36, height: 36, borderRadius: 12, background: 'linear-gradient(135deg, hsl(213, 93%, 28%) 0%, hsl(213, 80%, 40%) 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-          <Ic n="Mic" size={18} color="#fff"/>
-        </div>
-        <div>
-          <div style={{fontSize: 15, fontWeight: 600, color: APP.fg}}>Pitch Analysis</div>
-          <div style={{fontSize: 12, color: APP.mutedFg, marginTop: 2}}>{PITCH.rep} · {date} · 6:42 PM</div>
-        </div>
-      </div>
-      <div style={{padding: '18px 22px 22px'}}>
-        {!done ? (
-          <div style={{padding: '34px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center'}}>
-            <div style={{width: 48, height: 48, borderRadius: 16, background: 'linear-gradient(135deg, hsl(213, 93%, 28%) 0%, hsl(213, 80%, 40%) 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <Ic n="RefreshCw" size={20} color="#fff" style={{transform: `rotate(${t * 0.36}deg)`}}/>
-            </div>
-            <div style={{fontSize: 14, fontWeight: 600, color: APP.fg}}>Analyzing your pitch…</div>
-            <div style={{fontSize: 12, color: APP.mutedFg, maxWidth: 220}}>Transcribing audio and generating feedback. This takes about 30 seconds.</div>
-          </div>
-        ) : (
-          <>
-            <div style={{display: 'flex', gap: 16, alignItems: 'flex-start', padding: 16, borderRadius: 16, background: 'hsla(220, 15%, 94%, 0.4)', border: `1px solid hsla(220, 15%, 88%, 0.4)`, ...rise(t, 1500, 10, 400)}}>
-              <div style={{width: 80, height: 80, borderRadius: 16, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                background: 'rgba(16,185,129,.15)', color: APP.emerald700, boxShadow: 'inset 0 0 0 1px rgba(16,185,129,.3)', transform: `scale(${pop(t, 1600)})`}}>
-                <span style={{fontSize: 30, fontWeight: 700, lineHeight: 1}}>{PITCH.score}</span>
-                <span style={{fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.04em', marginTop: 4}}>Excellent</span>
-              </div>
-              <div>
-                <div style={{fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em', color: 'hsla(216, 15%, 50%, 0.7)', marginBottom: 4}}>Overall Score</div>
-                <div style={{fontSize: 13, lineHeight: 1.55, color: 'hsla(216, 50%, 12%, 0.8)'}}>{PITCH.summary}</div>
-              </div>
-            </div>
-            {section('ThumbsUp', 'What You Did Well', PITCH.strengths, '#059669', 'rgba(16,185,129,.1)', 1900)}
-            {section('TrendingUp', 'Areas to Improve', PITCH.improvements, '#d97706', 'rgba(245,158,11,.1)', 2200)}
-            {section('Target', 'Next Steps to Close', PITCH.next, APP.primary, APP.primary10, 2500)}
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function GrowBeat({beat, t}) {
-  if (beat === 0) {
-    const pt = pointer(t, [300, 700], [700, 470], 500, 800, 1500);
-    const pt2 = pointer(t, [700, 470], [520, 500], 1600, 500, 2300);
-    const cur = t < 1600 ? pt : pt2;
-    return (
-      <>
-        <AudiencePill label="Sales Reps" side="left"/>
-        <div style={{position: 'absolute', right: 30, top: 96, ...rise(t, 80)}}><Scaled s={1.32} origin="top right" width={560}><UpsellCard t={t}/></Scaled></div>
-        {t < 2900 && <Cursor x={cur.x} y={cur.y} down={cur.down}/>}
-      </>
-    );
-  }
-  if (beat === 1) {
-    const base = WI_P.wwhs.retail + 250;
-    const off = PROMOS.filter((p) => p.at != null && t >= p.at).reduce((s, p) => s + p.off, 0);
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="right" t={t} height={560} inset={-50}/>
-        <AudiencePill label="Sales Reps" side="left"/>
-        <div style={{position: 'absolute', left: 36, top: 110, ...rise(t, 80)}}><Scaled s={1.3} width={520}><PromosCard t={t}/></Scaled></div>
-        <div style={{position: 'absolute', left: 60, top: 470, ...rise(t, 600)}}>
-          <div style={{fontSize: 15, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', color: APP.mutedFg}}>Today’s total</div>
-          <div style={{display: 'flex', alignItems: 'baseline', gap: 16, marginTop: 6}}>
-            {off > 0 && <span style={{fontSize: 34, fontWeight: 600, color: APP.mutedFg, textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums'}}>{usd0(base)}</span>}
-            <span style={{fontSize: 56, fontWeight: 800, letterSpacing: '-0.03em', color: off > 0 ? APP.emerald700 : APP.fg, fontVariantNumeric: 'tabular-nums'}}>{usd0(base - off)}</span>
-          </div>
-        </div>
-      </>
-    );
-  }
-  return (
-    <>
-      <ProductBleed p={WI_P.wwhs} side="left" t={t} height={540} inset={-130}/>
-      <AudiencePill label={beat === 2 ? 'Sales Reps' : 'Owners & Managers'} side="right"/>
-      <div style={{position: 'absolute', right: 40, top: 76, ...rise(t, 80)}}>
-        <Scaled s={1.24} origin="top right" width={470}><PitchSheet t={beat === 2 ? Math.min(t, 1400) : 1500 + t}/></Scaled>
-      </div>
-    </>
-  );
-}
-
-/* ═════════════════════ 7 · FOLLOW-UP (Fall 2026: texting, calendar, pipelines) ═════════════════════
- * One deal's story, same as the "What's new" launch ad (campaigns/src/compositions/WhatsNew.tsx):
- *   beat 0  ConversationThread ← comms/ConversationPanel + ThreadView + Composer
- *   beat 1  CalendarWeek       ← dashboard/calendar/TimeGrid (Installs = emerald, Google busy = hatched)
- *   beat 2  Pipeline columns   ← dashboard/pipelines/PipelineBoard + DealCard
- * Strings are verbatim from the app: "Delivered", "Outgoing call · 3:24", "You called Jamie",
- * "Enter to send · Shift+Enter for a new line", 'Install · ' || customer_name, "Busy",
- * stage names/colors from ensure_default_pipeline(), reasons from pipeline_card_reason().
- * Customers and messages are a fictional demo; deal values are Commers' real retail prices.
- */
-const FU = {
-  sheetTitle: '#0f1c2e', sheetDesc: '#8592a6', sheetIcon: '#4b5b72', sheetRule: '#eef0f3', sheetFooter: '#fafbfc',
-  peachBg: '#fdf0e6', peachFg: '#9a4a0b', avatarBg: '#e8eef9', avatarFg: '#1e40af',
-  emerald50: '#ecfdf5', emerald500: '#10b981', emerald950: '#022c22',
-  violet50: '#f5f3ff', violet500: '#8b5cf6', violet700: '#6d28d9',
-  amber50: '#fffbeb', amber500: '#f59e0b', mutedSolid: 'hsl(220, 15%, 97%)', muted70: 'hsla(220, 15%, 94%, 0.7)',
-  primaryFg: 'hsl(40, 25%, 98%)',
-};
-const fuPanel = {background: APP.card, borderRadius: 12, overflow: 'hidden', border: `1px solid ${APP.border}`, boxShadow: '0 24px 60px hsla(216, 30%, 15%, 0.18)'};
 /** A thread item / card landing: fade, lift and settle. */
 const land = (p) => ({opacity: Math.min(1, p * 2.5), transform: `translateY(${(1 - p) * 14}px) scale(${0.94 + 0.06 * p})`});
-
-/* ── beat 0 · texting & calls ── */
-const FU_THREAD = [
-  {kind: 'sms', out: true, body: 'Hi Jamie, your proposal is in your inbox.', meta: 'You · 10:12 AM · Delivered', at: 150},
-  {kind: 'sms', out: false, body: 'Can we do the install Thursday?', meta: 'Jamie · 10:20 AM', at: 800},
-  {kind: 'call', label: 'Outgoing call · 3:24', meta: 'You called Jamie · 10:31 AM', at: 1450},
-  {kind: 'sms', out: true, body: 'Booked for Thursday at 9. See you then!', meta: 'You · 10:35 AM · Delivered', at: 3000},
-];
-const FU_TYPE_AT = 1900;            // the reply is typed into the composer, then sent
-
-function ConversationThread({t}) {
-  const reply = FU_THREAD[3];
-  const draft = t >= reply.at ? '' : typed(reply.body, t, FU_TYPE_AT, 26);
-  const meta = (right, children) => (
-    <p style={{margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 4, padding: '0 4px 6px', fontSize: 11, color: APP.mutedFg, justifyContent: right ? 'flex-end' : 'flex-start'}}>{children}</p>
-  );
-  return (
-    <div style={{width: 520, ...fuPanel}}>
-      <div style={{display: 'flex', alignItems: 'flex-start', gap: 10, borderBottom: `1px solid ${FU.sheetRule}`, padding: '18px 16px 14px 20px'}}>
-        <span style={{width: 36, height: 36, borderRadius: 999, background: FU.peachBg, color: FU.peachFg, fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>JS</span>
-        <div style={{flex: 1, display: 'flex', flexDirection: 'column', gap: 3}}>
-          <span style={{fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: FU.sheetTitle}}>Jamie Smith</span>
-          <span style={{fontSize: 12, color: FU.sheetDesc}}>(585) 555-0142 · jamie@example.com</span>
-        </div>
-        <span style={{width: 32, height: 32, marginTop: -6, display: 'flex', alignItems: 'center', justifyContent: 'center', color: FU.sheetIcon}}><Ic n="Phone" size={16}/></span>
-        <Ic n="X" size={16} sw={1.75} color={FU.sheetIcon} style={{opacity: 0.7}}/>
-      </div>
-      <div style={{padding: '10px 20px 8px', display: 'flex', flexDirection: 'column', gap: 4, minHeight: 306}}>
-        <p style={{margin: 0, padding: '4px 0 8px', textAlign: 'center', fontSize: 11, fontWeight: 500, color: APP.mutedFg}}>Today</p>
-        {FU_THREAD.map((it, i) => {
-          const p = easeOut(prog(t, it.at, 380));
-          if (p <= 0) return null;
-          if (it.kind === 'call') {
-            return (
-              <div key={i} style={{display: 'flex', justifyContent: 'center', padding: '6px 0', ...land(p)}}>
-                <div style={{width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, borderRadius: 12, border: `1px dashed ${APP.border}`, padding: '10px 12px'}}>
-                  <p style={{margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 500, color: APP.fg}}><Ic n="PhoneOutgoing" size={14}/> {it.label}</p>
-                  <p style={{margin: 0, fontSize: 11, color: APP.mutedFg}}>{it.meta}</p>
-                </div>
-              </div>
-            );
-          }
-          return (
-            <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: it.out ? 'flex-end' : 'flex-start', ...land(p)}}>
-              <p style={{margin: 0, maxWidth: '85%', padding: '8px 14px', fontSize: 14, lineHeight: 1.4, borderRadius: 16,
-                ...(it.out ? {borderBottomRightRadius: 6, background: APP.primary, color: FU.primaryFg} : {borderBottomLeftRadius: 6, background: APP.muted, color: APP.fg})}}>
-                {it.body}
-              </p>
-              {meta(it.out, <><Ic n="MessageSquare" size={12}/> {it.meta}</>)}
-            </div>
-          );
-        })}
-      </div>
-      <div style={{borderTop: `1px solid ${FU.sheetRule}`, background: FU.sheetFooter, padding: '12px 16px 12px 20px', display: 'flex', flexDirection: 'column', gap: 10}}>
-        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-          <div style={{display: 'flex', borderRadius: 8, background: APP.muted, padding: 2}}>
-            <span style={{height: 32, display: 'flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 6, fontSize: 12, fontWeight: 500, background: APP.bg, boxShadow: '0 1px 2px rgba(0,0,0,0.05)', color: APP.fg}}><Ic n="MessageSquare" size={14}/> Text</span>
-            <span style={{height: 32, display: 'flex', alignItems: 'center', gap: 6, padding: '0 12px', fontSize: 12, fontWeight: 500, color: APP.mutedFg}}><Ic n="Mail" size={14}/> Email</span>
-          </div>
-          <span style={{fontSize: 12, color: APP.mutedFg, fontVariantNumeric: 'tabular-nums'}}>To (585) 555-0142</span>
-        </div>
-        <div style={{minHeight: 56, borderRadius: 8, border: `1px solid ${draft ? APP.primary20 : APP.border}`, background: APP.bg, padding: '8px 12px', fontSize: 14, color: draft ? APP.fg : APP.mutedFg}}>
-          {draft || 'Text Jamie…'}{draft && <Caret h={16} on={blink(t)}/>}
-        </div>
-        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-          <span style={{fontSize: 12, color: APP.mutedFg}}>Enter to send · Shift+Enter for a new line</span>
-          <span style={{height: 44, minWidth: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 8, background: APP.primary, color: FU.primaryFg, fontSize: 14, fontWeight: 500, opacity: draft ? 1 : 0.5}}>
-            <Ic n="Send" size={16}/> Send
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── beat 1 · calendar ── */
-const CAL = {hour: 56, first: 9, hours: 6, gutter: 56, col: 172};
-const CAL_W = CAL.gutter + CAL.col * 3;
-const CAL_DAYS = [['Wed', '11'], ['Thu', '12'], ['Fri', '13']];
-const CAL_DROP = 1100;              // "Install · Jamie Smith" lands on Thursday
-const CAL_SYNCED = 2500;            // Google sync finishes
-const hourLabel = (h) => `${h > 12 ? h - 12 : h} ${h >= 12 ? 'PM' : 'AM'}`;
-
-function CalAppt({b, drop = 1, syncing, highlight = 0}) {
-  const emerald = b.tone === 'emerald';
-  const h = (b.end - b.start) * CAL.hour;
-  return (
-    <div style={{position: 'absolute', top: (b.start - CAL.first) * CAL.hour, height: h, left: CAL.gutter + b.day * CAL.col + 2, width: CAL.col - 4,
-      opacity: Math.min(1, drop * 2), transform: `translateY(${(1 - drop) * -40}px) scale(${1 + 0.04 * highlight})`}}>
-      <div style={{height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 6, padding: '4px 6px',
-        borderLeft: `3px solid ${emerald ? FU.emerald500 : APP.primary}`, background: emerald ? FU.emerald50 : APP.primary10, color: emerald ? FU.emerald950 : APP.fg,
-        boxShadow: highlight ? `0 0 0 ${2 * highlight}px ${FU.emerald500}, 0 1px 3px hsla(216, 30%, 15%, 0.08)` : '0 1px 3px hsla(216, 30%, 15%, 0.08)'}}>
-        <span style={{display: 'flex', alignItems: 'center', gap: 4}}>
-          <span style={{fontSize: 12, fontWeight: 600, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{b.title}</span>
-          {syncing && <Ic n="Loader2" size={12} style={{marginLeft: 'auto', opacity: 0.6, flexShrink: 0}}/>}
-        </span>
-        <span style={{fontSize: 11, lineHeight: 1.2, opacity: 0.8, fontVariantNumeric: 'tabular-nums'}}>{b.time}</span>
-        {h >= 64 && b.owner && <span style={{fontSize: 11, lineHeight: 1.2, opacity: 0.7}}>{b.owner}</span>}
-      </div>
-    </div>
-  );
-}
-
-function CalendarWeek({t}) {
-  const drop = t >= CAL_DROP ? back(prog(t, CAL_DROP, 520)) : 0;
-  const syncing = t >= CAL_DROP && t < CAL_SYNCED;
-  const hl = prog(t, CAL_SYNCED, 600);
-  const highlight = hl <= 0 ? 0 : hl < 0.5 ? hl * 2 : 1 - (hl - 0.5) * 1.3;
-  const H = CAL.hour;
-  return (
-    <div style={{width: CAL_W, ...fuPanel}}>
-      <div style={{display: 'grid', gridTemplateColumns: `${CAL.gutter}px repeat(3, ${CAL.col}px)`, borderBottom: `1px solid ${APP.border}`}}>
-        <div/>
-        {CAL_DAYS.map(([dow, d]) => (
-          <div key={d} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '8px 0', borderLeft: `1px solid ${APP.border60}`}}>
-            <span style={{fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.025em', color: APP.mutedFg}}>{dow}</span>
-            <span style={{width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 999, fontSize: 15, fontWeight: 600, color: APP.fg}}>{d}</span>
-          </div>
-        ))}
-      </div>
-      <div style={{position: 'relative', height: CAL.hours * H + 10}}>
-        {Array.from({length: CAL.hours + 1}, (_, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && <span style={{position: 'absolute', right: CAL_W - CAL.gutter + 8, top: i * H, transform: 'translateY(-50%)', fontSize: 11, color: APP.mutedFg, fontVariantNumeric: 'tabular-nums'}}>{hourLabel(CAL.first + i)}</span>}
-            <div style={{position: 'absolute', left: CAL.gutter, right: 0, top: i * H, borderTop: `1px solid ${APP.border60}`}}/>
-          </React.Fragment>
-        ))}
-        {[0, 1, 2].map((c) => <div key={c} style={{position: 'absolute', top: 0, bottom: 0, left: CAL.gutter + c * CAL.col, borderLeft: `1px solid ${APP.border60}`}}/>)}
-        <div style={{position: 'absolute', top: 2 * H, height: 1.5 * H, left: CAL.gutter + 2 * CAL.col + 2, width: CAL.col - 4, borderRadius: 6, border: `1px dashed ${APP.border}`,
-          background: FU.muted70, padding: '2px 6px', fontSize: 11, color: APP.mutedFg, backgroundImage: `repeating-linear-gradient(135deg, transparent 0 6px, ${APP.border60} 6px 7px)`}}>Busy</div>
-        <CalAppt b={{day: 0, start: 9, end: 10, title: 'Water test · Ruiz', time: '9 – 10 AM', tone: 'blue'}}/>
-        <CalAppt b={{day: 0, start: 13, end: 15, title: 'Install · Owen Gallagher', time: '1 – 3 PM', owner: 'Maria Chen', tone: 'emerald'}}/>
-        <CalAppt b={{day: 1, start: 13, end: 14, title: 'Water test · Okafor', time: '1 – 2 PM', tone: 'blue'}}/>
-        <CalAppt b={{day: 2, start: 12, end: 13, title: 'Water test · Patel', time: '12 – 1 PM', tone: 'blue'}}/>
-        {drop > 0 && <CalAppt b={{day: 1, start: 9, end: 11, title: 'Install · Jamie Smith', time: '9 – 11 AM', owner: 'Jake Reynolds', tone: 'emerald'}}
-          drop={drop} syncing={syncing} highlight={highlight}/>}
-      </div>
-    </div>
-  );
-}
-
-/* ── beat 2 · pipelines ── */
-const PIPE_COL = 284;
-const PIPE_CARD = 130;
-const PIPE_LIFT = 900;              // Jamie's card lifts…
-const PIPE_MOVE = 700;              // …glides from Signed to Installed…
-const PIPE_LAND = PIPE_LIFT + 200 + PIPE_MOVE;  // …and lands as "Install scheduled"
-
-function PipeSignal({tag}) {
-  const base = {display: 'inline-flex', alignItems: 'center', gap: 4, height: 20, padding: '0 6px', borderRadius: 6, fontSize: 11, fontWeight: 500, background: APP.muted, color: APP.mutedFg};
-  if (tag === 'signed') return <span style={{...base, background: FU.violet50, color: FU.violet700}}><Ic n="FileCheck2" size={12}/> Signed</span>;
-  if (tag === 'paid') return <span style={{...base, background: FU.emerald50, color: APP.emerald700}}><Ic n="CircleDollarSign" size={12}/> Paid</span>;
-  return <span style={base}><Ic n="CalendarCheck" size={12}/> {tag.install}</span>;
-}
-
-function DealCard({deal, lifted = 0, style}) {
-  return (
-    <div style={{position: 'relative', display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 8, border: `1px solid ${APP.border}`, background: APP.card, width: PIPE_COL - 16,
-      boxShadow: lifted ? APP.lg : '0 1px 2px rgba(15,26,46,0.06)', outline: lifted ? `1px solid ${APP.primary20}` : undefined, ...style}}>
-      <div style={{display: 'flex', alignItems: 'flex-start', gap: 8}}>
-        <p style={{margin: 0, flex: 1, fontSize: 13, fontWeight: 600, lineHeight: '20px', color: APP.fg}}>{deal.name}</p>
-        <span style={{fontSize: 13, fontWeight: 600, lineHeight: '20px', color: APP.fg, fontVariantNumeric: 'tabular-nums'}}>{deal.value}</span>
-      </div>
-      <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>{deal.tags.map((tg, i) => <PipeSignal key={i} tag={tg}/>)}</div>
-      <div style={{display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: APP.mutedFg}}>
-        <span style={{display: 'flex', alignItems: 'center', gap: 6}}>
-          <span style={{width: 20, height: 20, borderRadius: 999, background: FU.avatarBg, color: FU.avatarFg, fontSize: 9, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{deal.rep[0]}</span>
-          {deal.rep[1]}
-        </span>
-        <span style={{marginLeft: 'auto', fontVariantNumeric: 'tabular-nums'}}>{deal.days}</span>
-      </div>
-      <p style={{margin: 0, display: 'flex', alignItems: 'center', gap: 4, borderTop: `1px solid ${APP.border60}`, paddingTop: 8, fontSize: 11, lineHeight: '16px', color: APP.mutedFg}}>
-        <Ic n="Zap" size={12} color={APP.primary}/> {deal.reason}
-      </p>
-    </div>
-  );
-}
-
-function StageColumn({name, dot, soft, count, total, height, over = 0, children}) {
-  return (
-    <section style={{width: PIPE_COL, height, display: 'flex', flexDirection: 'column', borderRadius: 12, background: FU.mutedSolid, flexShrink: 0}}>
-      <header style={{display: 'flex', flexDirection: 'column', gap: 2, padding: '10px 12px 8px', borderRadius: '12px 12px 0 0', background: soft}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-          <span style={{width: 8, height: 8, borderRadius: 999, background: dot}}/>
-          <h4 style={{margin: 0, fontSize: 13, fontWeight: 600, color: APP.fg}}>{name}</h4>
-          <span style={{borderRadius: 6, background: APP.card, padding: '0 6px', fontSize: 11, fontWeight: 600, color: APP.mutedFg, fontVariantNumeric: 'tabular-nums'}}>{count}</span>
-          <Ic n="Zap" size={14} color={APP.primary} style={{marginLeft: 'auto'}}/>
-        </div>
-        <p style={{margin: 0, paddingLeft: 16, fontSize: 12, fontWeight: 500, color: APP.mutedFg, fontVariantNumeric: 'tabular-nums'}}>{total}</p>
-      </header>
-      <div style={{position: 'relative', flex: 1, borderRadius: '0 0 12px 12px', background: over ? APP.primary5 : undefined, boxShadow: over ? `inset 0 0 0 2px ${APP.primary20}` : undefined}}>{children}</div>
-    </section>
-  );
-}
-
-const JAKE = ['JR', 'Jake Reynolds'], MARIA = ['MC', 'Maria Chen'], TYLER = ['TB', 'Tyler Brooks'];
-const DEAL = {
-  jamieSigned: {name: 'Jamie Smith', value: '$5,799', tags: ['signed'], days: '2d', reason: 'Customer signed', rep: JAKE},
-  jamieBooked: {name: 'Jamie Smith', value: '$5,799', tags: ['signed', {install: 'Install Nov 12'}], days: 'Today', reason: 'Install scheduled', rep: JAKE},
-  dana: {name: 'Dana Whitfield', value: '$4,399', tags: ['signed'], days: '1d', reason: 'Customer signed', rep: MARIA},
-  noah: {name: 'Noah Patel', value: '$4,899', tags: ['signed'], days: '4d', reason: 'Customer signed', rep: TYLER},
-  marcus: {name: 'Marcus Hill', value: '$4,899', tags: ['signed', 'paid', {install: 'Installed'}], days: '3d', reason: 'Install scheduled', rep: JAKE},
-  sam: {name: 'Sam Delgado', value: '$5,799', tags: ['signed', 'paid', {install: 'Installed'}], days: '5d', reason: 'Install scheduled', rep: MARIA},
-};
-
-function PipelineColumns({t}) {
-  const step = PIPE_CARD + 8;
-  const lift = easeOut(prog(t, PIPE_LIFT, 260));
-  const move = easeInOut(prog(t, PIPE_LIFT + 200, PIPE_MOVE));
-  const landed = t >= PIPE_LAND;
-  const settle = prog(t, PIPE_LAND, 300);
-  const liftAmt = landed ? 1 - settle : lift;
-  const slot = (i) => 8 + i * step;
-  // Signed: Jamie, Dana, Noah → Dana and Noah slide up. Installed: Marcus, Sam → slide down for Jamie.
-  const up = easeInOut(prog(move, 0.2, 0.6));
-  const down = easeInOut(prog(move, 0.5, 0.5));
-  const H = 3 * step + 62;
-  return (
-    <div style={{position: 'relative', width: PIPE_COL * 2 + 12, display: 'flex', gap: 12}}>
-      <StageColumn name="Signed" dot={FU.violet500} soft={FU.violet50} count={landed ? 2 : 3} total={landed ? '$9,298' : '$15,097'} height={H}/>
-      <StageColumn name="Installed" dot={FU.amber500} soft={FU.amber50} count={landed ? 3 : 2} total={landed ? '$16,497' : '$10,698'} height={H} over={!landed && move > 0.5 ? 1 : 0}/>
-      <div style={{position: 'absolute', top: 54, left: 0, right: 0, bottom: 0}}>
-        <DealCard deal={DEAL.dana} style={{position: 'absolute', left: 8, top: lerp(slot(1), slot(0), up)}}/>
-        <DealCard deal={DEAL.noah} style={{position: 'absolute', left: 8, top: lerp(slot(2), slot(1), up)}}/>
-        <DealCard deal={DEAL.marcus} style={{position: 'absolute', left: PIPE_COL + 20, top: lerp(slot(0), slot(1), down)}}/>
-        <DealCard deal={DEAL.sam} style={{position: 'absolute', left: PIPE_COL + 20, top: lerp(slot(1), slot(2), down)}}/>
-        <DealCard deal={landed ? DEAL.jamieBooked : DEAL.jamieSigned} lifted={liftAmt}
-          style={{position: 'absolute', zIndex: 2, left: 8 + move * (PIPE_COL + 12), top: slot(0) - 10 * liftAmt,
-            transform: `rotate(${1.5 * liftAmt}deg) scale(${1 + 0.04 * liftAmt})`}}/>
-      </div>
-    </div>
-  );
-}
-
-function FollowUpBeat({beat, t}) {
-  if (beat === 0) {
-    return (
-      <>
-        <ProductBleed p={WI_P.wwhs} side="left" t={t} height={560} inset={-60}/>
-        <AudiencePill label="Sales Reps" side="right"/>
-        <div style={{position: 'absolute', right: 40, top: 70, ...rise(t, 0)}}><Scaled s={1.12} origin="top right" width={520}><ConversationThread t={t}/></Scaled></div>
-      </>
-    );
-  }
-  if (beat === 1) {
-    return (
-      <>
-        <ProductBleed p={WI_P.vortex} side="right" t={t} height={560} inset={-80}/>
-        <AudiencePill label="Your whole team" side="left"/>
-        <div style={{position: 'absolute', left: 40, top: 96, ...rise(t, 0)}}><Scaled s={1.18} width={CAL_W}><CalendarWeek t={t}/></Scaled></div>
-      </>
-    );
-  }
-  return (
-    <>
-      <ProductBleed p={WI_P.evolve} side="right" t={t} height={560} inset={-90}/>
-      <AudiencePill label="Owners & Managers" side="left"/>
-      <div style={{position: 'absolute', left: 40, top: 92, ...rise(t, 0)}}><Scaled s={1.2} width={PIPE_COL * 2 + 12}><PipelineColumns t={t}/></Scaled></div>
-    </>
-  );
-}
-
-/* ═════════════════════ copy + section ═════════════════════ */
-const WI_PROPS = [
-  {
-    key: 'onboarding', color: {solid: '#2563eb', tint: '#eff6ff', ink: '#1d4ed8'}, focus: ['left', 'right', 'left', 'right'], label: 'Quick onboarding', icon: 'Rocket', Beat: OnboardingBeat,
-    title: 'Set up your account in minutes to start sending and closing proposals.',
-    summary: 'A six-step Launchpad walks you from an empty workspace to a proposal wizard your reps can close with, and most of it is done for you.',
-    bullets: [
-      'One checklist, top to bottom: six steps and you’re ready to sell.',
-      'Import your systems with photos and descriptions filled in. You just set the prices.',
-      'Pick our agreement and presentation templates to go live instantly, or send us yours to customize.',
-      'Connect Stripe and your financing partners, then start your first proposal.',
-    ],
-  },
-  {
-    key: 'pricing', color: {solid: '#e11d48', tint: '#fff1f2', ink: '#be123c'}, focus: ['left', 'right', 'left', 'right'], label: 'Pricing control', icon: 'SlidersHorizontal', Beat: PricingBeat,
-    title: 'Protect your margin on every water system your reps sell.',
-    summary: 'You set the floor and reps set their price above it, so no deal gets discounted into a loss.',
-    bullets: [
-      'Set a red line on any product. Only admins and managers see it.',
-      'Reps can’t quote below the line. The field won’t let them.',
-      'Above the line, each rep sets their own retail price, and their proposals use it.',
-      'Products with no red line keep a fixed price reps can’t change.',
-    ],
-  },
-  {
-    key: 'presentation', color: {solid: '#b45309', tint: '#fffbeb', ink: '#b45309'}, focus: ['left', 'right', 'left', 'right'], label: 'In-home presentation', icon: 'Presentation', Beat: PresentationBeat,
-    title: 'Give every homeowner the same winning water presentation.',
-    summary: 'A guided wizard keeps every rep on your best pitch — their water, the right system, and the savings — on a tablet at the kitchen table.',
-    bullets: [
-      'Their ZIP’s public water report is waiting before you test. Log your own results and they take over.',
-      'Build the system in front of them. The monthly payment updates at your financing rate.',
-      'Show exactly what your maintenance plan covers, and what it costs each month.',
-      'Close on a 20-year savings comparison against what they spend today.',
-    ],
-  },
-  {
-    key: 'virtual', color: {solid: '#7c3aed', tint: '#f5f3ff', ink: '#6d28d9'}, focus: ['right', 'left', 'right', 'right'], label: 'Virtual sales', icon: 'Send', Beat: VirtualBeat,
-    title: 'Send water proposals customers sign from home.',
-    summary: 'One link carries the whole pitch, so the homeowner who opens it Thursday night gets the presentation, not just a price.',
-    bullets: [
-      'Email the customer link straight from the proposal.',
-      'No water test? They see their utility’s public EPA report, looked up from their ZIP.',
-      'They compare your options and pick one from their phone.',
-      'You get notified the moment they choose, and when they’re ready to sign.',
-    ],
-  },
-  {
-    key: 'grow', color: {solid: '#0e7490', tint: '#ecfeff', ink: '#0e7490'}, focus: ['right', 'left', 'right', 'right'], label: 'Upsells & coaching', icon: 'Sparkles', Beat: GrowBeat,
-    title: 'Grow every ticket, and coach every rep.',
-    summary: 'Add-ons and promotions are one tap away during the pitch, and every recorded appointment comes back scored with the next step to close.',
-    bullets: [
-      'Offer add-ons the moment a system is added. The price updates as you tap.',
-      'Stack your promotions to close the gap. The agreement and invoice follow.',
-      'Record the appointment, and AI transcribes and scores it in about 30 seconds.',
-      'Managers see what went well, what to fix and the exact next step to close.',
-    ],
-  },
-  {
-    key: 'payments', color: {solid: '#047857', tint: '#ecfdf5', ink: '#047857'}, focus: ['left', 'left', 'right', 'left'], label: 'Payments & agreements', icon: 'FileSignature', Beat: PaymentsBeat,
-    title: 'Get paid and signed before the deal goes cold.',
-    summary: 'Financing, Stripe payments and a signed agreement in the same flow as the sale. Taking a check or cash? Record it and move on.',
-    bullets: [
-      'Customers apply with your lender, like U.S. Bank, or pay by card or bank through Stripe.',
-      'Take a deposit now and collect the balance at install. Stripe confirms payment in seconds.',
-      'They sign on any device. Draw it or type it, and the agreement is done.',
-      'Every admin and manager hears the moment the deal closes.',
-    ],
-  },  {
-    key: 'followup', color: {solid: '#c026d3', tint: '#fdf4ff', ink: '#a21caf'}, focus: ['right', 'left', 'left'], label: 'Follow-up & scheduling', icon: 'MessagesSquare', Beat: FollowUpBeat,
-    title: 'Keep every water deal moving.',
-    summary: 'Talk to the homeowner, book the install and watch the deal move, all from the deal itself.',
-    bullets: [
-      'Text, email and call homeowners right from the deal.',
-      'Book the install, and it lands on Google Calendar too.',
-      'Your deal board moves itself when customers open, sign, pay or book.',
-    ],
-  },
-];
-
-
-/* ── Phone layout ──────────────────────────────────────────────────────
- * A 600×760 portrait canvas. The top half shows the beat's control (the desktop scene,
- * cropped to `box` = [x, y, width] in desktop canvas px and scaled to fit); the bottom
- * half is the equipment, fully in frame, with the beat's bullet as a caption beside it.
- */
-const M = (box, product, side, pill) => ({box, product, side, pill});
-const WI_MOBILE = {
-  onboarding: [M([40, 92, 710], 'wwhs', 'right', 'Owners'), M([210, 96, 710], 'croPro', 'left', 'Owners'),
-               M([40, 150, 710], 'vortex', 'right', 'Owners'), M([210, 96, 710], 'evolve', 'left', 'Owners')],
-  pricing: [M([36, 108, 667], 'wwhs', 'right', 'Owners & Managers'), M([356, 300, 560], 'wwhs', 'left', 'Sales Reps'),
-            M([44, 222, 560], 'wwhs', 'right', 'Sales Reps'), M([218, 200, 706], 'croPro', 'left', 'Sales Reps')],
-  presentation: [M([36, 104, 707], 'wwhs', 'right', 'Sales Reps'), M([250, 84, 680], 'croPro', 'left', 'Sales Reps'),
-                 M([36, 110, 728], 'croPro', 'right', 'Sales Reps'), M([280, 88, 650], 'wwhs', 'left', 'Sales Reps & Homeowners')],
-  virtual: [M([299, 140, 605], 'wwhs', 'left', 'Sales Reps'), M([190, 64, 487], 'wwhs', 'right', 'Homeowners'),
-            M([262, 40, 437], 'vortex', 'right', 'Homeowners'), M([300, 130, 616], 'wwhs', 'left', 'Sales Reps')],
-  grow: [M([191, 96, 739], 'vortex', 'right', 'Sales Reps'), M([36, 110, 676], 'wwhs', 'right', 'Sales Reps'),
-         M([337, 76, 583], 'wwhs', 'left', 'Sales Reps'), M([337, 76, 583], 'wwhs', 'left', 'Owners & Managers')],
-  payments: [M([190, 44, 730], 'wwhs', 'right', 'Homeowners'), M([40, 170, 638], 'wwhs', 'right', 'Homeowners'),
-             M([286, 76, 634], 'wwhs', 'left', 'Homeowners'), M([40, 110, 616], 'wwhs', 'right', 'Owners & Managers')],  followup: [M([271, 122, 715], 'wwhs', 'left', 'Sales Reps'), M([53, 127, 648], 'vortex', 'right', 'Your whole team'),
-             M([28, 141, 720], 'evolve', 'right', 'Owners & Managers')],
-};
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(() => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -2088,9 +170,6 @@ function usePrefersReducedMotion() {
   }, []);
   return reduced;
 }
-
-
-
 
 function useWidth(ref, fallback) {
   const [w, setW] = useState(fallback);
@@ -2105,113 +184,6 @@ function useWidth(ref, fallback) {
     return () => ro.disconnect();
   }, []);
   return w;
-}
-
-const wiVars = (p) => ({'--wi-solid': p.color.solid, '--wi-tint': p.color.tint, '--wi-ink': p.color.ink});
-
-/* ── Feature grid ──────────────────────────────────────────────────────
- * Used by the product pages (/sales itself shows the CD_STORY clips). One function per card. A card plays ONE beat of an existing value-prop scene,
- * cropped to that beat's control (WI_MOBILE boxes). Cards rest on the beat's finished
- * frame and only animate while hovered (mouse) or while centred on screen (touch), so
- * at most one plays at a time.
- */
-const FEATURES = [
-  {prop: 'presentation', beat: 0, icon: 'Droplets',    label: 'Water test',      dy: 58,      title: 'Show them their water.',              sub: 'Their ZIP’s local water report loads on its own. Log your test and it sits right on top.'},
-  {prop: 'presentation', beat: 1, icon: 'Package',     label: 'System buildout', title: 'Build the system in front of them.',  sub: 'The monthly payment updates at your financing rate as you go.'},
-  {prop: 'presentation', beat: 3, icon: 'TrendingUp',  label: 'Savings',         title: 'Close on the savings.',               sub: 'A 20-year comparison against what they spend today.'},
-  {prop: 'pricing',      beat: 1, icon: 'ShieldCheck', label: 'Red-line pricing', dy: -56, title: 'Nobody sells below your floor.',     sub: 'Set a red line on any product. Reps can’t quote under it.'},
-  {prop: 'grow',         beat: 0, icon: 'PlusCircle',  label: 'Add-ons',         title: 'Add-ons in one tap.',                 sub: 'Offer upgrades the moment a system is added. The price updates live.'},
-  {prop: 'grow',         beat: 3, icon: 'Mic',         label: 'AI coaching',     title: 'Every pitch, scored by AI.',          sub: 'Record the appointment and get a score and next steps in about 30 seconds.'},
-  {prop: 'virtual',      beat: 2, icon: 'Smartphone',  label: 'Remote sales',    title: 'They choose from their couch.',       sub: 'Send one link. They compare your options and pick one from their phone.'},
-  {prop: 'payments',     beat: 0, icon: 'Landmark',    label: 'Financing',       title: 'Financing right in the proposal.',    sub: 'Apply with your lender, or pay by card or bank through Stripe.'},
-  {prop: 'payments',     beat: 2, icon: 'PenLine',     label: 'E-signature',     title: 'Signed on any device.',               sub: 'Draw it or type it, and the agreement is done.'},
-  {prop: 'followup',     beat: 0, icon: 'MessagesSquare', label: 'Texting & calls', isNew: true, title: 'Text and call from the deal.',      sub: 'Text, email and call homeowners right from the deal. Every reply stays with the customer it’s about.'},
-  {prop: 'followup',     beat: 1, icon: 'CalendarDays',   label: 'Calendar',        isNew: true, title: 'Book the install. It’s on Google too.', sub: 'Installs and water tests land on your team’s calendar and sync to Google Calendar.'},
-  {prop: 'followup',     beat: 2, icon: 'Columns3',       label: 'Pipelines',       isNew: true, title: 'A deal board that moves itself.',   sub: 'Cards move on their own when customers open, sign, pay or book. No dragging cards around.'},
-];
-const REST_T = BEAT * 0.9;          // finished state shown while a card is idle
-const HOLD = 900;                   // linger on the finished state before replaying
-
-function useCanHover() {
-  const q = '(hover: hover) and (pointer: fine)';
-  return !!(window.matchMedia && window.matchMedia(q).matches);
-}
-
-// Touch screens: a card plays while it sits in the middle band of the viewport.
-function useCentered(ref, enabled) {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!enabled || !el || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), {rootMargin: '-38% 0px -38% 0px'});
-    io.observe(el);
-    return () => io.disconnect();
-  }, [enabled]);
-  return on;
-}
-
-// Loops one beat while `playing`; snaps back to the finished frame when it stops.
-function useBeatLoop(playing) {
-  const [t, setT] = useState(null);
-  useEffect(() => {
-    if (!playing) { setT(null); return; }
-    let raf, start = performance.now(), last = 0;
-    const tick = (now) => {
-      const e = (now - start) % (BEAT + HOLD);
-      if (now - last >= 33) { last = now; setT(Math.min(e, BEAT * 0.97)); }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
-  return t;
-}
-
-// Crop boxes were framed for the phone layout's 568×364 band; a 4:3 frame pads the box a
-// little and centres the control vertically. Returns the .wi-canvas transform for width `w`.
-function wiCrop(key, beat, dy, w) {
-  const [bx, by, bw] = WI_MOBILE[key][beat].box;
-  const cw = bw * 1.08;
-  const x = bx - (cw - bw) / 2;
-  const y = Math.max(0, Math.min(720 - cw * 0.75, by - (cw * 0.75 - bw * 364 / 568) / 2 + (dy || 0)));
-  return `scale(${w / cw}) translate(${-x}px, ${-y}px)`;
-}
-
-function WiCard({f}) {
-  const {useRef} = React;
-  const prop = WI_PROPS.find(p => p.key === f.prop);
-  const cardRef = useRef(null);
-  const mediaRef = useRef(null);
-  const reduced = usePrefersReducedMotion();
-  const canHover = useCanHover();
-  const [hover, setHover] = useState(false);
-  const centered = useCentered(cardRef, !canHover);
-  const playing = !reduced && (canHover ? hover : centered);
-  const t = useBeatLoop(playing);
-  const lt = t === null ? REST_T : t;
-  const w = useWidth(mediaRef, 380);
-  const crop = wiCrop(prop.key, f.beat, f.dy, w);
-  const Beat = prop.Beat;
-  return (
-    // `reveal` lives on a wrapper: useReveal adds `visible` to it imperatively, and a
-    // className React re-renders (is-playing) would wipe that and hide the card.
-    <div className="reveal wig-cell">
-    <article className={`wig-card${playing ? ' is-playing' : ''}`} ref={cardRef} style={wiVars(prop)}
-      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-      <div className="wig-media" ref={mediaRef} aria-hidden="true">
-        <div className="wi-canvas" style={{transform: crop}}>
-          <WiMobile.Provider value={true}><Beat beat={f.beat} t={lt}/></WiMobile.Provider>
-        </div>
-        {canHover && !reduced && <span className="wig-play" title="Hover to play"><Ic n="Play" size={12}/></span>}
-      </div>
-      <div className="wig-body">
-        <span className="wig-tags"><span className="wig-label"><Ic n={f.icon} size={14}/>{f.label}</span>{f.isNew && <span className="wig-new">New</span>}</span>
-        <h3 className="wig-title">{f.title}</h3>
-        <p className="wig-sub">{f.sub}</p>
-      </div>
-    </article>
-    </div>
-  );
 }
 
 // Plan pricing mirrors /sales/checkout-v2, /sales/start and the Treat Engine,
@@ -2468,9 +440,6 @@ function Pricing() {
   );
 }
 
-
-
-
 function Footer({te}) {
   return (
     <footer className="footer">
@@ -2564,7 +533,7 @@ const Ck = ({children}) => <li className="v2-check"><i>✓</i><span>{children}</
 function V2Head({eyebrow, l1, l2, sub, center, dark}) {
   return (
     <div className={`v2-head${center ? ' center' : ''}${dark ? ' dark' : ''}`}>
-      <div className="eyebrow">{eyebrow}</div>
+      {eyebrow && <div className="eyebrow">{eyebrow}</div>}
       <h2>{l1}{l2 && <><br/><em>{l2}</em></>}</h2>
       {sub && <p>{sub}</p>}
     </div>
@@ -2924,41 +893,56 @@ function V2Compare() {
  * Clips: treatprezi campaigns/src/compositions/ClearDealsSite.tsx (render with scripts/render-cd-site.sh), the same
  * light system as the TreatLeads loops on /ads. They carry no headline of their own; the words are here. Every figure in
  * them is the Tarheel Pure Water demo deal. Order follows the sale: test → build → savings → send → sign → follow up. */
+/* What each loop shows, for screen readers. Clips: scripts/render-cd-site.sh in the campaigns repo. */
+const CD_LOOPS = {
+  water: 'Typing ZIP code 28409, the local water report loading at 12.3 grains per gallon, then the in-home test results landing under it',
+  build: 'Adding a softener, a reverse osmosis system and a booster pump while the monthly payment climbs to $150.98',
+  savings: 'Spending $165 a month now next to $151 a month to own the system, then a 20-year chart reaching $19,670 in savings',
+  send: 'Sending a proposal, the tracker turning to Opened, and the homeowner scrolling her water results and recommended system on her phone',
+  close: 'Choosing financing at $111 a month, signing the agreement, and a Deal closed update',
+  follow: 'Clear AI writing a follow-up, the homeowner replying, Clear AI stepping back, the sales rep answering and the install landing on the calendar',
+  redline: 'An owner setting a $6,200 red line, a rep’s $5,900 price being refused, then $6,495 saving',
+  board: 'A deal moving from Sent to Signed to Paid on its own, then the sales rep taking first place on the leaderboard',
+  setup: 'Picking a brand and the catalog loading, then the presentation, agreement, payments and lenders each getting checked off',
+  options: 'Two options side by side at $82.11 and $111.00 a month, the homeowner tapping Option B, and the sales rep getting the update',
+  pitch: 'A sales rep saving an appointment recording, the pitch being analyzed, then a score of 8 with what went well and next steps to close',
+  leaders: 'A team leaderboard ranked by revenue, then re-ranking by close rate with one tap',
+  week: 'Clear AI writing day 1, 2, 4 and 7 of a follow-up from the customer’s water test, discount and monthly payment',
+  thread: 'An opened proposal email, a recorded call and a text in one conversation, with a second team member answering the customer',
+  crm: 'A lead arriving from a CRM, being assigned, presented, financed and signed, then the closed deal going back to the CRM',
+  calendar: 'A homeowner booking a 10:00 AM water test, the visit landing on the team’s week and syncing to Google Calendar',
+  catalog: 'Asking for Good, Better and Best packages by chat, checking the preview, then saying yes to save them',
+};
+
 const CD_STORY = [
   {clip: 'water', eyebrow: 'Water test', l1: 'Show them', l2: 'their water.',
    text: 'Type the ZIP and their local water report loads on its own. Log your in-home test and it sits right on top.',
    checks: ['Public water data, not a sales claim', 'Flags what needs treatment'],
-   link: ['/sales/in-home', 'See in-home proposals'],
-   label: 'Typing ZIP code 28409, the local water report loading at 12.3 grains per gallon, then the in-home test results landing under it'},
+   link: ['/sales/in-home', 'See in-home proposals']},
   {clip: 'build', eyebrow: 'System buildout', l1: 'Build the system.', l2: 'Watch the payment move.',
    text: 'Tap in the softener, the RO and the add-ons. The total and the monthly payment update at your lender’s rate as you go.',
    checks: ['Your catalog, at your prices', 'Packages, add-ons and care plans built in'],
-   link: ['/sales/in-home', 'See the buildout'],
-   label: 'Adding a softener, a reverse osmosis system and a booster pump while the monthly payment climbs to $150.98'},
+   link: ['/sales/in-home', 'See the buildout']},
   {clip: 'savings', eyebrow: 'Savings', l1: 'Close on', l2: 'the savings.',
    text: 'Put what hard water already costs them next to owning the system. Then show how far apart the two get over 20 years.',
    checks: ['Monthly and 20-year views', 'Shows the year it pays for itself'],
-   link: ['/sales/in-home', 'See the comparison'],
-   label: 'Spending $165 a month now next to $151 a month to own the system, then a 20-year chart reaching $19,670 in savings'},
+   link: ['/sales/in-home', 'See the comparison']},
   {clip: 'send', eyebrow: 'Remote sales', l1: 'Not ready yet?', l2: 'Send the link.',
    text: 'They get the whole proposal on their phone: their water, their system, their payment. You see it the moment they open it.',
    checks: ['Quote out-of-area homes without the drive', '“Let me think about it” gets the full pitch again'],
-   link: ['/sales/remote', 'See remote proposals'],
-   label: 'Sending a proposal, the tracker turning to Opened, and the homeowner scrolling her water results and recommended system on her phone'},
+   link: ['/sales/remote', 'See remote proposals']},
   {clip: 'close', eyebrow: 'Financing and signature', l1: 'They pick how to pay.', l2: 'Then they sign.',
    text: 'Your lenders, card, bank, check or cash, all inside the proposal. They sign on any device and your team gets the update.',
    checks: ['Work with the lenders you already use', 'Draw it or type it'],
-   link: ['/sales/integrations', 'See lenders and integrations'],
-   label: 'Choosing financing at $111 a month, signing the agreement, and a Deal closed update'},
+   link: ['/sales/integrations', 'See lenders and integrations']},
   {clip: 'follow', eyebrow: 'Follow-up', l1: 'Clear AI follows up.', l2: 'Your rep books the install.',
    text: 'Seven days of emails and texts, written from that customer’s own deal. When they reply, Clear AI steps back and your rep takes over.',
    checks: ['Texts, emails and calls in one thread', 'Installs sync to Google Calendar'],
-   link: ['/sales/inbox', 'See Clear AI and the inbox'],
-   label: 'Clear AI writing a follow-up, the homeowner replying, Clear AI stepping back, the sales rep answering and the install landing on the calendar'},
+   link: ['/sales/inbox', 'See Clear AI and the inbox']},
 ];
 
 /** A silent loop that loads as it gets close and plays only while it's on screen. Reduced motion keeps the poster. */
-function LoopClip({name, label}) {
+function LoopClip({name}) {
   const {useRef} = React;
   const reduced = usePrefersReducedMotion();
   const ref = useRef(null);
@@ -2972,9 +956,47 @@ function LoopClip({name, label}) {
   }, [reduced]);
   return (
     <video ref={ref} className="cd-loop" poster={`/uploads/sales-loops/cd-${name}-poster.jpg`} width="1080" height="1080"
-      muted loop playsInline preload="none" aria-label={label}>
+      muted loop playsInline preload="none" aria-label={CD_LOOPS[name]}>
       <source src={`/uploads/sales-loops/cd-${name}.mp4`} type="video/mp4"/>
     </video>
+  );
+}
+
+/** Copy on one side, a loop on the other, sides alternating. `numbered` only when the rows are steps in order. */
+function StoryRows({rows, numbered}) {
+  const List = numbered ? 'ol' : 'ul';
+  return (
+    <List className="cd-story-list">
+      {rows.map((s, i) => (
+        <li className="cd-story-row reveal" key={s.clip}>
+          <div className="cd-story-copy">
+            <div className="cd-story-eyebrow">{numbered && <span className="cd-story-n">{i + 1}</span>}{s.eyebrow}</div>
+            <h3>{s.l1}<br/><em>{s.l2}</em></h3>
+            <p>{s.text}</p>
+            {s.checks && <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>}
+            {s.logos && <div className="cd-story-logos">{s.logos.map(([src, name, mark]) => (
+              <span key={name} className={mark ? 'mark' : undefined}><img loading="lazy" src={src} alt={mark ? '' : name}/>{mark && name}</span>
+            ))}</div>}
+            {s.link && <a className="cd-story-link" href={s.link[0]}>{s.link[1]} <span aria-hidden="true">→</span></a>}
+          </div>
+          <div className="cd-story-media"><LoopClip name={s.clip}/></div>
+        </li>
+      ))}
+    </List>
+  );
+}
+
+function LoopDuo({items}) {
+  return (
+    <div className="cd-duo">
+      {items.map(o => (
+        <div className="cd-duo-card reveal" key={o.clip}>
+          <LoopClip name={o.clip}/>
+          <h3>{o.title}</h3>
+          <p>{o.text}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -2984,20 +1006,7 @@ function SalesStory() {
       <div className="v2-in">
         <V2Head center eyebrow="How it works" l1="From water test" l2="to signed install."
           sub="At the kitchen table or three counties away, it’s the same guided proposal. Here’s what each step looks like."/>
-        <ol className="cd-story-list">
-          {CD_STORY.map((s, i) => (
-            <li className="cd-story-row reveal" key={s.clip}>
-              <div className="cd-story-copy">
-                <div className="cd-story-eyebrow"><span className="cd-story-n">{i + 1}</span>{s.eyebrow}</div>
-                <h3>{s.l1}<br/><em>{s.l2}</em></h3>
-                <p>{s.text}</p>
-                <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>
-                <a className="cd-story-link" href={s.link[0]}>{s.link[1]} <span aria-hidden="true">→</span></a>
-              </div>
-              <div className="cd-story-media"><LoopClip name={s.clip} label={s.label}/></div>
-            </li>
-          ))}
-        </ol>
+        <StoryRows rows={CD_STORY} numbered/>
         <div className="v2-center-cta"><TrialButton cta="how_story"/></div>
       </div>
     </section>
@@ -3005,10 +1014,8 @@ function SalesStory() {
 }
 
 const CD_OWNERS = [
-  {clip: 'redline', title: 'Nobody sells below your floor.', text: 'Set a red line on any product. Reps can price above it, never under it.',
-   label: 'An owner setting a $6,200 red line, a rep’s $5,900 price being refused, then $6,495 saving'},
-  {clip: 'board', title: 'A deal board that moves itself.', text: 'Cards move when customers sign and pay, and the leaderboard keeps score.',
-   label: 'A deal moving from Sent to Signed to Paid on its own, then the sales rep taking first place on the leaderboard'},
+  {clip: 'redline', title: 'Nobody sells below your floor.', text: 'Set a red line on any product. Reps can price above it, never under it.'},
+  {clip: 'board', title: 'A deal board that moves itself.', text: 'Cards move when customers sign and pay, and the leaderboard keeps score.'},
 ];
 
 function OwnerClips() {
@@ -3016,15 +1023,7 @@ function OwnerClips() {
     <section className="v2-sec cream" id="owners">
       <div className="v2-in">
         <V2Head center eyebrow="For owners and managers" l1="Hold your price." l2="See every deal."/>
-        <div className="cd-duo">
-          {CD_OWNERS.map(o => (
-            <div className="cd-duo-card reveal" key={o.clip}>
-              <LoopClip name={o.clip} label={o.label}/>
-              <h3>{o.title}</h3>
-              <p>{o.text}</p>
-            </div>
-          ))}
-        </div>
+        <LoopDuo items={CD_OWNERS}/>
         <p className="wi-also">
           <strong>Also inside:</strong> AI pitch scoring, maintenance plans, rentals, offline mode, team updates, and CRM integrations with ServiceTitan, GoHighLevel, Housecall Pro, Jobber and more
         </p>
@@ -3044,7 +1043,7 @@ function SetupSection() {
   return (
     <section className="v2-sec white" id="get-started">
       <div className="v2-in cd-setup">
-        <div className="cd-setup-media reveal"><LoopClip name="setup" label="Picking a brand and the catalog loading, then the presentation, agreement, payments and lenders each getting checked off"/></div>
+        <div className="cd-setup-media reveal"><LoopClip name="setup"/></div>
         <div>
           <V2Head eyebrow="Getting started" l1="Live in minutes." l2="First proposal same day."/>
           <ol className="cd-setup-steps">
@@ -3173,77 +1172,76 @@ function V2Final() {
   );
 }
 
-/* ═══════════════ Product pages (/sales/in-home, /remote, /reporting; /inbox is InboxPage) ═══════════════
- * One template: hero (copy + media), four benefit points, then real-UI scene cards
- * from the FEATURES library, then the shared closing card. Copy is plain and
- * concrete; every claim maps to something that ships today. */
-const featureFor = (prop, beat) => FEATURES.find(f => f.prop === prop && f.beat === beat);
-
 const PRODUCT_PAGES = {
   'in-home': {
     title: 'In-home proposals', icon: 'Tablet',
     h1: 'Close it at the kitchen table.', em: 'Before the truck leaves.',
     sub: 'Your rep walks the homeowner through their water, the system, the monthly payment and the savings on a tablet. Then they get the signature and the deposit right there.',
     media: {clip: 'in-home/cd-in-home', label: 'A sales rep building a water treatment proposal in ClearDeals: water quality, system and add-ons, savings, financing and a discount'},
-    points: [
-      ['Droplets', 'Their water, on screen', 'The local water report for their ZIP loads on its own. Log your own test right on top.'],
-      ['Package', 'Build the system live', 'Add equipment, add-ons and a care plan. The monthly payment updates as you go.'],
-      ['ShieldCheck', 'Your price, every time', 'Red lines keep every rep above your floor. Nobody discounts away your margin.'],
-      ['PenLine', 'Signed and paid on the spot', 'E-signature, financing, or a card or bank deposit before you stand up.'],
+    head: ['From the first test', 'to the signature.', 'Four screens, in the order your rep walks through them at the table.'], numbered: true,
+    rows: [
+      {clip: 'water', eyebrow: 'Their water', l1: 'Start with', l2: 'what’s in it.',
+       text: 'Your rep types the ZIP and the local water report is on the tablet. The readings from the sink go right on top of it.',
+       checks: ['Local utility and EPA data for their ZIP', 'Red flags on anything that needs treatment']},
+      {clip: 'build', eyebrow: 'Their system', l1: 'Add what they need.', l2: 'See what it costs.',
+       text: 'Every softener, filter and add-on you sell is one tap away. The total and the monthly payment keep up as your rep builds.',
+       checks: ['Packages, add-ons and care plans', 'Your prices, at your lender’s rate']},
+      {clip: 'savings', eyebrow: 'Their savings', l1: 'Put the price', l2: 'next to the waste.',
+       text: 'Hard water already costs them soap, energy and repairs. Show that number beside the payment, then run it out 20 years.',
+       checks: ['Finance it or pay in full, side by side', 'The year the system pays for itself']},
+      {clip: 'close', eyebrow: 'Their signature', l1: 'Pick a payment.', l2: 'Sign the tablet.',
+       text: 'Financing, card, bank, check or cash. They choose, sign with a finger, and your team hears about it before the truck starts.',
+       checks: ['Deposits by card or bank through Stripe', 'Your own agreement, filled in for you']},
     ],
-    cards: [['presentation', 0], ['presentation', 1], ['presentation', 3], ['grow', 0], ['payments', 0], ['payments', 2]],
-    cardsHead: ['The appointment, step by step', 'Every screen your rep uses in the home.'],
+    duoHead: ['While your rep sells,', 'your price holds.'],
+    duo: [
+      {clip: 'redline', title: 'A floor on every price.', text: 'Set a red line per product. Reps can go above it, never below.'},
+      {clip: 'pitch', title: 'A score on every pitch.', text: 'Record the appointment and get a score, what went well and what to do next.'},
+    ],
   },
   remote: {
     title: 'Remote proposals', icon: 'Send',
     h1: 'Send one link.', em: 'Close from three counties away.',
     sub: 'Build the proposal from the office and text or email it. They see their water report, compare your options, pick one, finance it and sign, all from their phone.',
     media: {clip: 'remote/cd-remote', phone: true, label: 'A homeowner on her phone walking her Guided Proposal: her water test, her recommended system, costs and savings, then financing and signing'},
-    points: [
-      ['Smartphone', 'A guided proposal, not a PDF', 'The same walkthrough your best rep gives, in a link they can open anywhere.'],
-      ['Eye', 'Know when they open it', 'You get a heads-up the moment they open the proposal or the agreement.'],
-      ['Landmark', 'They can finance or pay', 'Monthly payments, lender applications and Stripe card or bank payments, built in.'],
-      ['RotateCcw', '"Let me think about it" gets a second shot', 'They can walk through the whole pitch again, on their own time.'],
+    head: ['One link.', 'The whole sale.', 'What happens after you hit send, on their phone and on yours.'], numbered: true,
+    rows: [
+      {clip: 'send', eyebrow: 'They open it', l1: 'Text it, email it,', l2: 'see it get opened.',
+       text: 'They get the same guided proposal your best rep gives at the table. You get a heads-up the moment they open it.',
+       checks: ['Their water, their system, their price', 'Nothing to download or log in to']},
+      {clip: 'options', eyebrow: 'They choose', l1: 'Two or three options.', l2: 'They pick one.',
+       text: 'Each option stands on its own with a monthly payment and a cash price. When they choose, your rep knows which one.',
+       checks: ['Photos and details for every product', 'Discounts already taken off']},
+      {clip: 'close', eyebrow: 'They pay and sign', l1: 'Financed and signed', l2: 'from the couch.',
+       text: 'They apply with your lender or pay by card or bank, then sign on their phone. No second trip to collect a signature.',
+       checks: ['Works with the lenders you already use', 'Signed copy saved to the deal']},
+      {clip: 'follow', eyebrow: 'Not yet?', l1: 'Clear AI', l2: 'keeps in touch.',
+       text: 'If they go quiet, Clear AI follows up for seven days from their own proposal. When they answer, your rep takes over.',
+       checks: ['“Let me think about it” gets the full pitch again', 'Every reply lands in one inbox'], link: ['/sales/inbox', 'See how follow-up works']},
     ],
-    cards: [['virtual', 2], ['payments', 0], ['payments', 2], ['followup', 2]],
-    cardsHead: ['What the homeowner sees', 'One link, the whole sale.'],
   },
   reporting: {
     title: 'Reporting', icon: 'BarChart3',
     h1: 'See every deal.', em: 'Know who’s closing.',
     sub: 'Pipelines move on their own when customers open, sign, pay or book. Leaderboards show revenue, deals and close rate by rep, for any month, quarter or year.',
     media: {clip: 'reporting/cd-reporting', label: 'A sales manager checking the ClearDeals pipeline board, then re-ranking the leaderboard by close rate'},
-    points: [
-      ['Columns3', 'Pipelines that move themselves', 'Cards move when customers open, sign, pay or book. Nobody drags cards around.'],
-      ['Trophy', 'Leaderboards by period', 'Revenue, deals and close rate by rep. Export it whenever you need to.'],
-      ['Bell', 'Know the moment a deal closes', 'Owners and managers get notified on every signed deal.'],
-      ['Mic', 'Coach with scored recordings', 'Record the appointment and AI scores the pitch with next steps.'],
+    head: ['Know where every deal is.', 'And who’s closing.', 'What owners and managers check in the morning.'],
+    rows: [
+      {clip: 'board', eyebrow: 'Pipelines', l1: 'Cards move', l2: 'when customers do.',
+       text: 'They open it, sign it or pay, and the deal moves on its own. No asking reps to update the board.',
+       checks: ['See what needs follow-up at a glance', 'Owners and managers get an update on every signed deal']},
+      {clip: 'leaders', eyebrow: 'Leaderboard', l1: 'Rank the team', l2: 'by what matters.',
+       text: 'Tap revenue, deals, proposals or close rate and the order changes. Go back to any month, quarter or year.',
+       checks: ['See who’s closing, not just who’s busy', 'Export it whenever you need to']},
+      {clip: 'pitch', eyebrow: 'Pitch scores', l1: 'Coach the pitch.', l2: 'Skip the ride-along.',
+       text: 'Reps record the appointment. In about 30 seconds you get a score, what went well and the next steps to close.',
+       checks: ['Full transcript with every recording', 'Same scorecard for every rep']},
+      {clip: 'redline', eyebrow: 'Red line pricing', l1: 'Your floor', l2: 'stays your floor.',
+       text: 'Set the lowest price you’ll take on each product. The app won’t let a rep save anything under it.',
+       checks: ['Set it per product', 'Reps can still price above it']},
     ],
-    cards: [['followup', 2], ['grow', 3], ['pricing', 1]],
-    cardsHead: ['Run the team from one screen', 'What owners and managers check every morning.'],
   },
 };
-
-/* Illustrative leaderboard (names and figures are sample data, like the scene library). */
-function LeaderboardMock() {
-  const rows = [['JR', 'Jake Reynolds', '$21,480', 6, '46%'], ['MC', 'Maria Chen', '$16,250', 5, '42%'], ['TB', 'Tyler Brooks', '$11,190', 3, '33%']];
-  return (
-    <div className="cd-lb" role="img" aria-label="Sample leaderboard: revenue, deals closed and close rate by rep for this month">
-      <div className="cd-lb-head"><b>Leaderboard</b><span className="cd-lb-tabs"><i className="on">Month</i><i>Quarter</i><i>Year</i></span></div>
-      <div className="cd-lb-kpis">
-        <div><small>Revenue</small><b>$48,920</b><em>▲ 18% vs last month</em></div>
-        <div><small>Deals closed</small><b>14</b><em>▲ 3</em></div>
-        <div><small>Close rate</small><b>41%</b><em>▲ 6 pts</em></div>
-      </div>
-      <ol className="cd-lb-rows">
-        {rows.map(([ini, name, rev, deals, rate], i) => (
-          <li key={name}><span className="cd-lb-rank">{i + 1}</span><span className="cd-lb-av">{ini}</span><span className="cd-lb-name">{name}</span>
-            <span className="cd-lb-num">{deals} deals</span><span className="cd-lb-num">{rate}</span><b className="cd-lb-num">{rev}</b></li>
-        ))}
-      </ol>
-    </div>
-  );
-}
 
 function PageHero({icon, eyebrow, h1, em, sub, media, badge, stacked}) {
   return (
@@ -3262,44 +1260,27 @@ function PageHero({icon, eyebrow, h1, em, sub, media, badge, stacked}) {
   );
 }
 
-function Points({points}) {
-  return (
-    <section className="v2-sec white cd-points-sec">
-      <div className="v2-in cd-points">
-        {points.map(([icon, title, text]) => (
-          <div className="cd-point reveal" key={title}>
-            <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function ProductPage({page}) {
   const cfg = PRODUCT_PAGES[page];
   const m = cfg.media;
-  const media = m.clip
-    ? <ProductClip clip={m.clip} label={m.label} phone={m.phone}/>
-    : m.img
-    ? <img src={m.img} alt={m.alt} className="cd-hero-img"/>
-    : m.card
-      ? <div className="cd-hero-card"><WiCard f={featureFor(...m.card)}/></div>
-      : <LeaderboardMock/>;
   return (
     <>
-      <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} media={media} stacked={!!m.clip && !m.phone}/>
-      <Points points={cfg.points}/>
-      <section className="features-section v2-features cd-cards">
-        <div className="section-inner">
-          <V2Head center eyebrow={cfg.title} l1={cfg.cardsHead[0]} sub={cfg.cardsHead[1]}/>
-          <div className="wig">
-            {cfg.cards.map(([prop, beat]) => <WiCard key={prop + beat} f={featureFor(prop, beat)}/>)}
-          </div>
+      <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} stacked={!m.phone}
+        media={<ProductClip clip={m.clip} label={m.label} phone={m.phone}/>}/>
+      <section className="v2-sec white cd-story">
+        <div className="v2-in">
+          <V2Head center l1={cfg.head[0]} l2={cfg.head[1]} sub={cfg.head[2]}/>
+          <StoryRows rows={cfg.rows} numbered={cfg.numbered}/>
         </div>
       </section>
+      {cfg.duo && (
+        <section className="v2-sec cream">
+          <div className="v2-in">
+            <V2Head center l1={cfg.duoHead[0]} l2={cfg.duoHead[1]}/>
+            <LoopDuo items={cfg.duo}/>
+          </div>
+        </section>
+      )}
       <MorePages current={page}/>
       <V2Final/>
     </>
@@ -3315,7 +1296,7 @@ function ProductPage({page}) {
  * Congruence: the day plan, text days, send window and stop rules mirror the app's
  * supabase/functions/_shared/clearAi.ts (planDay, SMS_DAYS) and clear-ai-run. Discounts
  * show up on days 2 and 6 only, money on day 4 only, the full price never. The customer,
- * rep, company and figures below are sample data (like the scene library), not a real deal.
+ * rep, company and figures below are sample data, not a real deal.
  * If the plan changes in the app, change CLEAR_AI_PLAN and aiMessage here too. */
 const AI_DEAL = {
   first: 'Jamie', name: 'Jamie Carter', ini: 'JC', rep: 'Tyler', company: 'Clearwater Home Water',
@@ -3486,69 +1467,23 @@ function ClearAiDemo() {
   );
 }
 
-/* The week, as the app plans it (planDay in _shared/clearAi.ts). */
-const CLEAR_AI_PLAN = [
-  {day: 1, sms: true,  title: 'Recap or resend',      branches: [['Opened it', 'A recap of what their water test found and what fixes it'], ['Hasn’t opened it', 'A short “did this come through?” with the link']]},
-  {day: 2,             title: 'Their discount',       branches: [['Promo on the proposal', 'The whole email is about their discount, already applied'], ['No promo', 'What comes with their system and care plan']]},
-  {day: 3, thread: true, title: 'How to move forward', branches: [['Every deal', 'Open the link, look it over, sign on their phone']]},
-  {day: 4, sms: true,  title: 'The monthly payment',  branches: [['Financing offered', 'Their monthly payment next to what hard water is costing them'], ['Paying cash', 'What better water feels like day to day, no prices']]},
-  {day: 5, thread: true, title: 'Questions',          branches: [['Every deal', 'The questions homeowners usually ask, and “just reply”']]},
-  {day: 6,             title: 'Before it’s gone',     branches: [['Promo with an end date', '“Your $500 off ends Friday”, with the real date'], ['No promo', 'A personal check-in from the rep']]},
-  {day: 7, sms: true,  title: 'Last call',            branches: [['Every deal', '“Should I close your file?” Polite, door left open']]},
+/* The week here and in the `week` loop follows planDay in _shared/clearAi.ts: change them together. */
+const INBOX_ROWS = [
+  {clip: 'week', eyebrow: 'The 7-day follow-up', l1: 'Seven days.', l2: 'Written from their deal.',
+   text: 'The first message goes out the morning after you send. Each day picks up something from their proposal: the water test, the discount, the monthly payment.',
+   checks: ['An email every day, plus texts on days 1, 4 and 7', 'If a number isn’t on their proposal, it isn’t in the message']},
+  {clip: 'follow', eyebrow: 'The handoff', l1: 'They reply.', l2: 'Your rep takes over.',
+   text: 'Clear AI stops the moment a customer answers, signs or pays. Your rep picks up in the same conversation and gets the job on the schedule.',
+   checks: ['No robot talking over your rep', 'Pause or resume any customer yourself']},
+  {clip: 'thread', eyebrow: 'Unified Inbox', l1: 'Texts, calls, emails.', l2: 'One thread.',
+   text: 'Everything you and the customer said, in order, on the deal. Anyone on the team can read it and answer.',
+   checks: ['Text and call from your business number', 'Listen back to recorded calls']},
+  {clip: 'calendar', eyebrow: 'Calendar', l1: 'They pick a time.', l2: 'It’s on your week.',
+   text: 'Share a booking page and homeowners choose an open slot for a water test. It lands on your team’s calendar next to the installs.',
+   checks: ['Only shows times you’re open', 'Syncs to Google Calendar']},
 ];
 
-function ClearAiPlan() {
-  return (
-    <section className="v2-sec cream cai-plan-sec">
-      <div className="v2-in">
-        <V2Head center eyebrow="Clear AI · The 7-day plan" l1="Seven days of follow-up." l2="Rewritten for every deal."
-          sub="Every proposal gets the same week, but no two weeks read the same. Each day looks at what’s on that customer’s proposal and writes from it."/>
-        <ol className="cai-plan">
-          {CLEAR_AI_PLAN.map(p => (
-            <li key={p.day} className="cai-plan-row reveal">
-              <span className="cai-plan-day"><small>Day</small><b>{p.day}</b></span>
-              <div className="cai-plan-card">
-                <div className="cai-plan-top">
-                  <h3>{p.title}</h3>
-                  <span className="cai-plan-ch">
-                    <i><Ic n="Mail" size={12}/>Email{p.thread ? ' reply' : ''}</i>
-                    {p.sms && <i><Ic n="MessageSquare" size={12}/>Text</i>}
-                  </span>
-                </div>
-                <ul className="cai-plan-br">
-                  {p.branches.map(([when, what]) => (
-                    <li key={when}><span className="cai-when">{when}</span><Ic n="ArrowRight" size={14}/><span>{what}</span></li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))}
-          <li className="cai-plan-row cai-plan-stop reveal">
-            <span className="cai-plan-day stop"><Ic n="Hand" size={18}/></span>
-            <div className="cai-plan-card">
-              <h3>It stops the moment they answer</h3>
-              <p>A reply, a signature, a payment, or you marking the deal lost ends the follow-up on its own. The conversation is waiting in your inbox for your rep to take over.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 function InboxPage() {
-  const points = [
-    ['Zap', 'On from the first send', 'No sequences to build. Send a proposal and the first message goes out the next morning, between 9 and 11:30 your time.'],
-    ['Tag', 'Written from their deal', 'Their water results, their system, their discount and their payment, pulled from the proposal the moment you send it. No two customers get the same email.'],
-    ['Calculator', 'Numbers match their proposal', 'Payments come from the same math as the customer’s proposal page. If a number isn’t on their proposal, it isn’t in the message.'],
-    ['Reply', 'Stops when they answer', 'A reply, signature or payment ends it on its own, and your rep picks up right in the conversation.'],
-  ];
-  const inbox = [
-    ['MessageSquare', 'Texts and calls from your business number', 'Your reps never hand out their cell. We help you get the number set up.'],
-    ['Mail', 'Email from the deal', 'Send proposals, agreements and follow-ups without leaving the customer.'],
-    ['Users', 'Shared with your team', 'Anyone can pick up a conversation. Nothing lives on one rep’s phone.'],
-    ['CalendarDays', 'Book from the conversation', 'Water tests and installs land on your team calendar and sync to Google Calendar.'],
-  ];
   const controls = [
     ['SlidersHorizontal', 'Your voice', 'Friendly or straight-shooter. Clear AI writes as your rep, signed with their name.'],
     ['MessageSquare', 'Email, plus texts', 'Texts go out on days 1, 4 and 7 when the customer agreed to texts. Turn them off anytime.'],
@@ -3580,33 +1515,10 @@ function InboxPage() {
         </div>
       </section>
 
-      <ClearAiPlan/>
-
-      <section className="v2-sec white cd-points-sec">
-        <div className="v2-in cd-points cai-points">
-          {points.map(([icon, title, text]) => (
-            <div className="cd-point reveal" key={title}>
-              <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="v2-sec cream cai-inbox-sec">
+      <section className="v2-sec cream cd-story">
         <div className="v2-in">
-          <V2Head center eyebrow="Unified Inbox" l1="Every text, call and email." l2="One thread per customer."
-            sub="Clear AI’s messages sit in the same conversation as everything your team sends, marked in purple so everyone knows what already went out."/>
-          <div className="cd-points">
-            {inbox.map(([icon, title, text]) => (
-              <div className="cd-point reveal" key={title}>
-                <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            ))}
-          </div>
+          <V2Head center l1="From “not yet”" l2="to on the schedule."/>
+          <StoryRows rows={INBOX_ROWS}/>
         </div>
       </section>
 
@@ -3830,34 +1742,31 @@ function GapFlow() {
 }
 
 /* ═══════════════ /sales/integrations ═══════════════ */
+const INTEGRATION_ROWS = [
+  {clip: 'crm', eyebrow: 'Your CRM', l1: 'Keep your CRM.', l2: 'Skip the retyping.',
+   text: 'New leads land in ClearDeals ready to assign. When a deal closes, the equipment, price, payment and agreement status go back to where your office works.',
+   logos: [['servicetitan.svg', 'ServiceTitan'], ['housecall-pro.webp', 'Housecall Pro'], ['jobber.svg', 'Jobber'], ['highlevel.svg', 'HighLevel'], ['hubspot.svg', 'HubSpot'], ['zapier.svg', 'Zapier']]
+     .map(([f, n]) => ['/uploads/integrations/' + f, n])},
+  {clip: 'close', eyebrow: 'Payments and financing', l1: 'Your lenders.', l2: 'Your Stripe account.',
+   text: 'Show a monthly payment in every proposal and send customers straight to your lender’s application. Card and bank payments go to your own Stripe.',
+   logos: [['/uploads/whats-inside/stripe-wordmark.svg', 'Stripe'],
+     ...[['usbank-mark.png', 'U.S. Bank'], ['goodleap-logo.jpg', 'GoodLeap'], ['foundation-finance-mark.png', 'Foundation Finance'], ['aqua-finance-mark.png', 'Aqua Finance'], ['greensky-mark.png', 'GreenSky'], ['synchrony-mark.png', 'Synchrony'], ['service-finance-mark.png', 'Service Finance'], ['wisetack-mark.png', 'Wisetack']]
+       .map(([f, n]) => ['/uploads/lenders/' + f, n, true])]},
+  {clip: 'calendar', eyebrow: 'Google Calendar', l1: 'Booked once.', l2: 'On every calendar.',
+   text: 'Water tests and installs show up on your team’s Google Calendar and move when the appointment moves.',
+   checks: ['Busy times on Google can’t be booked over', 'Customers can get an invite too']},
+];
+
 function IntegrationsPage() {
-  const crm = [['servicetitan.svg', 'ServiceTitan'], ['housecall-pro.webp', 'Housecall Pro', 'dim'], ['jobber.svg', 'Jobber'], ['highlevel.svg', 'HighLevel'], ['hubspot.svg', 'HubSpot'], ['zapier.svg', 'Zapier']];
-  const lenders = [['usbank-mark.png', 'U.S. Bank'], ['goodleap-logo.jpg', 'GoodLeap'], ['foundation-finance-mark.png', 'Foundation Finance'], ['aqua-finance-mark.png', 'Aqua Finance'], ['greensky-mark.png', 'GreenSky'], ['synchrony-mark.png', 'Synchrony'], ['service-finance-mark.png', 'Service Finance'], ['wisetack-mark.png', 'Wisetack']];
-  const Group = ({title, sub, children}) => (
-    <div className="cd-int-group reveal">
-      <div className="cd-int-head"><h3>{title}</h3><p>{sub}</p></div>
-      <div className="v2-integ-grid cd-int-grid">{children}</div>
-    </div>
-  );
   return (
     <>
       <PageHero icon="Plug" eyebrow="Integrations" h1="The missing middle" em="of your sales stack."
         sub="Your CRM brings the lead. Stripe and your lender handle the money. ClearDeals is the part in between where the sale actually happens, at the kitchen table or by link, and it hooks into the rest. We set it up for you."
         media={<GapFlow/>} stacked/>
-      <section className="v2-sec white">
+      <section className="v2-sec white cd-story">
         <div className="v2-in">
-          <Group title="Your CRM" sub="New leads land in ClearDeals. Signed deals go back with the agreement attached.">
-            {crm.map(([f, n, cls]) => <div className="v2-integ" key={n}><img loading="lazy" src={`/uploads/integrations/${f}`} alt={n} className={cls || ''}/></div>)}
-          </Group>
-          <Group title="Payments" sub="Card and bank payments, deposits and invoices through your own Stripe account.">
-            <div className="v2-integ"><img loading="lazy" src="/uploads/whats-inside/stripe-wordmark.svg" alt="Stripe"/></div>
-          </Group>
-          <Group title="Financing" sub="Show a monthly payment in every proposal and send customers straight to your lender’s application.">
-            {lenders.map(([f, n]) => <div className="v2-integ cd-lender" key={n}><img loading="lazy" src={`/uploads/lenders/${f}`} alt=""/><span>{n}</span></div>)}
-          </Group>
-          <Group title="Calendar" sub="Water tests and installs sync both ways with your team’s Google Calendar.">
-            <div className="v2-integ cd-int-text"><Ic n="CalendarDays" size={22}/>Google Calendar</div>
-          </Group>
+          <V2Head center l1="Leads in." l2="Signed deals out."/>
+          <StoryRows rows={INTEGRATION_ROWS}/>
         </div>
       </section>
       <section className="v2-sec cream">
@@ -3882,7 +1791,7 @@ function IntegrationsPage() {
  * pipeline_report, list_appointments) and catalog setup (products, Brand Library,
  * add-ons, packages, maintenance plans, discounts), whose writes preview first and
  * save only after the user agrees. The hero is an illustrative loop with sample
- * customers and figures, like the rest of the scene library. */
+ * customers and figures. */
 const AI_BRANDS = [
   {key: 'chatgpt', name: 'ChatGPT',    icon: 'openai',        color: '#0f0f0f'},
   {key: 'claude',  name: 'Claude',     icon: 'claude',        color: '#D97757'},
@@ -4035,6 +1944,15 @@ function AiLogoRow() {
   );
 }
 
+const AI_ROWS = [
+  {clip: 'catalog', eyebrow: 'Set up by chat', l1: 'Say what you sell.', l2: 'It builds the catalog.',
+   text: 'Ask for packages, a price change or a new discount the way you’d ask someone in the office. You see it before it’s saved.',
+   checks: ['“Raise every RO system 5%”', '“Add the Clack WS1 softeners at $2,499”', '“$300 off softeners through January”']},
+  {clip: 'pitch', eyebrow: 'Already inside ClearDeals', l1: 'It listens to the pitch.', l2: 'Then helps you coach.',
+   text: 'No ChatGPT or Claude needed for this one. Record the appointment and you get a score, what went well and the next steps in about 30 seconds.',
+   checks: ['A transcript of every recorded pitch', 'A built-in assistant for any how-do-I question'], link: ['/sales/reporting', 'See reporting and coaching']},
+];
+
 function AIPage() {
   return (
     <>
@@ -4067,19 +1985,9 @@ function AIPage() {
         </div>
       </section>
 
-      <section className="v2-sec cream">
+      <section className="v2-sec cream cd-story">
         <div className="v2-in">
-          <V2Head center eyebrow="Set up by chat" l1="Tell it what you sell." l2="It builds your catalog."/>
-          <div className="cd-points">
-            {[
-              ['Library', 'Add products in seconds', '“Add the Clack WS1 softeners at $2,499.” It pulls photos and details from the Brand Library and prices them.'],
-              ['Tag', 'Change prices in bulk', '“Raise every RO system 5%.” Retail, install and rental prices, red lines and sizes.'],
-              ['Package', 'Build packages and add-ons', '“Make Good, Better, Best packages with the UV light included in Best.”'],
-              ['BadgePercent', 'Plans and discounts', 'Maintenance plan rates, and discounts like $300 off softeners through January.'],
-            ].map(([icon, title, text]) => (
-              <div className="cd-point reveal" key={title}><span className="cd-point-ic"><Ic n={icon} size={20}/></span><h3>{title}</h3><p>{text}</p></div>
-            ))}
-          </div>
+          <StoryRows rows={AI_ROWS.slice(0, 1)}/>
           <p className="ai-trust reveal"><Ic n="ShieldCheck" size={18}/><span><b>You approve every change.</b> It shows the exact before and after, saves only when you say yes, never deletes anything, and proposals already sent keep their prices.</span></p>
         </div>
       </section>
@@ -4100,14 +2008,9 @@ function AIPage() {
         </div>
       </section>
 
-      <section className="v2-sec cream">
+      <section className="v2-sec cream cd-story">
         <div className="v2-in">
-          <V2Head center eyebrow="Also built in" l1="More AI" l2="inside ClearDeals."/>
-          <div className="cd-points cd-points-2">
-            <div className="cd-point reveal"><span className="cd-point-ic"><Ic n="Mic" size={20}/></span><h3>AI pitch coaching</h3><p>Record the appointment. AI transcribes it, scores the pitch and lists next steps in about 30 seconds.</p></div>
-            <div className="cd-point reveal"><span className="cd-point-ic"><Ic n="LifeBuoy" size={20}/></span><h3>Ask for help, any time</h3><p>Stuck on a setting? Ask the built-in assistant in plain English and it walks you to the right screen.</p></div>
-          </div>
-          <div className="wig cd-ai-card"><WiCard f={featureFor('grow', 3)}/></div>
+          <StoryRows rows={AI_ROWS.slice(1)}/>
         </div>
       </section>
       <V2Final/>
@@ -4393,15 +2296,15 @@ const WHY_MOMENTS = [
   {icon: 'Tablet', eyebrow: 'In the home', title: 'A presentation, not a price sheet.',
     crm: 'The rep opens an estimate. The homeowner sees line items and three prices, and starts doing math.',
     cd: 'The rep walks them through their own water results, what it’s costing them, the system that fixes it and the savings. Then options, financing and a signature, on the same tablet.',
-    clip: 'in-home/cd-in-home', href: '/sales/in-home'},
+    clip: 'water', href: '/sales/in-home'},
   {icon: 'Send', eyebrow: 'By link', title: 'The same pitch, without the rep.',
     crm: 'A spouse who wasn’t home gets an emailed estimate. No story, no reasons, just a total.',
     cd: 'They get one link to your branded proposal: the presentation, their water, the options, monthly payments, then sign and pay a deposit from the couch.',
-    clip: 'remote/cd-remote', phone: true, href: '/sales/remote'},
+    clip: 'send', href: '/sales/remote'},
   {icon: 'MessageSquareReply', eyebrow: 'After the appointment', title: 'Follow-up that still sells.',
     crm: '“Just checking in on that estimate.” A reminder that points back to a price they already said “let me think about it” to.',
     cd: 'Your follow-up text sends them back to the full proposal, so the pitch is still doing the work. You see when they open it and call while they’re looking.',
-    clip: 'inbox/cd-inbox', href: '/sales/inbox'},
+    clip: 'follow', href: '/sales/inbox'},
 ];
 
 const WHY_FAQS = [
@@ -4477,7 +2380,7 @@ function WhyPage() {
           <div className="why-moments">
             {WHY_MOMENTS.map(m => (
               <article className="why-moment reveal" key={m.eyebrow}>
-                <a href={m.href} className={`why-shot${m.phone ? ' phone' : ''}`} aria-label={`See ${m.eyebrow.toLowerCase()} in ClearDeals`}><LazyClip clip={m.clip} phone={m.phone}/></a>
+                <a href={m.href} className="why-shot" aria-label={`See ${m.eyebrow.toLowerCase()} in ClearDeals`}><LoopClip name={m.clip}/></a>
                 <div className="why-moment-copy">
                   <span className="why-eyebrow"><Ic n={m.icon} size={14}/>{m.eyebrow}</span>
                   <h3>{m.title}</h3>
