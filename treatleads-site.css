@@ -105,3 +105,34 @@ h2 .tl-tbd{font-size:18px;}
 .tl-plans-note{text-align:center;margin-top:22px;font-size:13px;color:var(--ink-muted);}
 @media (max-width:960px){ .tl-plans{grid-template-columns:1fr;} }
 .v2-final-go .tl-tbd{color:#92400e;align-self:center;}
+
+/* ── How it works: a copy column and a square loop per step, sides alternating ── */
+.tl-story-list{list-style:none;margin:72px 0 0;padding:0;display:grid;gap:112px;}
+.tl-story-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:80px;align-items:center;}
+.tl-story-row:nth-child(even) .tl-story-media{order:-1;}
+.tl-story-row:nth-child(even){grid-template-columns:minmax(0,560px) minmax(0,1fr);}
+.tl-story-copy{max-width:440px;}
+.tl-story-row:nth-child(odd) .tl-story-copy{justify-self:end;}
+.tl-story-eyebrow{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--blue-dark);}
+.tl-story-eyebrow .tl-step-n{margin:0;}
+.tl-story-copy h3{margin:18px 0 14px;font-size:clamp(30px,3.3vw,42px);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--ink);text-wrap:balance;}
+.tl-story-copy h3 em{font-style:italic;color:var(--navy);}
+.tl-story-copy p{margin:0;font-size:17px;line-height:1.6;color:var(--ink-mid);}
+.tl-story-copy ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px;}
+.tl-story .v2-center-cta{margin-top:88px;}
+.tl-story-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;}
+.tl-story-links a{font-size:15px;font-weight:600;color:var(--blue-dark);text-decoration:none;padding:4px 0;}
+.tl-story-links a span{display:inline-block;transition:transform .18s cubic-bezier(.16,1,.3,1);}
+.tl-story-links a:hover span{transform:translateX(3px);}
+.tl-loop{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:28px;background:#fff;box-shadow:0 32px 72px -28px rgba(76,29,149,.38),0 0 0 1px rgba(28,24,20,.06);}
+@media (max-width:900px){
+  .tl-story-list{margin-top:44px;gap:72px;}
+  .tl-story .v2-center-cta{margin-top:56px;}
+  .tl-story-row,.tl-story-row:nth-child(even){grid-template-columns:minmax(0,1fr);gap:26px;}
+  .tl-story-row:nth-child(even) .tl-story-media{order:0;}
+  .tl-story-row:nth-child(odd) .tl-story-copy{justify-self:start;}
+  .tl-story-copy{max-width:none;}
+  .tl-story .tl-story-copy h3{font-size:clamp(28px,7.6vw,36px) !important;}
+  .tl-loop{border-radius:20px;}
+}
+@media (prefers-reduced-motion:reduce){ .tl-story-links a span{transition:none;} }

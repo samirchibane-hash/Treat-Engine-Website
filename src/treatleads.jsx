@@ -14,7 +14,7 @@
  * on Samir's call (2026-12-22); the site treats TreatLeads and Launch as open to every plan (Samir,
  * 2026-12-23). Open business decisions render as <Tbd> chips so they can't slip out unnoticed.
  */
-const {useState, useEffect} = React;
+const {useState, useEffect, useRef} = React;
 
 // ── Routing: works under /ads-v4 now and under /ads after the swap ──────────
 const BASE = /^\/ads-v4(\/|$)/.test(location.pathname) ? '/ads-v4' : '/ads';
@@ -467,10 +467,10 @@ function Footer() {
 /* ═══════════════ Overview (/ads-v4) ═══════════════ */
 const HERO_MEDIA = {
   clip: 'treatleads/tl-hero',
-  title: 'An ad, start to finish, in one take',
+  title: 'Three finished ads, one tap from launch',
   who: 'Marcus · Owner',
-  label: 'Starting a new image ad in TreatLeads: angle, system and offer, Treat AI designing a set of three, and the dealer picking one',
-  beats: ['Opens on the finished Facebook post', '"Skin & hair" angle → the Terminator softener → the dealer’s offer', 'Treat AI builds a set of 3, Marcus picks one', 'Restyle for a new look', '"Who sees it": town + radius, then Launch'],
+  label: 'Three finished Facebook ads from Treat AI. The dealer picks one, chooses who sees it, the daily budget and the landing page, and gets to the Launch button',
+  beats: ['Opens on the set of 3 finished ads', 'Marcus picks one: it becomes a full Facebook post', 'Launch ad → who sees it → daily budget → landing page', 'Rests on the Launch button'],
 };
 
 function Proof() {
@@ -527,6 +527,88 @@ function AgencyCompare() {
   );
 }
 
+/* ═══════════════ How it works: one looping scene per step ═══════════════
+ * Clips: treatprezi campaigns/src/compositions/TreatLeadsSite.tsx (cut from the "Liquid" video ad). They have no
+ * headline of their own; the words are here. Order follows the job: set up → make → change → page → launch → booked. */
+const STORY = [
+  {clip: 'setup', eyebrow: 'Set up', l1: 'Connect Facebook.', l2: 'Treat AI does the homework.',
+   text: 'Link your ad account and Page once. Treat AI already has your catalog and your discounts from ClearDeals, and it looks up the water in your town.',
+   checks: ['Your ad account stays yours', 'No onboarding call to explain what you sell'],
+   links: [['launch', 'How connecting works']],
+   label: 'Connecting a Facebook ad account and Page, then Treat AI reading the dealer’s catalog, offers and town water'},
+  {clip: 'create', eyebrow: 'Create', l1: 'Pick what to promote.', l2: 'Get three ads.',
+   text: 'Choose the system, the angle and the offer. Treat AI designs a set from scratch, each ad with its own look and headline. Tap the ones you like.',
+   checks: ['Your real systems, in your logo’s colors', 'Only offers from your own discounts'],
+   links: [['images', 'Image ads'], ['carousels', 'Carousels'], ['selfie-ads', 'Selfie ads']],
+   label: 'Picking a whole-home softener, the softer skin and hair angle and 50% off installation, then choosing favorites from three finished ads'},
+  {clip: 'edit', eyebrow: 'Edit', l1: 'Want a change?', l2: 'Just say it.',
+   text: '“Make the button red.” “Shorter headline.” Type it the way you’d say it, and the ad changes in seconds. No designer, no waiting on an email.',
+   checks: ['Headline, colors, photo, button or post text', 'Every version is saved, so you can go back'],
+   links: [['images', 'See more edits']],
+   label: 'Typing “Make the button red” and the button on a finished Facebook ad turning red'},
+  {clip: 'funnel', eyebrow: 'Funnel', l1: 'Treat AI builds', l2: 'the page too.',
+   text: 'Every ad needs somewhere to send people. Treat AI reads your area’s water reports and writes a page about your town’s water, your system and your free water test.',
+   checks: ['Real numbers from local water reports', 'Booking is built in'],
+   links: [['funnels', 'See funnels']],
+   label: 'Treat AI building a landing page from the area’s water reports, then showing the town’s hardness numbers on the page'},
+  {clip: 'launch', eyebrow: 'Launch', l1: 'Launch it', l2: 'from the chat.',
+   text: 'Choose who sees it and how much to spend a day. Clicks go straight to your page. Check the summary, press Launch, and it goes to Facebook for review.',
+   checks: ['Runs in your own ad account', 'Pause it any time'],
+   links: [['launch', 'See launching']],
+   label: 'A launch summary with two ads, who sees them, a $20 daily budget and the landing page, then the Launch button being pressed'},
+  {clip: 'book', eyebrow: 'Leads and water tests', l1: 'Homeowners book.', l2: 'You go test the water.',
+   text: 'They check their zip and pick a time on your page. The water test lands on your calendar, and the lead lands in ClearDeals with the ad it came from.',
+   checks: ['Booked on your Water Tests calendar', 'Ready to turn into a proposal'],
+   links: [['funnels', 'See booking']],
+   label: 'A homeowner entering their zip code and picking a time, a booked water test, and the new lead arriving in ClearDeals'},
+];
+
+/** A silent loop that loads as it gets close and plays only while it's on screen. */
+function LoopClip({name, label}) {
+  const reduced = usePrefersReducedMotion();
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || reduced || !window.IntersectionObserver) return;
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.preload = 'auto'; near.disconnect(); } }, {rootMargin: '600px 0px'});
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { const p = v.play(); p && p.catch(() => {}); } else v.pause(); }, {threshold: 0.35});
+    near.observe(v); seen.observe(v);
+    return () => { near.disconnect(); seen.disconnect(); };
+  }, [reduced]);
+  return (
+    <video ref={ref} className="tl-loop" poster={`/uploads/treatleads/how-${name}-poster.jpg`} width="1080" height="1080"
+      muted loop playsInline preload="none" aria-label={label}>
+      <source src={`/uploads/treatleads/how-${name}.mp4`} type="video/mp4"/>
+    </video>
+  );
+}
+
+function Story() {
+  return (
+    <section className="v2-sec white tl-story" id="how">
+      <div className="v2-in">
+        <V2Head center eyebrow="How it works" l1="From setup" l2="to booked water tests."
+          sub="Six steps, all in one place. Here’s what each one looks like."/>
+        <ol className="tl-story-list">
+          {STORY.map((s, i) => (
+            <li className="tl-story-row reveal" key={s.clip}>
+              <div className="tl-story-copy">
+                <div className="tl-story-eyebrow"><span className="tl-step-n">{i + 1}</span>{s.eyebrow}</div>
+                <h3>{s.l1}<br/><em>{s.l2}</em></h3>
+                <p>{s.text}</p>
+                <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>
+                <div className="tl-story-links">{s.links.map(([slug, t]) => <a key={slug} href={href(slug)}>{t} <span aria-hidden="true">→</span></a>)}</div>
+              </div>
+              <div className="tl-story-media"><LoopClip name={s.clip} label={s.label}/></div>
+            </li>
+          ))}
+        </ol>
+        <div className="v2-center-cta"><StartButton cta="how_story"/></div>
+      </div>
+    </section>
+  );
+}
+
 const TRIO = [
   {key: 'create', icon: 'Wand2', eyebrow: 'Create', title: 'Treat AI makes the ads and pages',
    text: 'Pick what to promote and Treat AI writes and designs the ads, plus the funnel page they send homeowners to, around your system, your offer and your town.',
@@ -539,12 +621,12 @@ const TRIO = [
    links: [GROW_MENU[1]], soon: true},
 ];
 
-function HowItWorks() {
+function Inside() {
   return (
-    <section className="v2-sec white" id="how">
+    <section className="v2-sec cream" id="inside">
       <div className="v2-in">
-        <V2Head center eyebrow="How it works" l1="Create. Launch." l2="Optimize."
-          sub="Three steps from a blank screen to water tests on your calendar."/>
+        <V2Head center eyebrow="What’s inside" l1="Create. Launch." l2="Optimize."
+          sub="Everything TreatLeads does, and where to see more of it."/>
         <div className="tl-trio">
           {TRIO.map((c, i) => (
             <div className={`tl-trio-card reveal${c.key === 'create' ? ' hot' : ''}`} key={c.key}>
@@ -635,7 +717,8 @@ function Home() {
         media={<Media m={HERO_MEDIA}/>} stacked/>
       <Proof/>
       <AgencyCompare/>
-      <HowItWorks/>
+      <Story/>
+      <Inside/>
       <TreatAiBand/>
       <CloseBand/>
       <PricingTeaser/>
