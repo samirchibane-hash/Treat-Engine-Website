@@ -578,7 +578,6 @@ body .v2-hero{padding-top:184px;}
 .cai-try .cai-demo{width:min(920px,100%);text-align:left;}
 .cai-eyebrow{background:var(--ai-soft);color:var(--ai-text);border:1px solid var(--ai-border);}
 .cai-eyebrow .cai-pill{margin-left:2px;}
-.cai-hero .cd-hero-copy h1 em{background:var(--gradient-ai);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em;}
 
 /* Demo card */
 .cai-demo{position:relative;background:#fff;border:1px solid var(--cream-dark);border-radius:20px;padding:18px;box-shadow:0 40px 80px -28px rgba(76,29,149,.32),0 2px 6px rgba(28,24,20,.06);font-family:'DM Sans',sans-serif;}
@@ -841,3 +840,7 @@ a.is-loading{opacity:.7;cursor:progress;pointer-events:none;}
 }
 @media (max-width:700px){ .cd-duo{grid-template-columns:minmax(0,1fr);gap:48px;} .cd-duo-card h3{font-size:23px !important;margin-top:20px;} }
 @media (prefers-reduced-motion:reduce){ .cd-story-link span{transition:none;} }
+
+/* "Treat AI" in headlines, here and on the TreatLeads pages: the app's gradient. The padding keeps italic edges and descenders from being clipped. */
+.tl-ai{background:linear-gradient(90deg,hsl(262,83%,58%),hsl(293,69%,49%));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap;padding:.08em .1em .12em;margin:0 -.1em;}
+@media (forced-colors:active){ .tl-ai{background:none;color:inherit;-webkit-text-fill-color:currentColor;} }

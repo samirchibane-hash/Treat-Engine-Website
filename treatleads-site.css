@@ -167,6 +167,3 @@ body.tl .cd-hero.stacked h1,body.tl .cd-hero.stacked .cd-hero-copy > p,body.tl .
 }
 body.tl .mobile-sticky-cta .scta-primary{background:#7c3aed !important;}
 
-/* "Treat AI" in headlines: the app's gradient. The padding keeps italic edges and descenders from being clipped. */
-.tl-ai{background:linear-gradient(90deg,hsl(262,83%,58%),hsl(293,69%,49%));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap;padding:.08em .1em .12em;margin:0 -.1em;}
-@media (forced-colors:active){ .tl-ai{background:none;color:inherit;-webkit-text-fill-color:currentColor;} }

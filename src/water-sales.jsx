@@ -530,11 +530,16 @@ const FAQS = [
 
 const Ck = ({children}) => <li className="v2-check"><i>✓</i><span>{children}</span></li>;
 
+/** "Treat AI" wears its app gradient in headlines, same as the TreatLeads pages. Body text and buttons stay plain. */
+const ai = (t) => (typeof t === 'string' && t.includes('Treat AI')
+  ? t.split('Treat AI').flatMap((x, i) => (i ? [<span className="tl-ai" key={i}>Treat AI</span>, x] : [x]))
+  : t);
+
 function V2Head({eyebrow, l1, l2, sub, center, dark}) {
   return (
     <div className={`v2-head${center ? ' center' : ''}${dark ? ' dark' : ''}`}>
       {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-      <h2>{l1}{l2 && <><br/><em>{l2}</em></>}</h2>
+      <h2>{ai(l1)}{l2 && <><br/><em>{ai(l2)}</em></>}</h2>
       {sub && <p>{sub}</p>}
     </div>
   );
@@ -971,7 +976,7 @@ function StoryRows({rows, numbered}) {
         <li className="cd-story-row reveal" key={s.clip}>
           <div className="cd-story-copy">
             <div className="cd-story-eyebrow">{numbered && <span className="cd-story-n">{i + 1}</span>}{s.eyebrow}</div>
-            <h3>{s.l1}<br/><em>{s.l2}</em></h3>
+            <h3>{ai(s.l1)}<br/><em>{ai(s.l2)}</em></h3>
             <p>{s.text}</p>
             {s.checks && <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>}
             {s.logos && <div className="cd-story-logos">{s.logos.map(([src, name, mark]) => (
@@ -992,7 +997,7 @@ function LoopDuo({items}) {
       {items.map(o => (
         <div className="cd-duo-card reveal" key={o.clip}>
           <LoopClip name={o.clip}/>
-          <h3>{o.title}</h3>
+          <h3>{ai(o.title)}</h3>
           <p>{o.text}</p>
         </div>
       ))}
@@ -1248,7 +1253,7 @@ function PageHero({icon, eyebrow, h1, em, sub, media, badge, stacked}) {
     <header className={`cd-hero${media ? '' : ' no-media'}${stacked ? ' stacked' : ''}`}>
       <div className="cd-hero-copy">
         <span className="cd-eyebrow"><Ic n={icon} size={15}/>{eyebrow}{badge && <i className="cd-soon">{badge}</i>}</span>
-        <h1>{h1}<br/><em>{em}</em></h1>
+        <h1>{ai(h1)}<br/><em>{ai(em)}</em></h1>
         <p>{sub}</p>
         <div className="v2-hero-ctas cd-hero-ctas">
           <TrialButton cta={'page_' + eyebrow.toLowerCase().replace(/[^a-z]+/g, '_')}/>
@@ -1495,7 +1500,7 @@ function InboxPage() {
       <header className="cd-hero stacked cai-hero">
         <div className="cd-hero-copy">
           <span className="cd-eyebrow cai-eyebrow"><Ic n="Sparkles" size={15}/>Unified Inbox <i className="cai-pill">Treat AI</i></span>
-          <h1>Send the proposal.<br/><em>Treat AI follows up.</em></h1>
+          <h1>Send the proposal.<br/><em>{ai('Treat AI follows up.')}</em></h1>
           <p>The moment a proposal goes out, Treat AI lines up a 7-day follow-up by email and text, written from that customer’s own deal: their water results, their system, their discount, their monthly payment. When they write back, it steps aside and your rep picks it up in one inbox.</p>
           <div className="v2-hero-ctas cd-hero-ctas">
             <TrialButton cta="page_unified_inbox"/>
@@ -2048,7 +2053,7 @@ function PlanFlow() {
             <li key={f.title} className={`pr-flow-step${f.tl ? ' tl' : ' cd'}`}>
               <span className="pr-flow-tag">{f.tl ? 'TreatLeads' : 'ClearDeals'}</span>
               <span className="pr-flow-ic"><Ic n={f.icon} size={20}/></span>
-              <b><span className="pr-flow-n">{i + 1}</span>{f.title}</b>
+              <b><span className="pr-flow-n">{i + 1}</span><span>{ai(f.title)}</span></b>
               <p>{f.text}</p>
             </li>
           ))}
@@ -2383,7 +2388,7 @@ function WhyPage() {
                 <a href={m.href} className="why-shot" aria-label={`See ${m.eyebrow.toLowerCase()} in ClearDeals`}><LoopClip name={m.clip}/></a>
                 <div className="why-moment-copy">
                   <span className="why-eyebrow"><Ic n={m.icon} size={14}/>{m.eyebrow}</span>
-                  <h3>{m.title}</h3>
+                  <h3>{ai(m.title)}</h3>
                   <div className="why-vs">
                     <div className="why-old"><b>In a typical CRM</b><p>{m.crm}</p></div>
                     <div className="why-new"><b>In ClearDeals</b><p>{m.cd}</p></div>
@@ -2550,7 +2555,7 @@ function ResHelp({res, retry, articleId, openArticle}) {
     <article className="res-article">
       <button type="button" className="res-back" onClick={() => openArticle(null)}><Ic n="ArrowLeft" size={15}/> All help articles</button>
       <div className="res-meta">{catLabel[article.category]}{AUDIENCE_TAG[article.audience] && <i>{AUDIENCE_TAG[article.audience]}</i>}</div>
-      <h2>{article.title}</h2>
+      <h2>{ai(article.title)}</h2>
       <p className="res-lede">{article.summary}</p>
       <div className="res-body"><HelpBody body={article.body}/></div>
       <div className="res-askfoot">Still stuck? Inside ClearDeals, press <b>Ask</b> for the help assistant, or email <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>.</div>
@@ -2671,7 +2676,7 @@ function UpdEntry({e, isNew, focused}) {
             {e.beta && <span className="upd-beta">Beta</span>}
             {(e.tags || []).map(t => <span key={t} className="upd-tag">{UPD_TAG_LABEL[t] || t}</span>)}
           </div>
-          <h3 id={`upd-t-${e.id}`}><a href={`#updates/${e.id}`}>{e.title}</a></h3>
+          <h3 id={`upd-t-${e.id}`}><a href={`#updates/${e.id}`}>{ai(e.title)}</a></h3>
           <p>{e.summary}</p>
           {e.points && e.points.length > 0 && <ul>{e.points.map((p, k) => <li key={k}>{p}</li>)}</ul>}
           {e.link && <a className="upd-more" href={e.link.href}>{e.link.label} →</a>}
