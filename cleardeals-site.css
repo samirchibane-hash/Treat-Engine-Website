@@ -562,7 +562,7 @@ body .v2-hero{padding-top:184px;}
   .upd-filter button{flex-shrink:0;}
 }
 
-/* ── Clear AI (/sales/inbox + the Product menu pill). Purple = the app's AI tokens
+/* ── Treat AI (/sales/inbox + the Product menu pill). Purple = the app's AI tokens
    (treatprezi src/index.css --ai / --ai-soft / --ai-border / --ai-text / --gradient-ai),
    so the site and the product's "AI automation" badge read as the same thing. ── */
 :root{

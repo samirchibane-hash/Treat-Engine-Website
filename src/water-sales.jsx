@@ -549,7 +549,7 @@ function V2Head({eyebrow, l1, l2, sub, center, dark}) {
 const PRODUCT_MENU = [
   {href: '/sales/in-home',   icon: 'Tablet',         title: 'In-home proposals', sub: 'Close at the kitchen table on a tablet'},
   {href: '/sales/remote',    icon: 'Send',           title: 'Remote proposals',  sub: 'One link. They choose, finance and sign'},
-  {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'AI follow-up that writes itself', ai: 'Clear AI'},
+  {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'AI follow-up that writes itself', ai: 'Treat AI'},
   {href: '/sales/reporting', icon: 'BarChart3',      title: 'Reporting',         sub: 'Pipelines, leaderboards and close rates'},
 ];
 /* Resources ▾: one page (/sales/resources) with four tabs; the menu deep-links to each tab. */
@@ -900,14 +900,14 @@ const CD_LOOPS = {
   savings: 'Spending $165 a month now next to $151 a month to own the system, then a 20-year chart reaching $19,670 in savings',
   send: 'Sending a proposal, the tracker turning to Opened, and the homeowner scrolling her water results and recommended system on her phone',
   close: 'Choosing financing at $111 a month, signing the agreement, and a Deal closed update',
-  follow: 'Clear AI writing a follow-up, the homeowner replying, Clear AI stepping back, the sales rep answering and the install landing on the calendar',
+  follow: 'Treat AI writing a follow-up, the homeowner replying, Treat AI stepping back, the sales rep answering and the install landing on the calendar',
   redline: 'An owner setting a $6,200 red line, a rep’s $5,900 price being refused, then $6,495 saving',
   board: 'A deal moving from Sent to Signed to Paid on its own, then the sales rep taking first place on the leaderboard',
   setup: 'Picking a brand and the catalog loading, then the presentation, agreement, payments and lenders each getting checked off',
   options: 'Two options side by side at $82.11 and $111.00 a month, the homeowner tapping Option B, and the sales rep getting the update',
   pitch: 'A sales rep saving an appointment recording, the pitch being analyzed, then a score of 8 with what went well and next steps to close',
   leaders: 'A team leaderboard ranked by revenue, then re-ranking by close rate with one tap',
-  week: 'Clear AI writing day 1, 2, 4 and 7 of a follow-up from the customer’s water test, discount and monthly payment',
+  week: 'Treat AI writing day 1, 2, 4 and 7 of a follow-up from the customer’s water test, discount and monthly payment',
   thread: 'An opened proposal email, a recorded call and a text in one conversation, with a second team member answering the customer',
   crm: 'A lead arriving from a CRM, being assigned, presented, financed and signed, then the closed deal going back to the CRM',
   calendar: 'A homeowner booking a 10:00 AM water test, the visit landing on the team’s week and syncing to Google Calendar',
@@ -935,10 +935,10 @@ const CD_STORY = [
    text: 'Your lenders, card, bank, check or cash, all inside the proposal. They sign on any device and your team gets the update.',
    checks: ['Work with the lenders you already use', 'Draw it or type it'],
    link: ['/sales/integrations', 'See lenders and integrations']},
-  {clip: 'follow', eyebrow: 'Follow-up', l1: 'Clear AI follows up.', l2: 'Your rep books the install.',
-   text: 'Seven days of emails and texts, written from that customer’s own deal. When they reply, Clear AI steps back and your rep takes over.',
+  {clip: 'follow', eyebrow: 'Follow-up', l1: 'Treat AI follows up.', l2: 'Your rep books the install.',
+   text: 'Seven days of emails and texts, written from that customer’s own deal. When they reply, Treat AI steps back and your rep takes over.',
    checks: ['Texts, emails and calls in one thread', 'Installs sync to Google Calendar'],
-   link: ['/sales/inbox', 'See Clear AI and the inbox']},
+   link: ['/sales/inbox', 'See Treat AI and the inbox']},
 ];
 
 /** A silent loop that loads as it gets close and plays only while it's on screen. Reduced motion keeps the poster. */
@@ -1215,8 +1215,8 @@ const PRODUCT_PAGES = {
       {clip: 'close', eyebrow: 'They pay and sign', l1: 'Financed and signed', l2: 'from the couch.',
        text: 'They apply with your lender or pay by card or bank, then sign on their phone. No second trip to collect a signature.',
        checks: ['Works with the lenders you already use', 'Signed copy saved to the deal']},
-      {clip: 'follow', eyebrow: 'Not yet?', l1: 'Clear AI', l2: 'keeps in touch.',
-       text: 'If they go quiet, Clear AI follows up for seven days from their own proposal. When they answer, your rep takes over.',
+      {clip: 'follow', eyebrow: 'Not yet?', l1: 'Treat AI', l2: 'keeps in touch.',
+       text: 'If they go quiet, Treat AI follows up for seven days from their own proposal. When they answer, your rep takes over.',
        checks: ['“Let me think about it” gets the full pitch again', 'Every reply lands in one inbox'], link: ['/sales/inbox', 'See how follow-up works']},
     ],
   },
@@ -1287,8 +1287,8 @@ function ProductPage({page}) {
   );
 }
 
-/* ═══════════════ /sales/inbox: Unified Inbox + Clear AI ═══════════════
- * Leads with Clear AI, the 7-day follow-up that starts the moment a proposal is sent,
+/* ═══════════════ /sales/inbox: Unified Inbox + Treat AI ═══════════════
+ * Leads with Treat AI, the 7-day follow-up that starts the moment a proposal is sent,
  * then the inbox where every reply lands. The hero demo is the pitch: switch the deal's
  * facts (opened? promo? financing?) and the messages rewrite themselves, the way the
  * real plan does.
@@ -1473,7 +1473,7 @@ const INBOX_ROWS = [
    text: 'The first message goes out the morning after you send. Each day picks up something from their proposal: the water test, the discount, the monthly payment.',
    checks: ['An email every day, plus texts on days 1, 4 and 7', 'If a number isn’t on their proposal, it isn’t in the message']},
   {clip: 'follow', eyebrow: 'The handoff', l1: 'They reply.', l2: 'Your rep takes over.',
-   text: 'Clear AI stops the moment a customer answers, signs or pays. Your rep picks up in the same conversation and gets the job on the schedule.',
+   text: 'Treat AI stops the moment a customer answers, signs or pays. Your rep picks up in the same conversation and gets the job on the schedule.',
    checks: ['No robot talking over your rep', 'Pause or resume any customer yourself']},
   {clip: 'thread', eyebrow: 'Unified Inbox', l1: 'Texts, calls, emails.', l2: 'One thread.',
    text: 'Everything you and the customer said, in order, on the deal. Anyone on the team can read it and answer.',
@@ -1485,32 +1485,32 @@ const INBOX_ROWS = [
 
 function InboxPage() {
   const controls = [
-    ['SlidersHorizontal', 'Your voice', 'Friendly or straight-shooter. Clear AI writes as your rep, signed with their name.'],
+    ['SlidersHorizontal', 'Your voice', 'Friendly or straight-shooter. Treat AI writes as your rep, signed with their name.'],
     ['MessageSquare', 'Email, plus texts', 'Texts go out on days 1, 4 and 7 when the customer agreed to texts. Turn them off anytime.'],
     ['Clock', 'Good timing', 'Mornings, 9 to 11:30 in your time zone. Sundays off unless you want them.'],
-    ['Pause', 'Pause any deal', 'Pause or resume one customer from their conversation, or switch Clear AI off for the whole team.'],
+    ['Pause', 'Pause any deal', 'Pause or resume one customer from their conversation, or switch Treat AI off for the whole team.'],
   ];
   return (
     <>
       <header className="cd-hero stacked cai-hero">
         <div className="cd-hero-copy">
-          <span className="cd-eyebrow cai-eyebrow"><Ic n="Sparkles" size={15}/>Unified Inbox <i className="cai-pill">Clear AI</i></span>
-          <h1>Send the proposal.<br/><em>Clear AI follows up.</em></h1>
-          <p>The moment a proposal goes out, Clear AI lines up a 7-day follow-up by email and text, written from that customer’s own deal: their water results, their system, their discount, their monthly payment. When they write back, it steps aside and your rep picks it up in one inbox.</p>
+          <span className="cd-eyebrow cai-eyebrow"><Ic n="Sparkles" size={15}/>Unified Inbox <i className="cai-pill">Treat AI</i></span>
+          <h1>Send the proposal.<br/><em>Treat AI follows up.</em></h1>
+          <p>The moment a proposal goes out, Treat AI lines up a 7-day follow-up by email and text, written from that customer’s own deal: their water results, their system, their discount, their monthly payment. When they write back, it steps aside and your rep picks it up in one inbox.</p>
           <div className="v2-hero-ctas cd-hero-ctas">
             <TrialButton cta="page_unified_inbox"/>
           </div>
-          <div className="cd-hero-meta">{TRIAL_LINE} · Clear AI is on from day one</div>
+          <div className="cd-hero-meta">{TRIAL_LINE} · Treat AI is on from day one</div>
         </div>
         <div className="cd-hero-media">
-          <ProductClip clip="inbox/cd-inbox-clear-ai" label="A customer conversation in the ClearDeals inbox: Clear AI's purple follow-up emails about the customer's $500 discount and $106 monthly payment, then the customer texts back, Clear AI steps aside and the sales rep answers"/>
+          <ProductClip clip="inbox/cd-inbox-clear-ai" label="A customer conversation in the ClearDeals inbox: Treat AI's purple follow-up emails about the customer's $500 discount and $106 monthly payment, then the customer texts back, Treat AI steps aside and the sales rep answers"/>
         </div>
       </header>
 
       <section className="v2-sec white cai-try-sec">
         <div className="v2-in">
           <V2Head center eyebrow="Try it" l1="Change the deal." l2="Watch the follow-up rewrite itself."
-            sub="Same customer, same week. Flip what’s on the proposal and see what Clear AI sends each day."/>
+            sub="Same customer, same week. Flip what’s on the proposal and see what Treat AI sends each day."/>
           <div className="cai-try"><ClearAiDemo/></div>
         </div>
       </section>
@@ -1524,8 +1524,8 @@ function InboxPage() {
 
       <section className="v2-sec white cai-controls-sec">
         <div className="v2-in">
-          <V2Head center eyebrow="Settings → Clear AI" l1="On for every proposal." l2="Tuned your way."
-            sub="Clear AI starts working the day you sign up. Owners can tune how it sounds and when it sends in one screen."/>
+          <V2Head center eyebrow="Settings → Treat AI" l1="On for every proposal." l2="Tuned your way."
+            sub="Treat AI starts working the day you sign up. Owners can tune how it sounds and when it sends in one screen."/>
           <div className="cd-points cai-points">
             {controls.map(([icon, title, text]) => (
               <div className="cd-point reveal" key={title}>
@@ -2784,7 +2784,7 @@ function ResourcesPage() {
 }
 
 const PAGE_TITLES = {
-  'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox + Clear AI', reporting: 'Reporting',
+  'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox + Treat AI', reporting: 'Reporting',
   integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing: ClearDeals + TreatLeads', resources: 'Resources', why: 'Why ClearDeals',
 };
 const PAGE = /^\/pricing\/?$/.test(location.pathname) ? 'pricing'

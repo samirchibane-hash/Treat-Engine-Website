@@ -5,10 +5,10 @@
     {
       "id": "clear-ai-follow-up",
       "date": "2026-12-08",
-      "title": "Clear AI follows up for you",
-      "summary": "Send a proposal and Clear AI follows up for 7 days: an email a day, plus texts on days 1, 4 and 7 when the customer agreed to texts. Every message is written from that customer's proposal, and it stops the moment they reply, sign or pay.",
+      "title": "Treat AI follows up for you",
+      "summary": "Send a proposal and Treat AI follows up for 7 days: an email a day, plus texts on days 1, 4 and 7 when the customer agreed to texts. Every message is written from that customer's proposal, and it stops the moment they reply, sign or pay.",
       "points": [
-        "On for every dealer. Change the tone, turn off texts or skip Sundays in Settings → Clear AI.",
+        "On for every dealer. Change the tone, turn off texts or skip Sundays in Settings → Treat AI.",
         "Each AI message shows in the customer's conversation, and you can pause it any time.",
         "It never quotes a number that isn't on the proposal."
       ],
