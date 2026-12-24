@@ -647,43 +647,6 @@ function Story() {
   );
 }
 
-const TRIO = [
-  {key: 'create', icon: 'Wand2', eyebrow: 'Create', title: 'Treat AI makes the ads and pages',
-   text: 'Pick what to promote and Treat AI writes and designs the ads, plus the funnel page they send homeowners to, around your system, your offer and your town.',
-   links: CREATE_MENU},
-  {key: 'launch', icon: 'Rocket', eyebrow: 'Launch', title: 'Live on your account',
-   text: 'Connect your Facebook ad account, choose who sees it, and send clicks to your own page with booking built in.',
-   links: [GROW_MENU[0]]},
-  {key: 'optimize', icon: 'TrendingUp', eyebrow: 'Optimize', title: 'Keep what books tests',
-   text: 'See which ads book water tests and close, and get suggestions based on what’s working for dealers right now.',
-   links: [GROW_MENU[1]], soon: true},
-];
-
-function Inside() {
-  return (
-    <section className="v2-sec cream" id="inside">
-      <div className="v2-in">
-        <V2Head center eyebrow="What’s inside" l1="Create. Launch." l2="Optimize."
-          sub="Everything TreatLeads does, and where to see more of it."/>
-        <div className="tl-trio">
-          {TRIO.map((c, i) => (
-            <div className={`tl-trio-card reveal${c.key === 'create' ? ' hot' : ''}`} key={c.key}>
-              <span className="tl-trio-n">{i + 1}</span>
-              <span className="cd-point-ic"><Ic n={c.icon} size={20}/></span>
-              <div className="tl-trio-eyebrow">{c.eyebrow}{c.soon && <Soon/>}</div>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              <div className="tl-trio-links">
-                {c.links.map(m => <a key={m.slug} href={href(m.slug)}><Ic n={m.icon} size={15}/>{m.title}<span>→</span></a>)}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const AI_POINTS = [
   ['Trophy', 'Starts from proven winners', 'Every ad starts from layouts and angles that have booked water tests for dealers. Not a blank page.'],
   ['PackageCheck', 'Your systems, your offers', 'It names the system you actually sell and only uses offers from your Discounts. No made-up claims.'],
@@ -756,7 +719,6 @@ function Home() {
       <Proof/>
       <Results/>
       <Story/>
-      <Inside/>
       <TreatAiBand/>
       <CloseBand/>
       <PricingTeaser/>
