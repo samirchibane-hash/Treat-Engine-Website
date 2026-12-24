@@ -23,7 +23,7 @@ const href = (slug) => (slug ? `${BASE}/${slug}` : BASE);
 
 // ── CTAs ─────────────────────────────────────────────────────────────────────
 // Every button carries a `cta` name: sent to Clarity as `tl_cta_<name>` and as ?cta= on the
-// signup link. Ad pixels stay off the preview: conversions get wired when the offer is final.
+// signup link. The Meta pixel gets the same AddToCart + InitiateCheckout as the /sales buttons.
 const CTA = {start: 'Get Started', login: 'Log in', how: 'See how it works'};
 const PROD_APP_ORIGIN = 'https://cleardeals.treatengine.com';
 const IS_PROD_SITE = /(^|\.)treatengine\.com$/i.test(location.hostname);
@@ -53,6 +53,12 @@ function startHref(cta) {
 }
 function onStart(cta) {
   try { if (window.clarity) window.clarity('event', 'tl_cta_' + cta); } catch (e) {}
+  try {
+    if (window.fbq) {
+      fbq('track', 'AddToCart', {content_name: 'TreatLeads trial', content_ids: ['cleardeals-trial'], content_type: 'product', value: 97, currency: 'USD'});
+      fbq('track', 'InitiateCheckout', {content_name: 'ClearDeals starter'});
+    }
+  } catch (e) {}
 }
 function StartButton({cta, label = CTA.start, className = 'v2-btn primary'}) {
   return <a href={startHref(cta)} className={className} data-cta={cta} onClick={() => onStart(cta)}>{label} →</a>;

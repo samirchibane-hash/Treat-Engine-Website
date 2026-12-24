@@ -278,13 +278,13 @@ gtag('config', 'AW-16631843401');
         <span class="plan-amt" id="starter-amt">$97</span>
         <span class="plan-per" id="starter-per">/ month</span>
       </div>
-      <div class="plan-note" id="starter-note"><span class="plan-save">First 30 days free</span> · then billed monthly</div>
+      <div class="plan-note" id="starter-note"><span class="plan-save">First 7 days free</span> · then billed monthly</div>
 
       <button class="plan-btn outline" id="btn-starter" onclick="startCheckout('starter')">
-        <span class="btn-text" id="starter-btn-text">Start 30-day free trial</span>
+        <span class="btn-text" id="starter-btn-text">Start 7-day free trial</span>
         <div class="spinner"></div>
       </button>
-      <div class="plan-billed" id="starter-billed">$0 due today — free for 30 days, then $97/month</div>
+      <div class="plan-billed" id="starter-billed">$0 due today — free for 7 days, then $97/month</div>
 
       <div class="plan-divider"></div>
       <ul class="plan-features">
@@ -309,13 +309,13 @@ gtag('config', 'AW-16631843401');
         <span class="plan-amt" id="pro-amt">$299</span>
         <span class="plan-per" id="pro-per">/ month</span>
       </div>
-      <div class="plan-note" id="pro-note"><span class="plan-save">First 30 days free</span> · then billed monthly</div>
+      <div class="plan-note" id="pro-note"><span class="plan-save">First 7 days free</span> · then billed monthly</div>
 
       <button class="plan-btn solid" id="btn-pro" onclick="startCheckout('pro')">
-        <span class="btn-text" id="pro-btn-text">Start 30-day free trial</span>
+        <span class="btn-text" id="pro-btn-text">Start 7-day free trial</span>
         <div class="spinner"></div>
       </button>
-      <div class="plan-billed" id="pro-billed">$0 due today — free for 30 days, then $299/month</div>
+      <div class="plan-billed" id="pro-billed">$0 due today — free for 7 days, then $299/month</div>
 
       <div class="plan-divider"></div>
       <ul class="plan-features">
@@ -490,16 +490,16 @@ function render() {
       const saved = plan.month * 12 - plan.year;
       note.innerHTML = `${money(perMonth)}/mo billed annually · <span class="plan-save">save ${money(saved)}</span>`;
     } else {
-      note.innerHTML = '<span class="plan-save">First 30 days free</span> · then billed monthly';
+      note.innerHTML = '<span class="plan-save">First 7 days free</span> · then billed monthly';
     }
 
     document.getElementById(key + '-billed').textContent = isYear
       ? `${money(amount)} due today, then ${money(amount)}/year`
-      : `$0 due today — free for 30 days, then ${money(amount)}/month`;
+      : `$0 due today — free for 7 days, then ${money(amount)}/month`;
 
     document.getElementById(key + '-btn-text').textContent = isYear
       ? `Start with ${label}`
-      : 'Start 30-day free trial';
+      : 'Start 7-day free trial';
 
     document.getElementById('btn2-' + key + '-text').innerHTML = isYear
       ? `Get ${label}<span class="btn-price">${money(amount)}/yr</span>`

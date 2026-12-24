@@ -552,5 +552,24 @@ gtag('config', 'AW-16631843401');
 <script src="https://fast.wistia.com/player.js" async></script>
 <script src="v2.js" defer></script>
 <script src="mobile-nav.js" defer></script>
+<script>
+// Trial buttons go straight to Stripe: tell the Meta pixel, like the /sales buttons do.
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href^="/api/checkout"]');
+  if (!a) return;
+  // Ad click IDs and UTMs ride along to Stripe.
+  try {
+    var u = new URL(a.href), q = new URLSearchParams(location.search);
+    ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid'].forEach(function(k){ if (q.get(k)) u.searchParams.set(k, q.get(k)); });
+    a.href = u.pathname + u.search;
+  } catch (err) {}
+  try {
+    if (window.fbq) {
+      fbq('track', 'AddToCart', {content_name: 'ClearDeals trial', content_ids: ['cleardeals-trial'], content_type: 'product', value: 97, currency: 'USD'});
+      fbq('track', 'InitiateCheckout', {content_name: 'ClearDeals starter'});
+    }
+  } catch (err) {}
+}, true);
+</script>
 </body>
 </html>
