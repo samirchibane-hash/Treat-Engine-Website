@@ -407,8 +407,8 @@ function Final() {
       <div className="v2-final-card">
         <div>
           <div className="tl-final-word"><Wordmark light/></div>
-          <h2>Your ads. Your water tests.<br/><em>No retainer.</em></h2>
-          <p>Treat AI builds the ads, you approve them, and the leads land in ClearDeals ready to close.</p>
+          <h2>Make your first ad today.<br/><em>See who books.</em></h2>
+          <p>Pick a system and an offer. Treat AI has three ads ready for you in minutes.</p>
           <ul className="v2-checks">
             <Ck>Image ads, carousels and selfie video ads</Ck>
             <Ck>Built from your systems, offers and local water</Ck>
@@ -482,7 +482,7 @@ function Proof() {
   ];
   return (
     <section className="v2-proof">
-      <div className="v2-proof-label">Built on the ads we’ve run for water treatment dealers</div>
+      <div className="v2-proof-label">Built on ads that already book water tests</div>
       <div className="v2-logos">
         {logos.map(([n, src, tall]) => <img loading="lazy" key={n} src={src} alt={n} title={n} className={tall ? 'tall' : ''}/>)}
       </div>
@@ -495,6 +495,40 @@ function Proof() {
   );
 }
 
+/* The payoff, right under the numbers: one homeowner from the ad to the signature. Sample customer, same one as the
+ * "booked" clip below, so the two tell one story. */
+const RESULTS = [
+  {n: 'The ad', t: 'She sees your ad', s: 'Treat AI made it from your system, your offer and your town’s water.',
+   card: <img className="tl-res-ad" loading="lazy" src="/uploads/treatleads/sample-ad.jpg" width="640" height="800" alt="A Facebook ad for a whole-home softener with the headline Dry Skin? It Might Be Your Water"/>},
+  {n: 'The lead', t: 'She fills out your page', s: 'Name, number and zip land in ClearDeals with the ad she came from.',
+   card: <div className="tl-res-card"><span className="tl-res-tag">New lead</span><b>Sarah Mitchell</b><small>Rochester, NY 14612</small><hr/><small>From your ad</small><strong>Softer skin &amp; hair</strong></div>},
+  {n: 'The water test', t: 'She picks a time', s: 'It goes on your Water Tests calendar. You just show up.',
+   card: <div className="tl-res-card"><span className="tl-res-tag blue">Booked</span><b>Water test</b><small>Wednesday, 9:00 AM</small><hr/><small>At home with</small><strong>Sarah Mitchell</strong></div>},
+  {n: 'The install', t: 'She signs', s: 'Proposal, financing and signature happen in ClearDeals, at the kitchen table.',
+   card: <div className="tl-res-card won"><span className="tl-res-tag green">Signed</span><b>Whole-home softener</b><small>50% off installation</small><hr/><svg className="tl-res-sign" viewBox="0 0 220 56" fill="none" role="img" aria-label="Customer signature"><path d="M30 14c-6-8-20-6-19 3 1 8 17 8 16 18-1 9-18 10-21 1M50 30c-7-5-14 2-12 8 3 5 11-1 12-8-1 6 0 11 4 9 4-3 5-9 8-9 3 1-1 9 3 9 5-1 7-9 11-9 4 0 1 8 5 9 3 0 6-4 9-7M94 44c4-14 9-28 13-31 1 9 2 18 4 22 5-9 10-19 15-22-1 11-2 22 1 28 4 3 9-10 13-10s0 10 5 9c6-2 8-8 14-10 13-4 28-2 48-5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></div>},
+];
+
+function Results() {
+  return (
+    <section className="v2-sec cream tl-results" id="results">
+      <div className="v2-in">
+        <V2Head center eyebrow="What you get" l1="From a Facebook ad" l2="to a signed install."
+          sub="The ad, the page, the booking and the close all happen in one place. So you always know which ad sold the system."/>
+        <ol className="tl-res">
+          {RESULTS.map(r => (
+            <li className="reveal" key={r.n}>
+              <div className="tl-res-stage">{r.card}</div>
+              <div className="tl-res-copy"><span>{r.n}</span><h3>{r.t}</h3><p>{r.s}</p></div>
+            </li>
+          ))}
+        </ol>
+        <div className="v2-center-cta"><StartButton cta="results"/></div>
+      </div>
+    </section>
+  );
+}
+
+/* Only on /why: the overview sells the product, not the comparison (Samir, 2026-12-23). */
 const AGENCY_ROWS = [
   ['A monthly retainer on top of your ad spend', 'No retainer. Your money goes to ads.'],
   ['Someone else makes your ads (often with AI anyway)', 'Treat AI makes them while you watch'],
@@ -533,7 +567,7 @@ function AgencyCompare() {
 const STORY = [
   {clip: 'setup', eyebrow: 'Set up', l1: 'Connect Facebook.', l2: 'Treat AI does the homework.',
    text: 'Link your ad account and Page once. Treat AI already has your catalog and your discounts from ClearDeals, and it looks up the water in your town.',
-   checks: ['Your ad account stays yours', 'No onboarding call to explain what you sell'],
+   checks: ['Your ad account stays yours', 'Already knows your systems and offers'],
    links: [['launch', 'How connecting works']],
    label: 'Connecting a Facebook ad account and Page, then Treat AI reading the dealer’s catalog, offers and town water'},
   {clip: 'create', eyebrow: 'Create', l1: 'Pick what to promote.', l2: 'Get three ads.',
@@ -542,7 +576,7 @@ const STORY = [
    links: [['images', 'Image ads'], ['carousels', 'Carousels'], ['selfie-ads', 'Selfie ads']],
    label: 'Picking a whole-home softener, the softer skin and hair angle and 50% off installation, then choosing favorites from three finished ads'},
   {clip: 'edit', eyebrow: 'Edit', l1: 'Want a change?', l2: 'Just say it.',
-   text: '“Make the button red.” “Shorter headline.” Type it the way you’d say it, and the ad changes in seconds. No designer, no waiting on an email.',
+   text: '“Make the button red.” “Shorter headline.” Type it the way you’d say it, and the ad changes in seconds, right in front of you.',
    checks: ['Headline, colors, photo, button or post text', 'Every version is saved, so you can go back'],
    links: [['images', 'See more edits']],
    label: 'Typing “Make the button red” and the button on a finished Facebook ad turning red'},
@@ -697,7 +731,7 @@ function PricingTeaser() {
         <div>
           <div className="eyebrow">Pricing</div>
           <h2>Included in every ClearDeals plan.</h2>
-          <p>From $97 a month, with credits for ads and proposals in one pool. No retainer, and your ad spend goes straight to Facebook from your own account.</p>
+          <p>From $97 a month, with credits for ads and proposals in one pool. Your ad spend goes straight to Facebook from your own account.</p>
         </div>
         <div className="cd-price-teaser-go">
           <StartButton cta="pricing_teaser"/>
@@ -712,11 +746,11 @@ function Home() {
   return (
     <>
       <PageHero icon="Sparkles" eyebrow="TreatLeads · AI ads for water treatment dealers" cta="hero"
-        h1="The agencies are using AI anyway." em="Skip the retainer."
-        sub="Treat AI writes and designs your Facebook and Instagram ads from your own systems and offers, sends them to your own page, and books water tests on your calendar. The leads land in ClearDeals, ready to close."
+        h1="Boost water filtration leads, bookings and installs" em="with Treat AI"
+        sub="Tell Treat AI what you want to sell. It makes the ads, builds the page they go to, and puts water tests on your calendar. Every lead lands in ClearDeals, ready to close."
         media={<Media m={HERO_MEDIA}/>} stacked/>
       <Proof/>
-      <AgencyCompare/>
+      <Results/>
       <Story/>
       <Inside/>
       <TreatAiBand/>
