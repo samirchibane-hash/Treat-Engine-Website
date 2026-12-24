@@ -2359,7 +2359,7 @@ function WhyPage() {
     <>
       <header className="ai-hero why-hero">
         <span className="cd-eyebrow"><Ic n="Scale" size={15}/>Why ClearDeals</span>
-        <h1>Your CRM runs the business.<br/><em>ClearDeals wins the sale.</em></h1>
+        <h1>Everything your CRM is missing<br/><em>to close more deals.</em></h1>
         <p>ServiceTitan, GoHighLevel and Housecall Pro are great at leads, scheduling and follow-up campaigns. None of them were built for the hour at a homeowner’s kitchen table, or the week after it. That’s the part ClearDeals does.</p>
         <div className="v2-hero-ctas">
           <TrialButton cta="page_why"/>
