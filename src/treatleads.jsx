@@ -513,11 +513,11 @@ const RESULTS = [
    card: <div className="tl-res-card won"><span className="tl-res-tag green">Signed</span><b>Whole-home softener</b><small>50% off installation</small><hr/><svg className="tl-res-sign" viewBox="0 0 220 56" fill="none" role="img" aria-label="Customer signature"><path d="M30 14c-6-8-20-6-19 3 1 8 17 8 16 18-1 9-18 10-21 1M50 30c-7-5-14 2-12 8 3 5 11-1 12-8-1 6 0 11 4 9 4-3 5-9 8-9 3 1-1 9 3 9 5-1 7-9 11-9 4 0 1 8 5 9 3 0 6-4 9-7M94 44c4-14 9-28 13-31 1 9 2 18 4 22 5-9 10-19 15-22-1 11-2 22 1 28 4 3 9-10 13-10s0 10 5 9c6-2 8-8 14-10 13-4 28-2 48-5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></div>},
 ];
 
-function Results() {
+function Results({l1 = 'From a Facebook ad', l2 = 'to a signed install.', cta = 'results'}) {
   return (
     <section className="v2-sec cream tl-results" id="results">
       <div className="v2-in">
-        <V2Head center eyebrow="What you get" l1="From a Facebook ad" l2="to a signed install."
+        <V2Head center eyebrow="What you get" l1={l1} l2={l2}
           sub="The ad, the page, the booking and the close all happen in one place. So you always know which ad sold the system."/>
         <ol className="tl-res">
           {RESULTS.map(r => (
@@ -527,7 +527,7 @@ function Results() {
             </li>
           ))}
         </ol>
-        <div className="v2-center-cta"><StartButton cta="results"/></div>
+        <div className="v2-center-cta"><StartButton cta={cta}/></div>
       </div>
     </section>
   );
@@ -621,27 +621,33 @@ function LoopClip({name, label}) {
   );
 }
 
-function Story() {
+/** Clip on one side, the words on the other. `numbered` = it is a sequence (the overview's six steps). */
+function StoryRows({rows, numbered}) {
+  return (
+    <ol className="tl-story-list">
+      {rows.map((s, i) => (
+        <li className="tl-story-row reveal" key={s.clip}>
+          <div className="tl-story-copy">
+            <div className="tl-story-eyebrow">{numbered && <span className="tl-step-n">{i + 1}</span>}{s.eyebrow}</div>
+            <h3>{ai(s.l1)}<br/><em>{ai(s.l2)}</em></h3>
+            <p>{s.text}</p>
+            <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>
+            {s.links && <div className="tl-story-links">{s.links.map(([slug, t]) => <a key={slug} href={href(slug)}>{t} <span aria-hidden="true">→</span></a>)}</div>}
+          </div>
+          <div className="tl-story-media"><LoopClip name={s.clip} label={s.label}/></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Story({head = ['How it works', 'From setup', 'to booked water tests.', 'Six steps, all in one place. Here’s what each one looks like.'], rows = STORY, cta = 'how_story', numbered = true}) {
   return (
     <section className="v2-sec white tl-story" id="how">
       <div className="v2-in">
-        <V2Head center eyebrow="How it works" l1="From setup" l2="to booked water tests."
-          sub="Six steps, all in one place. Here’s what each one looks like."/>
-        <ol className="tl-story-list">
-          {STORY.map((s, i) => (
-            <li className="tl-story-row reveal" key={s.clip}>
-              <div className="tl-story-copy">
-                <div className="tl-story-eyebrow"><span className="tl-step-n">{i + 1}</span>{s.eyebrow}</div>
-                <h3>{ai(s.l1)}<br/><em>{ai(s.l2)}</em></h3>
-                <p>{s.text}</p>
-                <ul>{s.checks.map(c => <Ck key={c}>{c}</Ck>)}</ul>
-                <div className="tl-story-links">{s.links.map(([slug, t]) => <a key={slug} href={href(slug)}>{t} <span aria-hidden="true">→</span></a>)}</div>
-              </div>
-              <div className="tl-story-media"><LoopClip name={s.clip} label={s.label}/></div>
-            </li>
-          ))}
-        </ol>
-        <div className="v2-center-cta"><StartButton cta="how_story"/></div>
+        <V2Head center eyebrow={head[0]} l1={head[1]} l2={head[2]} sub={head[3]}/>
+        <StoryRows rows={rows} numbered={numbered}/>
+        <div className="v2-center-cta"><StartButton cta={cta}/></div>
       </div>
     </section>
   );
@@ -729,102 +735,98 @@ function Home() {
 }
 
 /* ═══════════════ Product pages ═══════════════ */
+/* Every headline here says what the dealer ends up with (leads, booked water tests, installs), like the overview (Samir,
+ * 2026-12-23). Rows: `clip` = how-<clip>.mp4, from campaigns/src/compositions/TreatLeadsSite.tsx and TreatLeadsPages.tsx. */
 const PRODUCT_PAGES = {
   images: {
     title: 'Image ads', icon: 'Image',
-    h1: 'Scroll-stopping ads.', em: 'Designed in minutes.',
-    sub: 'Pick an angle, your system and your offer. Treat AI designs a set of original ads, writes the copy, and drops in a real-looking photo, all in your logo’s colors.',
-    media: {clip: 'treatleads/tl-images', title: 'A set of 3, then make it yours', who: 'Marcus · Owner', label: 'A finished Treat AI image ad for a water treatment dealer, flipping through its set of three, then a Restyle that gives it a new look',
-      beats: ['Opens on the finished feed post', 'Angle → system → offer', 'Set of 3 original designs, pick one', 'New headline · new background · restyle', 'History strip: tap to go back']},
+    h1: 'Image ads that', em: 'book water tests.',
+    sub: 'Pick a system and an offer. Treat AI gives you a set of finished ads that make homeowners stop, tap and book.',
+    media: {clip: 'treatleads/tl-images', label: 'A finished Treat AI image ad for a water treatment dealer, flipping through its set of three, then “Make the button red” typed in the chat and the button turning red'},
     points: [
-      ['Wand2', 'Original designs, every time', 'No cookie-cutter templates. Each set is new, in your logo’s colors.'],
-      ['Type', 'Copy that names the system', 'Headlines hook on the problem. Subheadlines name the fix, like a whole-home softener.'],
-      ['ImagePlus', 'Photos that look real', 'Lifestyle photos that look like a homeowner took them, not stock.'],
-      ['RefreshCw', 'Change anything by typing', '"Make the button red." "Shorter headline." It’s done in seconds.'],
+      ['Magnet', 'Get the click', 'Each headline opens on a problem homeowners already have, like dry skin or spots on the glass.'],
+      ['UserCheck', 'Get better leads', 'The ad names the system, like a whole-home softener. So people know what they’re booking.'],
+      ['Camera', 'Get trusted', 'Photos look like a homeowner took them, not like stock.'],
+      ['Repeat2', 'Keep leads coming', 'Ad getting tired? Get a new headline, photo or look in seconds.'],
     ],
-    steps: {head: ['How it works', 'Tell it what to promote.', 'Pick the one you like.'], items: [
-      ['Pick the angle', 'Dry skin and hair, spots and scale, PFAS, appliances, well water, or type your own.'],
-      ['Pick the system and offer', 'Straight from your catalog and discounts. Treat AI won’t invent a deal.'],
-      ['Choose from a set', 'Treat AI designs 1 to 3 versions, each with its own look and headline.'],
-      ['Fine-tune it', 'New headline, new background or a whole new look. Every version is saved.'],
+    story: {head: ['How it works', 'From an empty screen', 'to new leads.'], rows: [
+      {clip: 'create', eyebrow: 'Make the ads', l1: 'More good ads.', l2: 'More booked water tests.', text: 'Choose the system, the problem it fixes and the offer. Treat AI designs up to three ads, each with its own look and headline, so you can run the ones you like.', checks: ['Your real systems and your logo’s colors', 'Only offers from your own discounts'], label: 'Picking a whole-home softener, the softer skin and hair angle and 50% off installation, then choosing favorites from three finished ads'},
+      {clip: 'feed', eyebrow: 'Stop the scroll', l1: 'They stop scrolling.', l2: 'You get the lead.', text: 'The ad talks about their skin, their hair or their bottled water, then offers a free water test. One tap takes them to your page, and the lead lands in ClearDeals.', checks: ['One clear offer and one clear button', 'Every lead shows which ad it came from'], label: 'A homeowner scrolling their feed, stopping on a dealer’s water softener ad and tapping it, then the new lead arriving in ClearDeals', links: [['funnels', 'See the page they land on']]},
+      {clip: 'edit', eyebrow: 'Keep it working', l1: 'Change a few words.', l2: 'Bring in more leads.', text: 'Try a new headline, a new button or a new photo. Type it the way you’d say it and the ad changes in front of you, so testing a new idea takes seconds.', checks: ['Headline, colors, photo, button or post text', 'Every version is saved, so you can go back'], label: 'Typing “Make the button red” and the button on a finished Facebook ad turning red'},
     ]},
+    results: ['From a scroll', 'to a signed install.'],
   },
   carousels: {
     title: 'Carousels', icon: 'GalleryHorizontal',
-    h1: 'Tell the whole story.', em: 'One swipe at a time.',
-    sub: 'Treat AI builds a 4 to 6 card carousel around your town’s water: what’s in it, what it does to their home, and the system that fixes it. The last card books the water test.',
-    media: {clip: 'treatleads/tl-carousel', title: 'Your town’s water, card by card', who: 'Marcus · Owner', label: 'A finished five-card water treatment carousel from Treat AI, swiped card by card',
-      beats: ['Opens on the cover card in the feed', 'Angle → up to 3 systems → card count', 'Local hardness or PFAS card lands', 'Swipe through the story', 'Restyle the whole set']},
+    h1: 'Carousels that turn swipes', em: 'into booked water tests.',
+    sub: 'Treat AI builds 4 to 6 cards around your town’s water: the problem, why it happens and the system that fixes it. The last card books the water test.',
+    media: {clip: 'treatleads/tl-carousel', label: 'A finished five-card water treatment carousel from Treat AI, swiped card by card'},
     points: [
-      ['MapPin', 'Built on local water', 'Hardness and PFAS findings for your area, from public water data.'],
-      ['Layers', 'Up to three systems', 'Feature a softener, filtration and RO in the same carousel.'],
-      ['LayoutPanelLeft', '4, 5 or 6 cards', 'Choose the length. Treat AI designs every card to tell one story.'],
-      ['CalendarCheck', 'Ends on the water test', 'The last card asks for the free in-home water test, every time.'],
+      ['MapPin', 'Make it about their home', 'Hardness or PFAS findings for your area, from public water data.'],
+      ['Layers', 'Sell more than one system', 'Show a softener, filtration and drinking water in the same ad.'],
+      ['MessageCircleQuestion', 'Answer it before they ask', 'Each card takes on one question, so they know more when they call.'],
+      ['CalendarCheck', 'End on the booking', 'The last card always asks for the free in-home water test.'],
     ],
-    steps: {head: ['How it works', 'A story homeowners', 'actually swipe through.'], items: [
-      ['Pick the angle', 'Treat AI picks the local facts that fit it, like hardness for skin and hair.'],
-      ['Pick your systems', 'Up to three from your catalog, with their real photos.'],
-      ['Pick the length', '4, 5 or 6 cards. Treat AI designs the full set in one go.'],
-      ['Restyle or tweak', 'A new look for the whole set, or change one card by typing.'],
+    story: {head: ['How it works', 'From the first card', 'to your calendar.'], rows: [
+      {clip: 'carousel', eyebrow: 'The story', l1: 'Every swipe gets them', l2: 'closer to a water test.', text: 'It starts with something they notice at home, shows them why it happens, then shows your system. By the last card, booking is the easy next step.', checks: ['4, 5 or 6 cards, designed as one set', 'Your system and your offer on the cards'], label: 'A homeowner swiping through a five-card water softener carousel, tapping Book Your Free Water Test, and a booked water test'},
+      {clip: 'water', eyebrow: 'Local water', l1: 'Show them their water.', l2: 'Win their trust.', text: 'Treat AI looks up the public water data for your area and puts the number right on the card, with the source. It’s hard to scroll past your own tap water.', checks: ['Hardness and PFAS from public data', 'The source is on the card'], label: 'Treat AI looking up a ZIP code, finding 15 grains per gallon in Monroe County, and the number landing on a finished carousel card'},
+      {clip: 'launch', eyebrow: 'Get it live', l1: 'Launch it today.', l2: 'Get leads from it.', text: 'Treat AI suggests where the carousel should go in your Facebook ad account. Pick a daily budget, check the summary and press Launch.', checks: ['Runs in your own ad account', 'Pause it any time'], label: 'Treat AI reading the campaigns in a Facebook ad account, recommending a new ad set, a $20 daily budget being picked, then the summary and the ad launching', links: [['launch', 'See launching']]},
     ]},
+    results: ['From the first swipe', 'to a signed install.'],
   },
   'selfie-ads': {
     title: 'Selfie ads', icon: 'Smartphone',
-    h1: 'Your face sells.', em: 'Treat AI does the editing.',
-    sub: 'Treat AI writes the script for your company. You film it on your phone. You get back finished video ads with captions, b-roll, your product and an end card, ready to run.',
-    media: {clip: 'treatleads/tl-selfie', title: 'Script to finished ad', who: 'Marcus · Owner', label: 'Finished selfie video ads with captions, edited by Treat AI from a dealer’s phone recording',
-      beats: ['Opens on the finished ad playing', 'Treat AI writes 3 hooks + 1 body', 'Record on the phone, one take at a time', 'Captions, b-roll and product drop in', 'End card: book your free water test']},
+    h1: 'Film it on your phone.', em: 'Get leads from it.',
+    sub: 'Homeowners buy from people they trust. Treat AI writes the script, you say it on your phone, and you get back finished video ads that ask for the water test.',
+    media: {clip: 'treatleads/tl-selfie', label: 'Finished selfie video ads with captions, edited by Treat AI from a dealer’s phone recording'},
     points: [
-      ['ScrollText', 'Scripts written for you', 'Three hooks to test and one body, using true facts about your company.'],
-      ['Video', 'Film it on your phone', 'Open the link, read the line, tap record. No crew, no studio.'],
-      ['Captions', 'Edited for you', 'Captions, b-roll, your product on screen and the dead air cut out.'],
-      ['Columns2', 'Ready for every placement', 'Story and feed sizes, so it fits Reels, Stories and the feed.'],
+      ['Handshake', 'Get trusted first', 'They see your face and hear your voice before you knock on the door.'],
+      ['Split', 'Find the hook that works', 'Three openings from one recording, so you can see which brings the leads.'],
+      ['Captions', 'Get heard on mute', 'Captions put every word on the screen.'],
+      ['Columns2', 'Show up everywhere', 'Sizes for Reels, Stories and the feed.'],
     ],
-    steps: {head: ['How it works', 'You talk.', 'Treat AI edits.'], items: [
-      ['Get your script', 'Treat AI writes it from your company, your systems and your offer.'],
-      ['Record on your phone', 'Open the recording link on your phone. Film each hook and the body. Retake anything.'],
-      ['Get finished ads', 'One ad per hook, edited with captions, b-roll and your end card.'],
-      ['Tweak by typing', '"More b-roll." "Bigger captions." Treat AI re-cuts it.'],
+    story: {head: ['How it works', 'From your phone', 'to new leads.'], rows: [
+      {clip: 'record', eyebrow: 'Record', l1: 'Say a few lines.', l2: 'Get three ads.', text: 'Treat AI writes three openings and one main message from your company, your system and your offer. Open the link on your phone, read the lines and tap record. Retake anything.', checks: ['No crew, no studio, nothing to memorize', 'One finished ad for each opening'], label: 'Treat AI writing three hooks, a phone teleprompter recording the first one, then three finished selfie ads'},
+      {clip: 'cut', eyebrow: 'Edit', l1: 'You talk.', l2: 'Treat AI makes it sell.', text: 'It adds the captions, your name, b-roll that matches what you say and your system on screen, and it cuts the dead air. Want it different? Type “more b-roll” or “bigger captions.”', checks: ['Your real voice and your real face', 'Ends on your free water test'], label: 'A selfie ad playing while captions, the dealer’s name, b-roll and clean cuts are checked off'},
+      {clip: 'book', eyebrow: 'Book', l1: 'They feel like they know you.', l2: 'Then they book.', text: 'The ad sends them to your page, where they pick a time for a free water test. When you pull into the driveway, they’ve already met you.', checks: ['Booked on your Water Tests calendar', 'The lead lands in ClearDeals'], label: 'A homeowner entering their zip code and picking a time, a booked water test, and the new lead arriving in ClearDeals', links: [['funnels', 'See booking']]},
     ]},
+    results: ['From a selfie', 'to a signed install.'],
   },
   funnels: {
     title: 'Funnels', icon: 'LayoutTemplate',
-    h1: 'Pages that book water tests.', em: 'Ready the day you launch.',
-    sub: 'Pick a funnel built on the pages that already book water tests for dealers. Treat AI writes it for your town’s water, your systems and your offer. Homeowners book a free water test right on your calendar.',
-    media: {clip: 'treatleads/tl-funnels', title: 'Template to booked water test', who: 'Marcus · Owner', label: 'Funnel templates, a page Treat AI wrote from the town’s water reports, its booking page, and a logo edit by chat',
-      beats: ['Opens on a finished funnel page', 'Pick a template: PFAS, skin & hair, appliances, well water', 'Treat AI researches the town’s water and writes the page', '"Make the headline about hard water" → done', 'Homeowner books → it’s on the Water Tests calendar']},
+    h1: 'Turn ad clicks', em: 'into booked water tests.',
+    sub: 'Treat AI builds the page your ads go to, written for your town’s water, your systems and your offer. Homeowners leave their number and pick a time, right on your calendar.',
+    media: {clip: 'treatleads/tl-funnels', label: 'A page Treat AI wrote from the town’s water reports, a homeowner filling in their ZIP code, name and number, then the page where they pick a time'},
     points: [
-      ['LayoutTemplate', 'Templates that already convert', 'PFAS & microplastics, skin & hair, appliances & plumbing, well water, or a general page. Built on the layout that books tests for dealers today.'],
-      ['MapPin', 'Written for your town', 'Treat AI looks up your area’s water and writes the page around it, not just your city name swapped in.'],
-      ['MessageSquare', 'Change it by typing', '"New headline." "Lead with the free install." Treat AI makes the edit. No page builder.'],
-      ['CalendarCheck', 'Booked on your calendar', 'Homeowners pick a time for a free water test. It lands on your Water Tests calendar and the lead lands in ClearDeals.'],
+      ['TrendingUp', 'Start with what books', 'Built on the layout that books water tests for dealers today.'],
+      ['MapPin', 'Make it feel local', 'Written around your area’s water, not just your city name swapped in.'],
+      ['PencilLine', 'Fix it in seconds', '“Lead with the free install.” Type it and it’s done. No page builder.'],
+      ['CalendarCheck', 'Fill your calendar', 'They pick the time. You show up and test the water.'],
     ],
-    steps: {head: ['How it works', 'Launch on a proven page.', 'Then let Treat AI tune it.'], items: [
-      ['Pick a template', 'Choose the angle that fits your market and your ads.'],
-      ['Treat AI writes it', 'Your town’s water, your systems, your offer. Publish when it reads right.'],
-      ['Send your ads to it', 'Every ad you launch can point to your funnel.'],
-      ['Optimize from your results', 'Treat AI suggests changes from your own leads and booked tests.', true],
-      ['Learn from the market', 'Treat AI spots what’s booking tests for other dealers and recommends it for your page.', true],
+    story: {head: ['How it works', 'From a click', 'to a full calendar.'], rows: [
+      {clip: 'funnel', eyebrow: 'The page', l1: 'A page about their water.', l2: 'A reason to book.', text: 'Treat AI reads your area’s water reports and writes the page around them. They came for the ad. They stay because it’s about their own tap.', checks: ['Real numbers from local water reports', 'PFAS, skin and hair, well water and more'], label: 'Treat AI building a landing page from the area’s water reports, then showing the town’s hardness numbers on the page'},
+      {clip: 'optin', eyebrow: 'The lead', l1: 'They type their name.', l2: 'You’ve got a lead.', text: 'ZIP first, then name and number. Two short steps, made for a thumb. The moment they send it, the lead is in ClearDeals with the ad it came from.', checks: ['Name, number and ZIP on every lead', 'You know which ad brought them in'], label: 'A homeowner typing a name and mobile number on a sign-up page, tapping See Open Times, then the new lead arriving in ClearDeals'},
+      {clip: 'book', eyebrow: 'The water test', l1: 'They pick a time.', l2: 'You show up.', text: 'Right after they sign up, they see your open times and choose one. It goes on your Water Tests calendar without a phone call.', checks: ['Your hours, your calendar', 'Ready to turn into a proposal'], label: 'A homeowner entering their zip code and picking a time, a booked water test, and the new lead arriving in ClearDeals'},
     ]},
+    results: ['From a click', 'to a signed install.'],
   },
   launch: {
     title: 'Launch', icon: 'Rocket',
-    h1: 'Your account. Your page.', em: 'Your calendar.',
-    sub: 'Connect your Facebook ad account, choose who sees your ads, and send every click to your own landing page, where homeowners book a free water test right on your calendar.',
-    media: {clip: 'treatleads/tl-launch', title: 'Ad to booked water test', who: 'Marcus · Owner', label: 'Launching a finished ad from the Treat AI chat: a new ad set, who sees it, a daily budget and the landing page, then a summary with one Launch button',
-      beats: ['Opens on a finished ad', 'Launch ad → Treat AI asks where it goes', 'Who sees it: the same area as your live ads', 'Daily budget, then your landing page', 'Summary and one Launch button']},
+    h1: 'Launch your ads.', em: 'Fill your calendar.',
+    sub: 'Go from a finished ad to a live campaign without leaving the chat. It runs in your own Facebook ad account and sends every click to the page that books your water tests.',
+    media: {clip: 'treatleads/tl-launch', label: 'Launching a finished ad from the Treat AI chat: a new ad set, who sees it, a daily budget and the landing page, then a summary with one Launch button'},
     points: [
-      ['Link', 'Your own ad account', 'Connect your Facebook ad account and Page. Everything stays yours.'],
-      ['Target', 'Who sees it, simply', 'A town plus a radius, a list of ZIP codes, or the same audience as an ad that works.'],
-      ['LayoutTemplate', 'Your own landing page', 'Pages built for your town’s water, written and updated by Treat AI.'],
-      ['CalendarCheck', 'Booked on your calendar', 'Homeowners pick a time for a free water test. It lands on your Water Tests calendar.'],
+      ['Zap', 'Get leads sooner', 'No Ads Manager to learn. Answer a few quick questions and launch.'],
+      ['Target', 'Reach the right homes', 'A town plus a radius, a list of ZIP codes, or the people your live ads already reach.'],
+      ['Wallet', 'Control what you spend', 'You pick the daily budget, and you can pause it any time.'],
+      ['ShieldCheck', 'Keep what you build', 'The ad account, the Page and the results stay yours.'],
     ],
-    steps: {head: ['How it works', 'From finished ad', 'to booked water test.'], items: [
-      ['Connect Facebook', 'Link your ad account and Page once. Treat Engine can be added as a partner.'],
-      ['Press Launch ad', 'Treat AI asks a few quick questions right in the chat: which ad set, who sees it and your daily budget.'],
-      ['Send clicks to your page', 'Pick your landing page for the town, with booking built in.'],
-      ['Launch', 'Check the summary and launch straight from TreatLeads. Facebook reviews every new ad.'],
+    story: {head: ['How it works', 'From a finished ad', 'to a booked water test.'], rows: [
+      {clip: 'setup', eyebrow: 'Connect', l1: 'Connect once.', l2: 'Launch any time.', text: 'Link your Facebook ad account and Page one time. Treat AI already has your catalog and your offers from ClearDeals, so your next ad is ready to go when you are.', checks: ['Your ad account stays yours', 'Already knows your systems and offers'], label: 'Connecting a Facebook ad account and Page, then Treat AI reading the dealer’s catalog, offers and town water'},
+      {clip: 'launch', eyebrow: 'Launch', l1: 'Press Launch.', l2: 'Get in front of homeowners.', text: 'Treat AI reads the campaigns in your ad account and suggests where the new ad should go. Pick your daily budget, check the summary and launch it.', checks: ['Sets up the new ad set for you', 'Facebook reviews every new ad first'], label: 'Treat AI reading the campaigns in a Facebook ad account, recommending a new ad set, a $20 daily budget being picked, then the summary and the ad launching'},
+      {clip: 'book', eyebrow: 'Get booked', l1: 'Homeowners book.', l2: 'You go test the water.', text: 'Every click goes to your page, where they pick a time. The water test lands on your calendar and the lead lands in ClearDeals.', checks: ['Booked on your Water Tests calendar', 'Every lead shows which ad it came from'], label: 'A homeowner entering their zip code and picking a time, a booked water test, and the new lead arriving in ClearDeals', links: [['funnels', 'See funnels']]},
     ]},
+    results: ['From one button', 'to a signed install.'],
   },
   optimize: {
     title: 'Optimize', icon: 'TrendingUp', badge: 'Coming soon',
@@ -853,7 +855,9 @@ function ProductPage({page}) {
       <PageHero icon={cfg.icon} eyebrow={cfg.title} h1={cfg.h1} em={cfg.em} sub={cfg.sub} badge={cfg.badge}
         media={<Media m={cfg.media}/>} stacked={!cfg.media.phone}/>
       <Points points={cfg.points}/>
-      <Steps head={cfg.steps.head} steps={cfg.steps.items}/>
+      {cfg.story ? <Story head={cfg.story.head} rows={cfg.story.rows} numbered={false} cta={`story_${page.replace(/-/g, '_')}`}/>
+        : <Steps head={cfg.steps.head} steps={cfg.steps.items}/>}
+      {cfg.results && <Results l1={cfg.results[0]} l2={cfg.results[1]} cta={`results_${page.replace(/-/g, '_')}`}/>}
       <MorePages current={page}/>
       <Final/>
     </>
@@ -878,12 +882,20 @@ const WHY_FAQS = [
   {q: 'Can I keep my agency and try this?', a: 'Yes. Connect your ad account and build a few ads alongside what’s already running.'},
 ];
 
+const WHY_STORY = [
+  {clip: 'race', eyebrow: 'Minutes, not days', l1: 'They’re still waiting.', l2: 'You’re getting leads.', text: 'Need a change? With an agency, you send an email and wait. With Treat AI, you type it, see it and launch it before lunch.', checks: ['Changes in seconds', 'Launch the same day you think of it'], label: 'The same request, Make the button red, sent to a lead gen agency and to Treat AI: the agency is still waiting on Thursday while Treat AI has changed the ad, launched it and brought in a lead'},
+  {clip: 'water', eyebrow: 'Built for water', l1: 'It knows water.', l2: 'Homeowners notice.', text: 'Treat AI is made for water treatment dealers. It knows softeners from filtration, and it can put your area’s own water numbers on the ad.', checks: ['Your catalog and your offers', 'Hardness and PFAS from public data'], label: 'Treat AI looking up a ZIP code, finding 15 grains per gallon in Monroe County, and the number landing on a finished ad'},
+  {clip: 'optin', eyebrow: 'Yours to close', l1: 'Every lead lands with you.', l2: 'Close it right there.', text: 'Name, number and ZIP go straight into ClearDeals with the ad that brought them in. Turn the lead into a proposal, a signature and an install without switching software.', checks: ['No spreadsheets and no second CRM', 'You see which ad sold the system'], label: 'A homeowner typing a name and mobile number on a sign-up page, then the new lead arriving in ClearDeals'},
+];
+
 function WhyPage() {
   return (
     <>
       <PageHero icon="Scale" eyebrow="Why TreatLeads" cta="why_hero"
         h1="More powerful than" em="any lead gen agency."
-        sub="Treat AI knows your systems, your offers and your town’s water. It makes the ads, builds the page and books the water test, any hour you want it."/>
+        sub="Treat AI knows your systems, your offers and your town’s water. It makes the ads, builds the page and books the water test, any hour you want it."
+        media={<LoopClip name="team" label="Treat AI checking off five jobs, copywriter, designer, video editor, page builder and media buyer, then a booked water test"/>}/>
+      <Story head={['Why it wins', 'Less waiting.', 'More booked water tests.', 'An agency passes your ads from person to person. Treat AI does it all in one chat, in minutes.']} rows={WHY_STORY} numbered={false} cta="why_story"/>
       <section className="v2-sec white" id="compare">
         <div className="v2-in">
           <div className="tl-why-table" role="table" aria-label="TreatLeads compared with a lead gen agency and doing it yourself">
@@ -901,6 +913,7 @@ function WhyPage() {
         </div>
       </section>
       <AgencyCompare/>
+      <Results l1="More than leads." l2="Signed installs." cta="why_results"/>
       <FAQ items={WHY_FAQS}/>
       <Final/>
     </>
