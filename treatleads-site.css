@@ -89,7 +89,7 @@ h2 .tl-tbd{font-size:18px;}
 @media (max-width:760px){
   .tl-why-row{grid-template-columns:1fr 1fr;}
   .tl-why-row > b{grid-column:1/-1;background:var(--cream);}
-  .tl-why-row > span:nth-of-type(2){display:none;}
+  .tl-why-row:not(.head) > span:nth-of-type(2),.tl-why-row.head > span:nth-of-type(3){display:none;}
   .tl-why-row.head > span:first-child{display:none;}
 }
 

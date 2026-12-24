@@ -542,8 +542,8 @@ function AgencyCompare() {
   return (
     <section className="v2-sec cream" id="agency">
       <div className="v2-in">
-        <V2Head center eyebrow="Why dealers are dropping their agency" l1="We ran the agency." l2="Now you get the tool."
-          sub="For years we built and ran Facebook ads for water treatment dealers. TreatLeads is everything we learned, turned into software you run yourself."/>
+        <V2Head center eyebrow="TreatLeads vs. a lead gen agency" l1="A whole ad team." l2="Ready in minutes."
+          sub="Copywriter, designer, video editor, page builder and media buyer. Treat AI does all five jobs, and you call the shots."/>
         <div className="v2-cmp">
           <div className="v2-cmp-col">
             <h3>Lead gen agency</h3>
@@ -555,7 +555,6 @@ function AgencyCompare() {
           </div>
         </div>
         <div className="v2-center-cta"><StartButton cta="compare"/></div>
-        <div className="why-cmp-link"><a href={href('why')}>See the full comparison →</a></div>
       </div>
     </section>
   );
@@ -916,8 +915,8 @@ function WhyPage() {
   return (
     <>
       <PageHero icon="Scale" eyebrow="Why TreatLeads" cta="why_hero"
-        h1="We ran the agency." em="Now you get the tool."
-        sub="For years we ran Facebook ads for water treatment dealers. Here’s how TreatLeads stacks up against paying an agency, or doing it all yourself in Ads Manager."/>
+        h1="More powerful than" em="any lead gen agency."
+        sub="Treat AI knows your systems, your offers and your town’s water. It makes the ads, builds the page and books the water test, any hour you want it."/>
       <section className="v2-sec white" id="compare">
         <div className="v2-in">
           <div className="tl-why-table" role="table" aria-label="TreatLeads compared with a lead gen agency and doing it yourself">
