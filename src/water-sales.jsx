@@ -1169,6 +1169,10 @@ function V2Final() {
           </ul>
         </div>
         <div className="v2-final-go">
+          <div className="v2-final-team">
+            <img src="/uploads/team/dealer-team.webp" width="1200" height="730" loading="lazy" decoding="async"
+              alt="A water treatment company’s sales manager, owner and sales rep standing in front of water softeners"/>
+          </div>
           <TrialButton cta="final"/>
           <span>{TRIAL_LINE} · Cancel anytime</span>
         </div>
@@ -2222,6 +2226,10 @@ function PricingFinal() {
           </ul>
         </div>
         <div className="v2-final-go">
+          <div className="v2-final-team">
+            <img src="/uploads/team/dealer-team.webp" width="1200" height="730" loading="lazy" decoding="async"
+              alt="A water treatment company’s sales manager, owner and sales rep standing in front of water softeners"/>
+          </div>
           <TrialButton cta="pricing_final" label="Start free trial"/>
           <span>{TRIAL_LINE} · then from $97/mo · Cancel anytime</span>
         </div>

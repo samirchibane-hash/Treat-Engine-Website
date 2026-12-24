@@ -422,6 +422,10 @@ function Final() {
           </ul>
         </div>
         <div className="v2-final-go">
+          <div className="v2-final-team">
+            <img src="/uploads/team/dealer-team.webp" width="1200" height="730" loading="lazy" decoding="async"
+              alt="A water treatment company’s sales manager, owner and sales rep standing in front of water softeners"/>
+          </div>
           <StartButton cta="final"/>
           <span>{PRICE_LINE}</span>
         </div>

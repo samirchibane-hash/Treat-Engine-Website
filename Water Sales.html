@@ -1034,6 +1034,15 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
 @media (prefers-reduced-motion:reduce){
   .sp-toast{transform:none;transition:opacity .2s linear;}
 }
+/* The people it's for, standing behind the button (12-24) */
+.v2-final-card:has(.v2-final-team){grid-template-columns:minmax(0,1fr) minmax(0,480px);padding-block:56px;}
+.v2-final-team{position:relative;margin-bottom:-26px;}
+.v2-final-team::before{content:"";position:absolute;inset:4% -6% 0;background:radial-gradient(closest-side,rgba(96,150,255,.55),rgba(96,150,255,0));}
+.tl .v2-final-team::before{background:radial-gradient(closest-side,rgba(150,105,255,.6),rgba(150,105,255,0));}
+.v2-final-team img{position:relative;display:block;width:100%;height:auto;}
+.v2-final-go .v2-btn{position:relative;}
+@media (max-width:1024px){.v2-final-card:has(.v2-final-team){grid-template-columns:minmax(0,1fr);}.v2-final-team{width:100%;max-width:480px;margin-inline:auto;}}
+@media (max-width:640px){.v2-final-card:has(.v2-final-team){padding-block:40px 32px;}.v2-final-team{margin-bottom:-22px;}}
 </style>
 </head>
 <body>
