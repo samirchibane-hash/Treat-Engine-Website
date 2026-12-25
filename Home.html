@@ -332,7 +332,7 @@ gtag('config', 'AW-16631843401');
     var wait=[450,1300,1400,1150,1300,1500,4200],t,step=1,on=false; // ms each step stays up; 0 = everything clears
     function show(){el.dataset.step=step;t=setTimeout(function(){step=(step+1)%7;show();},wait[step]);}
     el.dataset.step=1;
-    new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v===on)return;on=v;clearTimeout(t);if(v)show();},{threshold:.15}).observe(el);
+    new IntersectionObserver(function(e){var v=e[e.length-1].isIntersecting;if(v===on)return;on=v;clearTimeout(t);if(v)show();},{threshold:.15}).observe(el);
   })();
   </script>
 
@@ -363,17 +363,17 @@ gtag('config', 'AW-16631843401');
         <li class="st-step tl">
           <div class="st-copy reveal"><span class="st-when">Monday</span><h3>Pick a system. <em>Get three ads.</em></h3><p>Choose what you want to sell and the offer. Treat AI designs the ads with your logo and your systems. Pick your favorites and launch.</p><a class="v2-link" href="/ads/images">See the ads →</a></div>
           <i class="st-dot" aria-hidden="true"></i>
-          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-create-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Picking a whole-home softener and an offer, then choosing favorites from three finished ads"><source src="/uploads/treatleads/how-create.mp4" type="video/mp4"></video></div>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-create-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Picking a whole-home softener and an offer, then choosing favorites from three finished ads"><source src="/uploads/treatleads/how-create-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/treatleads/how-create.mp4" type="video/mp4"></video></div>
         </li>
         <li class="st-step tl">
           <div class="st-copy reveal"><span class="st-when">Tuesday night</span><h3>Sarah taps your ad. <em>Now you have her number.</em></h3><p>It opens a page about the water in her town, not your generic home page. She fills in her name and phone, and the lead is yours.</p><a class="v2-link" href="/ads/funnels">See the pages →</a></div>
           <i class="st-dot" aria-hidden="true"></i>
-          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-optin-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="A homeowner named Sarah Mitchell filling in her name and phone number, then arriving as a new lead"><source src="/uploads/treatleads/how-optin.mp4" type="video/mp4"></video></div>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-optin-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="A homeowner named Sarah Mitchell filling in her name and phone number, then arriving as a new lead"><source src="/uploads/treatleads/how-optin-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/treatleads/how-optin.mp4" type="video/mp4"></video></div>
         </li>
         <li class="st-step tl">
           <div class="st-copy reveal"><span class="st-when">Two minutes later</span><h3>She picks a time. <em>It lands on your calendar.</em></h3><p>Wednesday at 9:00 AM. No phone tag, no typing her into another app. Her details are already in ClearDeals.</p><a class="v2-link" href="/ads/launch">See how ads go live →</a></div>
           <i class="st-dot" aria-hidden="true"></i>
-          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-book-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Picking a day and time for a free water test, then the booked visit and the new lead"><source src="/uploads/treatleads/how-book.mp4" type="video/mp4"></video></div>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/treatleads/how-book-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Picking a day and time for a free water test, then the booked visit and the new lead"><source src="/uploads/treatleads/how-book-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/treatleads/how-book.mp4" type="video/mp4"></video></div>
         </li>
         </ol>
       <div class="st-head cd reveal"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="350" height="143" loading="lazy"><h2>Run the visit.<br><em>Leave with a signature.</em></h2><p>Water test, proposal, financing and agreement on one tablet.</p></div>
@@ -381,17 +381,17 @@ gtag('config', 'AW-16631843401');
         <li class="st-step cd">
           <div class="st-copy reveal"><span class="st-when">Wednesday, 9:00 AM</span><h3>Show her <em>what’s in her water.</em></h3><p>Her local water report is already loaded. Test at the sink, and your numbers sit right on top of it.</p><a class="v2-link" href="/sales/in-home">See the in-home visit →</a></div>
           <i class="st-dot" aria-hidden="true"></i>
-          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-water-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="A local water report loading from a ZIP code, with the in-home test results added on top"><source src="/uploads/sales-loops/cd-water.mp4" type="video/mp4"></video></div>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-water-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="A local water report loading from a ZIP code, with the in-home test results added on top"><source src="/uploads/sales-loops/cd-water-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/sales-loops/cd-water.mp4" type="video/mp4"></video></div>
         </li>
         <li class="st-step cd">
           <div class="st-copy reveal"><span class="st-when">9:40 AM</span><h3>Give her options. <em>She picks the bigger one.</em></h3><p>Two systems, side by side, with the monthly payment on each. She taps the one she wants. No math on the back of a brochure.</p><a class="v2-link" href="/sales/in-home">See proposals →</a></div>
           <i class="st-dot" aria-hidden="true"></i>
-          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-options-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Comparing two system options by monthly payment, then Sarah choosing Option B"><source src="/uploads/sales-loops/cd-options.mp4" type="video/mp4"></video></div>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-options-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Comparing two system options by monthly payment, then Sarah choosing Option B"><source src="/uploads/sales-loops/cd-options-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/sales-loops/cd-options.mp4" type="video/mp4"></video></div>
         </li>
         <li class="st-step cd">
           <div class="st-copy reveal"><span class="st-when">10:15 AM</span><h3>She signs <em>before you leave.</em></h3><p>Financing, card, bank, check or cash. She picks how to pay, signs on your tablet, and the office knows right away.</p><a class="v2-link" href="/sales/integrations">See financing and payments →</a></div>
           <i class="st-dot" aria-hidden="true"></i>
-          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-close-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Choosing financing, signing the agreement and the deal closing"><source src="/uploads/sales-loops/cd-close.mp4" type="video/mp4"></video></div>
+          <div class="st-media reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-close-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Choosing financing, signing the agreement and the deal closing"><source src="/uploads/sales-loops/cd-close-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/sales-loops/cd-close.mp4" type="video/mp4"></video></div>
         </li>
         </ol>
         <div class="st-end" id="stEnd">
@@ -411,8 +411,8 @@ gtag('config', 'AW-16631843401');
     <div class="v2-in">
       <div class="v2-head center dark reveal"><h2><span class="tl-ai">Treat AI</span> does the busywork.<br><em>You do the installs.</em></h2><p>It works in both, all day, so you don’t have to hire for it or stay up late doing it yourself.</p></div>
       <div class="ai-two">
-        <article class="ai-card reveal"><video class="st-loop" poster="/uploads/treatleads/how-team-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Treat AI checking off five jobs, copywriter, designer, video editor, page builder and media buyer, then a booked water test"><source src="/uploads/treatleads/how-team.mp4" type="video/mp4"></video><div><h3>Before the visit</h3><p>Writes the ads, designs them, cuts your selfie videos, builds the page and sets up the campaign. You say yes.</p><a href="/ads">See it in TreatLeads →</a></div></article>
-        <article class="ai-card reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-follow-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Treat AI following up with a homeowner, stepping back when he replies, and the install landing on the calendar"><source src="/uploads/sales-loops/cd-follow.mp4" type="video/mp4"></video><div><h3>After the visit</h3><p>Didn’t sign? It follows up by text and email for seven days, from their own proposal. When they answer, your rep takes over.</p><a href="/sales/inbox">See it in ClearDeals →</a></div></article>
+        <article class="ai-card reveal"><video class="st-loop" poster="/uploads/treatleads/how-team-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Treat AI checking off five jobs, copywriter, designer, video editor, page builder and media buyer, then a booked water test"><source src="/uploads/treatleads/how-team-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/treatleads/how-team.mp4" type="video/mp4"></video><div><h3>Before the visit</h3><p>Writes the ads, designs them, cuts your selfie videos, builds the page and sets up the campaign. You say yes.</p><a href="/ads">See it in TreatLeads →</a></div></article>
+        <article class="ai-card reveal"><video class="st-loop" poster="/uploads/sales-loops/cd-follow-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Treat AI following up with a homeowner, stepping back when he replies, and the install landing on the calendar"><source src="/uploads/sales-loops/cd-follow-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/sales-loops/cd-follow.mp4" type="video/mp4"></video><div><h3>After the visit</h3><p>Didn’t sign? It follows up by text and email for seven days, from their own proposal. When they answer, your rep takes over.</p><a href="/sales/inbox">See it in ClearDeals →</a></div></article>
       </div>
       <p class="ai-more reveal">Already use ChatGPT, Claude or Grok? <a href="/sales/ai">Ask them about your deals too →</a></p>
     </div>
@@ -531,16 +531,15 @@ gtag('config', 'AW-16631843401');
   }).join('');
 })();
 </script>
+<script src="/loops.js"></script>
 <script>
 /* Story: loops load near the screen and play only on it; the line fills to the middle of the screen. */
 (function(){
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches, IO=window.IntersectionObserver;
   var track=document.getElementById('st'),line=track.querySelector('.st-line'),end=document.getElementById('stEnd'),dots=[].slice.call(track.querySelectorAll('.st-dot'));
   if(still||!IO){end.classList.add('on');dots.forEach(function(d){d.parentNode.classList.add('on');});return;}
-  var near=new IO(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.preload='auto';near.unobserve(e.target);}});},{rootMargin:'600px 0px'});
-  var seen=new IO(function(es){es.forEach(function(e){if(e.isIntersecting){var p=e.target.play();p&&p.catch(function(){});}else e.target.pause();});},{threshold:.35});
-  document.querySelectorAll('.st-loop').forEach(function(v){near.observe(v);seen.observe(v);});
-  new IO(function(es,o){if(es[0].isIntersecting){end.classList.add('on');o.disconnect();}},{threshold:.35}).observe(end);
+  document.querySelectorAll('.st-loop').forEach(TELoops.watch);
+  new IO(function(es,o){if(es.some(function(e){return e.isIntersecting;})){end.classList.add('on');o.disconnect();}},{threshold:.35}).observe(end);
   var due=false;
   function fill(){due=false;var y=innerHeight*.55,r=line.getBoundingClientRect();
     line.style.setProperty('--p',Math.max(0,Math.min(1,(y-r.top)/r.height)));

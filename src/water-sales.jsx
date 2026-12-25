@@ -143,6 +143,13 @@ function useReveal() {
   }, []);
 }
 
+/** Hands a silent clip to the site's shared player (loops.js), which loads, plays and retries it. */
+function useClip(still) {
+  const ref = React.useRef(null);
+  useEffect(() => (still || !ref.current ? undefined : window.TELoops.watch(ref.current)), [still]);
+  return ref;
+}
+
 const Lu = window.LucideReact || {};
 function Ic({n, size = 16, color, sw = 2, style}) {
   const C = Lu[n];
@@ -734,21 +741,8 @@ function CDNav() {
  * Puronics softener + RO with an add-on → care plan → Guided Proposal → costs & savings. Muted,
  * looping, no controls; reduced-motion visitors get the first frame as a still. */
 function HeroClip() {
-  // Always autoplays, phones included (same as desktop). iOS only autoplays when the
-  // `muted` ATTRIBUTE is present, and React sets it as a property only, so we set both
-  // and call play(). Low Power Mode still blocks it: retry on the first touch/scroll.
-  const ref = React.useRef(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    const tryPlay = () => { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
-    tryPlay();
-    const evts = ['touchstart', 'scroll', 'click'];
-    const onFirst = () => { tryPlay(); evts.forEach(e => window.removeEventListener(e, onFirst)); };
-    evts.forEach(e => window.addEventListener(e, onFirst, {passive: true}));
-    return () => evts.forEach(e => window.removeEventListener(e, onFirst));
-  }, []);
+  // Always autoplays, phones included (same as desktop), so it skips the reduced-motion check.
+  const ref = useClip(false);
   return (
     <video ref={ref} className="v2-clip" poster="/uploads/hero/cleardeals-hero-poster.jpg" autoPlay muted loop playsInline
       preload="auto" aria-label="ClearDeals in action: building a water treatment proposal, then the homeowner's guided proposal">
@@ -763,13 +757,14 @@ function HeroClip() {
  * reduced motion. `clip` = 'in-home/cd-in-home' → /uploads/in-home/cd-in-home.{webm,mp4} + -poster.jpg. */
 function ProductClip({clip, label, phone}) {
   const reduced = usePrefersReducedMotion();
+  const ref = useClip(reduced);
   if (phone) return (
     <div className="cd-phone">
       <div className="cd-phone-status" aria-hidden="true">
         <b>9:41</b><span className="cd-phone-notch"/>
         <span className="cd-phone-icons"><i/><i/><i/><em/></span>
       </div>
-      <video className="cd-phone-clip" poster={`/uploads/${clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
+      <video ref={ref} className="cd-phone-clip" poster={`/uploads/${clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
         preload={reduced ? 'none' : 'auto'} aria-label={label}>
         <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
         <source src={`/uploads/${clip}.webm`} type="video/webm"/>
@@ -779,7 +774,7 @@ function ProductClip({clip, label, phone}) {
   return (
     <div className="cd-clip">
       <div className="cd-clip-bar" aria-hidden="true"><i/><i/><i/><span>cleardeals.treatengine.com</span></div>
-      <video className="v2-clip" poster={`/uploads/${clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
+      <video ref={ref} className="v2-clip" poster={`/uploads/${clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
         preload={reduced ? 'none' : 'auto'} aria-label={label}>
         <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
         <source src={`/uploads/${clip}.webm`} type="video/webm"/>
@@ -947,20 +942,12 @@ const CD_STORY = [
 
 /** A silent loop that loads as it gets close and plays only while it's on screen. Reduced motion keeps the poster. */
 function LoopClip({name, src = `sales-loops/cd-${name}`, label = CD_LOOPS[name]}) {
-  const {useRef} = React;
   const reduced = usePrefersReducedMotion();
-  const ref = useRef(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || reduced || !window.IntersectionObserver) return;
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.preload = 'auto'; near.disconnect(); } }, {rootMargin: '600px 0px'});
-    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { const p = v.play(); p && p.catch(() => {}); } else v.pause(); }, {threshold: 0.35});
-    near.observe(v); seen.observe(v);
-    return () => { near.disconnect(); seen.disconnect(); v.pause(); };
-  }, [reduced]);
+  const ref = useClip(reduced);
   return (
     <video ref={ref} className="cd-loop" poster={`/uploads/${src}-poster.jpg`} width="1080" height="1080"
       muted loop playsInline preload="none" aria-label={label}>
+      <source src={`/uploads/${src}-m.mp4`} type="video/mp4" media="(max-width: 760px)"/>
       <source src={`/uploads/${src}.mp4`} type="video/mp4"/>
     </video>
   );
@@ -2381,18 +2368,8 @@ const WHY_FAQS = [
 /* Real-app clip that only downloads and plays while on screen (three on one page would
  * otherwise pull ~9 MB up front). Reduced motion keeps the poster. */
 function LazyClip({clip, phone}) {
-  const ref = React.useRef(null);
   const reduced = usePrefersReducedMotion();
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || reduced || !('IntersectionObserver' in window)) return;
-    v.muted = true; v.setAttribute('muted', '');
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
-    }, {threshold: 0.35});
-    io.observe(v);
-    return () => io.disconnect();
-  }, [reduced]);
+  const ref = useClip(reduced);
   const video = (
     <video ref={ref} className={phone ? 'cd-phone-clip' : undefined} poster={`/uploads/${clip}-poster.jpg`} muted loop playsInline preload="none" aria-hidden="true">
       <source src={`/uploads/${clip}.mp4`} type="video/mp4"/>
@@ -2700,7 +2677,7 @@ function useNear(ref) {
   useEffect(() => {
     const el = ref.current;
     if (near || !el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, {rootMargin: '600px 0px'});
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setNear(true); io.disconnect(); } }, {rootMargin: '600px 0px'});
     io.observe(el);
     return () => io.disconnect();
   }, [near]);

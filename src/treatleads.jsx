@@ -121,6 +121,13 @@ function usePrefersReducedMotion() {
   return r;
 }
 
+/** Hands a silent clip to the site's shared player (loops.js), which loads, plays and retries it. */
+function useClip(still) {
+  const ref = React.useRef(null);
+  useEffect(() => (still || !ref.current ? undefined : window.TELoops.watch(ref.current)), [still]);
+  return ref;
+}
+
 const Lu = window.LucideReact || {};
 function Ic({n, size = 16, color, sw = 2, style}) {
   const C = Lu[n];
@@ -154,11 +161,12 @@ function V2Head({eyebrow, l1, l2, sub, center}) {
  * page reads end to end and the shot list lives next to the copy it has to prove. */
 function Media({m}) {
   const reduced = usePrefersReducedMotion();
+  const ref = useClip(reduced);
   const frameCls = `cd-clip tl-frame${m.phone ? ' tl-phone' : ''}`;
   if (m.clip) return (
     <div className={frameCls}>
       {!m.phone && <div className="cd-clip-bar" aria-hidden="true"><i/><i/><i/><span>cleardeals.treatengine.com</span></div>}
-      <video className="v2-clip" poster={`/uploads/${m.clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
+      <video ref={ref} className="v2-clip" poster={`/uploads/${m.clip}-poster.jpg`} autoPlay={!reduced} muted loop playsInline
         preload={reduced ? 'none' : 'auto'} aria-label={m.label}>
         <source src={`/uploads/${m.clip}.mp4`} type="video/mp4"/>
       </video>
@@ -625,18 +633,11 @@ const STORY = [
 /** A silent loop that loads as it gets close and plays only while it's on screen. */
 function LoopClip({name, label}) {
   const reduced = usePrefersReducedMotion();
-  const ref = useRef(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || reduced || !window.IntersectionObserver) return;
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.preload = 'auto'; near.disconnect(); } }, {rootMargin: '600px 0px'});
-    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { const p = v.play(); p && p.catch(() => {}); } else v.pause(); }, {threshold: 0.35});
-    near.observe(v); seen.observe(v);
-    return () => { near.disconnect(); seen.disconnect(); };
-  }, [reduced]);
+  const ref = useClip(reduced);
   return (
     <video ref={ref} className="tl-loop" poster={`/uploads/treatleads/how-${name}-poster.jpg`} width="1080" height="1080"
       muted loop playsInline preload="none" aria-label={label}>
+      <source src={`/uploads/treatleads/how-${name}-m.mp4`} type="video/mp4" media="(max-width: 760px)"/>
       <source src={`/uploads/treatleads/how-${name}.mp4`} type="video/mp4"/>
     </video>
   );

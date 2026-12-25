@@ -20,6 +20,7 @@
     { "src": "mobile-nav.js",     "use": "@vercel/static" },
     { "src": "agreement-preview.js", "use": "@vercel/static" },
     { "src": "v2.js",             "use": "@vercel/static" },
+    { "src": "loops.js",          "use": "@vercel/static" },
     { "src": "water-sales.js",    "use": "@vercel/static" },
     { "src": "treatleads.js",     "use": "@vercel/static" }
   ],
