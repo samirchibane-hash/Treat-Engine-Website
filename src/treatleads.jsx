@@ -24,7 +24,18 @@ const href = (slug) => (slug ? `${BASE}/${slug}` : BASE);
 // ── CTAs ─────────────────────────────────────────────────────────────────────
 // Every button carries a `cta` name: sent to Clarity as `tl_cta_<name>` and as ?cta= on the
 // signup link. The Meta pixel gets the same AddToCart + InitiateCheckout as the /sales buttons.
-const CTA = {start: 'Get Started', login: 'Log in', how: 'See how it works'};
+// "Try TreatLeads Free" is the main button everywhere (Samir, 2026-12-24). One button per page, the one
+// after its how-it-works section, says what that page is about instead.
+const PAGE_CTA = {
+  how_story: 'Make My First Ad Free',
+  story_images: 'Make My Image Ads Free',
+  story_carousels: 'Build My Carousel Free',
+  story_selfie_ads: 'Get My Selfie Script Free',
+  story_funnels: 'Build My Funnel Free',
+  story_launch: 'Launch My First Ad',
+  why_story: 'Put Treat AI to Work',
+};
+const CTA = {start: 'Try TreatLeads Free', login: 'Log in', how: 'See how it works'};
 const PROD_APP_ORIGIN = 'https://cleardeals.treatengine.com';
 const IS_PROD_SITE = /(^|\.)treatengine\.com$/i.test(location.hostname);
 const APP_ORIGIN = (() => {
@@ -60,7 +71,7 @@ function onStart(cta) {
     }
   } catch (e) {}
 }
-function StartButton({cta, label = CTA.start, className = 'v2-btn primary'}) {
+function StartButton({cta, label = PAGE_CTA[cta] || CTA.start, className = 'v2-btn primary'}) {
   return <a href={startHref(cta)} className={className} data-cta={cta} onClick={() => onStart(cta)}>{label} →</a>;
 }
 
@@ -279,7 +290,7 @@ function TLNav() {
           </ul>
           <div className="cd-bar-actions">
             <a href={`${APP_ORIGIN}/auth`} className="cd-login">{CTA.login}</a>
-            <StartButton cta="nav" className="cd-cta"/>
+            <StartButton cta="nav" className="cd-cta" label={<>Try <span className="tl-cta-full">TreatLeads </span>Free</>}/>
             <button type="button" className="cd-burger" aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile} aria-controls="tl-mobile" onClick={() => setMobile(m => !m)}>
               <Ic n={mobile ? 'X' : 'Menu'} size={20}/>
             </button>

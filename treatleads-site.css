@@ -166,3 +166,6 @@ body.tl .cd-hero.stacked h1,body.tl .cd-hero.stacked .cd-hero-copy > p,body.tl .
 }
 body.tl .mobile-sticky-cta .scta-primary{background:#7c3aed !important;}
 
+
+/* Small phones: the menu button reads "Try Free" so it stays clear of the logo. */
+@media (max-width:480px){.cd-cta .tl-cta-full{display:none;}}
