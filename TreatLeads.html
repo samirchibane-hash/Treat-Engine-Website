@@ -1085,7 +1085,7 @@ gtag('config', 'AW-16631843401');
   .v2-strip .v2-btn{order:4;}
 }
 
-/* Social proof: dealers on ClearDeals (SignupToast in src/water-sales.jsx) */
+/* Social proof: dealers on ClearDeals (signup-toast.js) */
 .sp-toast{position:fixed;left:24px;bottom:24px;z-index:80;width:360px;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;padding:14px 40px 14px 14px;background:var(--white);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 44px rgba(28,24,20,0.14),0 2px 6px rgba(28,24,20,0.06);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);}
 .sp-toast.is-open{opacity:1;transform:none;pointer-events:auto;}
 .sp-logo{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#fff;border:1px solid var(--border);overflow:hidden;}
@@ -1129,5 +1129,6 @@ gtag('config', 'AW-16631843401');
 <!-- Page app: source in src/treatleads.jsx, compiled by `npm run build:leads` (no in-browser Babel). -->
 <script src="/loops.js" defer></script>
 <script src="/treatleads.js" defer></script>
+<script src="/signup-toast.js" defer></script>
 </body>
 </html>
