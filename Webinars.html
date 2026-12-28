@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Weekly Webinar for Water Treatment Dealers | Treat Engine</title>
+<meta name="description" content="Every Thursday at 2 PM Eastern: marketing and sales training for water treatment dealers, live and free. Book more water tests and close more of them.">
+<link rel="canonical" href="https://www.treatengine.com/webinars">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free weekly webinar for water treatment dealers">
+<meta property="og:description" content="Marketing and sales for water dealers, live every Thursday at 2 PM Eastern.">
+<meta property="og:url" content="https://www.treatengine.com/webinars">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2.css"/>
+<style>
+/* ═══ /webinars. Colour code across the page: violet = marketing (TreatLeads), blue = sales (ClearDeals). ═══ */
+:root{--tl:#6d3fd6;--tl-light:#f3eefe;}
+/* Hero: the pitch on the left, the form on the right */
+.wb-hero{padding:136px 32px 88px;background:linear-gradient(180deg,#faf7f2 0%,#f3eee4 60%,#faf7f2 100%);}
+.wb-hero-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:72px;align-items:start;}
+/* Top-aligned, so the pitch holds still when the form changes height */
+.wb-hero-in>:first-child{padding-top:64px;}
+.wb-hero h1{font-size:clamp(40px,5vw,66px);font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:22px 0 20px;text-wrap:balance;}
+.wb-hero h1 em{display:block;font-style:italic;color:var(--navy);}
+.wb-sub{font-size:19px;line-height:1.6;color:var(--ink-muted);max-width:560px;}
+/* Date tile */
+.wb-day{flex-shrink:0;width:68px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--cream-dark);text-align:center;font-variant-numeric:tabular-nums;}
+.wb-day small{display:block;padding:5px 0;background:var(--navy);color:#fff;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.wb-day b{display:block;padding:7px 0 8px;font-size:27px;font-weight:700;line-height:1;}
+.wb-next{display:flex;gap:20px;align-items:center;margin-top:36px;padding-top:32px;border-top:1px solid var(--cream-dark);max-width:560px;}
+.wb-next h2{font-size:23px;font-weight:600;line-height:1.25;margin:3px 0 5px;}
+.wb-next p{font-size:14.5px;line-height:1.5;color:var(--ink-muted);}
+.wb-up{font-size:13px;font-weight:600;color:var(--blue-dark);}
+/* Form card */
+.wb-form{background:#fff;border:1px solid var(--cream-dark);border-radius:20px;padding:32px;box-shadow:var(--shadow-float);scroll-margin-top:100px;}
+.wb-form h2{font-size:28px;font-weight:600;line-height:1.2;}
+.wb-form h2:focus{outline:none;}
+.wb-form-sub{font-size:14.5px;color:var(--ink-muted);margin:6px 0 22px;}
+.wb-form form{display:flex;flex-direction:column;gap:16px;}
+.wb-form .v2-field input,.wb-form .v2-field textarea{font-size:16px;}
+.wb-form .v2-field textarea{min-height:76px;}
+.wb-err{font-size:13px;line-height:1.4;color:#b91c1c;}
+.wb-err:empty{display:none;}
+.wb-fine{font-size:12.5px;line-height:1.55;color:var(--ink-muted);text-align:center;}
+.wb-fine a{text-decoration:underline;text-underline-offset:2px;}
+.wb-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+.wb-ok .v2-btn{width:100%;}
+.wb-ok .wb-cal{display:flex;flex-direction:column;gap:10px;margin:22px 0 18px;}
+.wb-tick{width:46px;height:46px;border-radius:50%;background:var(--green-light);color:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.wb-ok{animation:wbIn .22s ease-out;}
+@keyframes wbIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+[hidden]{display:none !important;}
+/* Schedule */
+.wb-list{list-style:none;border-top:1px solid var(--cream-dark);}
+.wb-row{display:grid;grid-template-columns:68px minmax(0,1fr) 230px;gap:28px;align-items:center;padding:28px 0;border-bottom:1px solid var(--cream-dark);}
+.wb-row h3{font-size:25px;font-weight:600;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px;}
+.wb-row p{font-size:15.5px;line-height:1.6;color:var(--ink-muted);max-width:600px;}
+.wb-track{display:inline-block;margin-bottom:7px;font-size:13px;font-weight:700;color:var(--blue-dark);}
+.wb-track.marketing{color:var(--tl);}
+.wb-who{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.4;color:var(--ink-muted);}
+.wb-who b{display:block;font-weight:600;color:var(--ink);}
+.wb-who img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.wb-after{margin-top:32px;text-align:center;}
+/* Two products */
+.wb-two{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.wb-prod{background:#fff;border:1px solid var(--cream-dark);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;}
+.wb-prod video{display:block;width:100%;height:auto;aspect-ratio:1;background:var(--cream-mid);}
+.wb-prod-copy{padding:30px 32px 34px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;}
+.wb-prod-copy img{height:44px;width:auto;margin-left:-3px;}
+.wb-prod h3{font-size:27px;font-weight:600;line-height:1.22;}
+.wb-prod p{font-size:16px;line-height:1.62;color:var(--ink-muted);}
+.wb-prod.tl .v2-link{color:var(--tl);}
+/* Guests */
+.wb-guests{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:80px;align-items:start;}
+.wb-guests .v2-head{margin-bottom:28px;}
+.wb-types{border-top:1px solid rgba(255,255,255,.16);}
+.wb-types div{padding:26px 0;border-bottom:1px solid rgba(255,255,255,.16);}
+.wb-types dt{font-family:'Playfair Display',serif;font-size:24px;font-weight:600;color:#fff;margin-bottom:6px;}
+.wb-types dd{font-size:16px;line-height:1.6;color:rgba(255,255,255,.75);}
+.wb-guests .addr{margin-top:14px;font-size:14px;color:rgba(255,255,255,.75);}
+/* Past webinars (hidden until the first recording) */
+.wb-past{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px;}
+.wb-vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--navy);margin-bottom:14px;}
+.wb-past h3{font-size:19px;font-weight:600;line-height:1.3;}
+.wb-past small{font-size:13px;color:var(--ink-muted);}
+/* Questions */
+.wb-faq details{border-bottom:1px solid var(--cream-dark);}
+.wb-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-size:18px;font-weight:600;}
+.wb-faq summary::-webkit-details-marker{display:none;}
+.wb-faq summary::after{content:'+';font-size:24px;font-weight:400;line-height:1;color:var(--ink-muted);}
+.wb-faq details[open] summary::after{content:'–';}
+.wb-faq p{padding:0 40px 24px 0;font-size:16px;color:var(--ink-muted);}
+/* Closing card, as on Home */
+.v2-final-go{display:flex;flex-direction:column;gap:14px;text-align:center;}
+.v2-final-go .v2-btn{position:relative;font-size:20px;padding:26px 32px;border-radius:14px;box-shadow:0 18px 40px -10px rgba(59,130,246,.65);}
+.v2-final-go span{font-size:14px;color:rgba(255,255,255,.7);}
+.v2-final-team{position:relative;margin-bottom:-26px;}
+.v2-final-team::before{content:"";position:absolute;inset:4% -6% 0;background:radial-gradient(closest-side,rgba(96,150,255,.55),rgba(96,150,255,0));}
+.v2-final-team img{position:relative;display:block;width:100%;height:auto;}
+@media (max-width:1024px){
+  .wb-hero-in{grid-template-columns:minmax(0,1fr);gap:44px;max-width:640px;}
+  .wb-hero-in>:first-child{padding-top:0;}
+  .wb-row{grid-template-columns:68px minmax(0,1fr);gap:20px;align-items:start;}
+  .wb-who{grid-column:2;}
+  .wb-guests{grid-template-columns:minmax(0,1fr);gap:40px;}
+  .wb-past{grid-template-columns:1fr 1fr;}
+  .v2-final-card{grid-template-columns:minmax(0,1fr);}
+  .v2-final-team{width:100%;max-width:480px;margin-inline:auto;}
+}
+@media (max-width:768px){
+  .wb-hero{padding:100px 20px 64px;}
+  .wb-hero h1{font-size:40px;margin:18px 0 14px;}
+  .wb-sub{font-size:16.5px;}
+  .wb-hero-in{gap:32px;}
+  .wb-next{gap:16px;margin-top:26px;padding-top:24px;}
+  .wb-next h2{font-size:20px;}
+  .wb-form{padding:24px 20px;}
+  .wb-row{grid-template-columns:58px minmax(0,1fr);gap:16px;padding:24px 0;}
+  .wb-day{width:58px;} .wb-day b{font-size:23px;}
+  .wb-row h3{font-size:21px;}
+  .wb-two,.wb-past{grid-template-columns:minmax(0,1fr);gap:20px;}
+  .wb-prod-copy{padding:24px 22px 28px;}
+  .wb-prod h3{font-size:24px;}
+  .wb-faq summary{font-size:16.5px;padding:18px 0;}
+  .v2-final-go .v2-btn{font-size:18px;padding:22px 24px;}
+}
+@media (prefers-reduced-motion:reduce){.wb-ok{animation:none;}}
+</style>
+<!-- Meta Pixel — Treat Engine (1134033977806212) -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window,document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1134033977806212');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1134033977806212&ev=PageView&noscript=1" alt=""/></noscript>
+<!-- End Meta Pixel -->
+<!-- Google tag — Google Ads (AW-16631843401) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16631843401"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'AW-16631843401');
+</script>
+<!-- End Google tag -->
+<!-- Microsoft Clarity — Treat Engine (y7pouto6cn) -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "y7pouto6cn");
+</script>
+<!-- End Microsoft Clarity -->
+</head>
+<body>
+
+<nav class="nav v2-nav" aria-label="Main">
+  <div class="nav-inner">
+    <a class="nav-logo" href="/home"><img src="/uploads/Treat Engine Logo .png" alt="Treat Engine"></a>
+    <div class="nav-links">
+      <a href="/home">Home</a>
+      <a href="/ads">TreatLeads</a>
+      <a href="/sales">ClearDeals</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/blog">Blog</a>
+    </div>
+    <div class="nav-actions"><a class="nav-cta" href="#save">Save My Seat →</a></div>
+  </div>
+</nav>
+
+<main>
+  <section class="wb-hero">
+    <div class="wb-hero-in">
+      <div>
+        <span class="v2-badge">Free live webinar for water treatment dealers</span>
+        <h1>Book more water tests. <em>Close more of them.</em></h1>
+        <p class="wb-sub">Join us every Thursday at 2 PM Eastern. One week we work on your marketing, the next on your sales, with guests who sell water systems for a living.</p>
+        <div class="wb-next" id="next">
+          <div><h2>Every Thursday, 2 PM Eastern</h2><p>Live online. Bring your questions.</p></div>
+        </div>
+      </div>
+      <div class="wb-form" id="save">
+        <div id="signup">
+          <h2>Save your seat</h2>
+          <p class="wb-form-sub">Sign up once and you’re in for every Thursday.</p>
+          <form id="form" novalidate>
+            <div class="v2-field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" maxlength="200" aria-describedby="e-name" required><span class="wb-err" id="e-name"></span></div>
+            <div class="v2-field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" aria-describedby="e-email" required><span class="wb-err" id="e-email"></span></div>
+            <div class="v2-field"><label for="f-company">Company</label><input id="f-company" name="company" autocomplete="organization" maxlength="200" aria-describedby="e-company" required><span class="wb-err" id="e-company"></span></div>
+            <div class="v2-field"><label for="f-q">What should we cover? <span class="opt">(optional)</span></label><textarea id="f-q" name="question" maxlength="1000" rows="2"></textarea></div>
+            <div class="wb-hp" aria-hidden="true"><label>Leave this empty<input name="website2" tabindex="-1" autocomplete="off"></label></div>
+            <div class="v2-alert error" id="fail" role="alert" hidden></div>
+            <button class="v2-btn primary block" id="go" type="submit">Save My Seat →</button>
+            <p class="wb-fine">We’ll email your join link and weekly reminders. Unsubscribe anytime. <a href="/privacypolicy">Privacy</a></p>
+          </form>
+        </div>
+        <div class="wb-ok" id="ok" hidden>
+          <div class="wb-tick" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></div>
+          <h2 id="okTitle" tabindex="-1">You’re in.</h2>
+          <p class="wb-form-sub" id="okText"></p>
+          <div class="wb-cal">
+            <a class="v2-btn primary" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a>
+            <a class="v2-btn ghost" id="ics" download="treat-engine-webinar.ics">Add to Apple or Outlook</a>
+          </div>
+          <p class="wb-fine">Your join link is on its way by email.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-sec white" id="schedule">
+    <div class="v2-in">
+      <div class="v2-head reveal"><h2>Marketing one week. <em>Sales the next.</em></h2><p>Each Thursday takes one job and shows you how to do it, start to finish. Then we answer your questions.</p></div>
+      <ol class="wb-list" id="list"></ol>
+      <noscript><p>Every Thursday at 2 PM Eastern.</p></noscript>
+      <p class="wb-after"><a class="v2-btn primary" href="#save">Save My Seat →</a></p>
+    </div>
+  </section>
+
+  <section class="v2-sec cream" id="past" hidden>
+    <div class="v2-in">
+      <div class="v2-head"><h2>Watch past webinars</h2></div>
+      <div class="wb-past" id="pastList"></div>
+    </div>
+  </section>
+
+  <section class="v2-sec cream">
+    <div class="v2-in">
+      <div class="v2-head center reveal"><h2>Learn it Thursday. <em>Use it Friday.</em></h2><p>We build it live in the same two tools you can use at your own dealership.</p></div>
+      <div class="wb-two">
+        <article class="wb-prod tl reveal">
+          <video class="st-loop" poster="/uploads/treatleads/how-create-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Picking a whole-home softener and an offer, then choosing favorites from three finished ads"><source src="/uploads/treatleads/how-create-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/treatleads/how-create.mp4" type="video/mp4"></video>
+          <div class="wb-prod-copy"><img src="/uploads/treatleads-logo.png" alt="TreatLeads" width="378" height="137" loading="lazy"><h3>Marketing weeks: get the leads</h3><p>Watch us make the ads, build the page and book the water tests in TreatLeads. Then do the same with your own systems and offers.</p><a class="v2-link" href="/ads">See TreatLeads →</a></div>
+        </article>
+        <article class="wb-prod cd reveal">
+          <video class="st-loop" poster="/uploads/sales-loops/cd-options-poster.jpg" width="1080" height="1080" muted loop playsinline preload="none" aria-label="Comparing two system options by monthly payment, then the homeowner choosing Option B"><source src="/uploads/sales-loops/cd-options-m.mp4" type="video/mp4" media="(max-width: 760px)"><source src="/uploads/sales-loops/cd-options.mp4" type="video/mp4"></video>
+          <div class="wb-prod-copy"><img src="/uploads/cleardeals-logo-black.png" alt="ClearDeals" width="350" height="143" loading="lazy"><h3>Sales weeks: close the job</h3><p>Watch us run the visit in ClearDeals: the water report, the options, the monthly payment and the signature. Then take it to your next kitchen table.</p><a class="v2-link" href="/sales">See ClearDeals →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-sec navy">
+    <div class="v2-in wb-guests">
+      <div class="reveal">
+        <div class="v2-head dark"><h2>Hear it from people <em>who’ve done it.</em></h2><p>We bring on guests from across the water business to share what’s working for them right now.</p></div>
+        <a class="v2-btn light" href="mailto:Info@TreatLeads.com?subject=Webinar%20guest&amp;body=Name%3A%0ACompany%3A%0AWhat%20I%27d%20like%20to%20talk%20about%3A">Be a guest</a>
+        <p class="addr">Or write to Info@TreatLeads.com</p>
+      </div>
+      <dl class="wb-types reveal">
+        <div><dt>Dealers</dt><dd>Owners and top reps on the ads they run, the visits they win and how they built the team.</dd></div>
+        <div><dt>Distributors</dt><dd>What the best dealers in their territory stock, bundle and price, and what they do differently.</dd></div>
+        <div><dt>Manufacturers</dt><dd>How to explain the equipment so a homeowner gets it, and which systems are worth leading with.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="v2-sec white">
+    <div class="v2-in narrow wb-faq">
+      <div class="v2-head reveal"><h2>Good to know</h2></div>
+      <details><summary>Is it really free?</summary><p>Yes, every week. You don’t need to be a Treat Engine customer.</p></details>
+      <details><summary>Who should come?</summary><p>Owners, sales managers, reps and whoever runs your marketing. Bring the whole team. Each person can sign up to get their own link.</p></details>
+      <details><summary>What if I miss a Thursday?</summary><p>Stay signed up and we’ll email you the recording.</p></details>
+      <details><summary>How long is it?</summary><p>Plan on <span id="mins">45</span> minutes, including time for your questions.</p></details>
+    </div>
+  </section>
+
+  <section class="v2-final">
+    <div class="v2-final-card reveal">
+      <div>
+        <h2>See you <em>Thursday at 2.</em></h2>
+        <p class="lede">Bring your team, your questions and the last deal you wish you’d closed.</p>
+      </div>
+      <div class="v2-final-go">
+        <div class="v2-final-team"><img src="/uploads/team/dealer-team.webp" width="1200" height="730" loading="lazy" decoding="async" alt=""></div>
+        <a class="v2-btn primary" href="#save">Save My Seat →</a>
+        <span>Free · Every Thursday, 2 PM Eastern</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="/treat-engine-logo-white.png" alt="Treat Engine">
+        <p>Software for water treatment dealers. Get the leads, close the jobs.</p>
+      </div>
+      <div class="footer-col"><h4>Products</h4><a href="/ads">TreatLeads</a><a href="/sales">ClearDeals</a></div>
+      <div class="footer-col"><h4>Resources</h4><a href="/webinars">Webinars</a><a href="/blog">Blog</a><a href="/roi-calculator">Lead Gen ROI Calculator</a></div>
+      <div class="footer-col"><h4>Contact</h4><a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a><a href="tel:+16173156471">+1 (617) 315-6471</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Treat Engine. All rights reserved.</span>
+      <span class="footer-copy"><a href="/privacypolicy">Privacy</a> · <a href="/termsofservice">Terms</a></span>
+    </div>
+    <p class="footer-disclaimer">Results vary based on individual sales team experience, market conditions, and implementation. Historical results or customer testimonials do not guarantee future performance.</p>
+  </div>
+</footer>
+
+<script src="/webinars.js"></script>
+<script src="/loops.js"></script>
+<script>
+(function(){
+  var W=TEWebinars, $=function(id){return document.getElementById(id);};
+  var NY='America/New_York', TRACK={marketing:'Marketing',sales:'Sales'};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+  function fmt(d,o){return new Intl.DateTimeFormat('en-US',o).format(d);}
+  function day(s){var d=W.startOf(s.date);return '<time class="wb-day" datetime="'+d.toISOString()+'"><small>'+fmt(d,{month:'short',timeZone:NY})+'</small><b>'+fmt(d,{day:'numeric',timeZone:NY})+'</b></time>';}
+  // "11 AM your time" for anyone outside Eastern.
+  function local(d){
+    var o={hour:'numeric',minute:'2-digit'}, mine=fmt(d,o).replace(':00','');
+    return mine===fmt(d,Object.assign({timeZone:NY},o)).replace(':00','')?'':' ('+mine+' your time)';
+  }
+  function until(d){
+    var now=new Date(); if(now>=d)return 'Live right now';
+    var key=function(x){return Date.parse(fmt(x,{timeZone:NY,year:'numeric',month:'numeric',day:'numeric'}));};
+    var n=Math.round((key(d)-key(now))/864e5);
+    return n===0?'Today':n===1?'Tomorrow':'Up next, in '+n+' days';
+  }
+
+  var next=W.next(), start=W.startOf(next.date);
+  $('next').innerHTML=day(next)+'<div><span class="wb-up">'+until(start)+'</span><h2>'+esc(next.title)+'</h2><p>Thursday, 2 PM Eastern'+esc(local(start))+'</p></div>';
+  $('mins').textContent=W.MINUTES;
+
+  function who(s){
+    var g=s.guest;
+    if(g)return (g.photo?'<img src="'+esc(g.photo)+'" alt="" loading="lazy">':'')+'<span><b>'+esc(g.name)+'</b>'+esc([g.role,g.company].filter(Boolean).join(', '))+'</span>';
+    if(s.guestSlot)return '<span><b>'+esc(s.guestSlot)+' guest</b>Name coming soon</span>';
+    return '<span><b>Treat Engine team</b>Live walkthrough</span>';
+  }
+  var list=W.upcoming(); if(!list.length)list=[next];
+  $('list').innerHTML=list.map(function(s){
+    return '<li class="wb-row">'+day(s)+'<div>'+(s.track?'<span class="wb-track '+s.track+'">'+TRACK[s.track]+'</span>':'')+'<h3>'+esc(s.title)+'</h3><p>'+esc(s.blurb)+'</p></div><div class="wb-who">'+who(s)+'</div></li>';
+  }).join('');
+
+  var past=W.recorded();
+  if(past.length){
+    $('pastList').innerHTML=past.map(function(s){
+      return '<article><div class="wb-vid"><div class="v2-wistia"><wistia-player media-id="'+esc(s.recording)+'" player-color="1a2744"></wistia-player></div></div><h3>'+esc(s.title)+'</h3><small>'+TRACK[s.track]+' · '+fmt(W.startOf(s.date),{month:'short',day:'numeric',year:'numeric',timeZone:NY})+'</small></article>';
+    }).join('');
+    $('past').hidden=false;
+    var w=document.createElement('script');w.src='https://fast.wistia.com/player.js';w.async=true;document.body.appendChild(w);
+  }
+
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.st-loop').forEach(TELoops.watch);
+
+  /* ── Calendar: repeats every Thursday, in New York time ── */
+  var TITLE='Treat Engine webinar for water treatment dealers', URL_='https://www.treatengine.com/webinars';
+  var NOTE='Marketing and sales for water treatment dealers, live every Thursday. Your join link is in your email.';
+  var ymd=next.date.replace(/-/g,''), pad=function(n){return (n<10?'0':'')+n;};
+  var endT=pad(14+Math.floor(W.MINUTES/60))+pad(W.MINUTES%60)+'00';
+  $('gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:TITLE,details:NOTE+' '+URL_,dates:ymd+'T140000/'+ymd+'T'+endT,ctz:NY,recur:'RRULE:FREQ=WEEKLY;BYDAY=TH'});
+  $('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent([
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Treat Engine//Webinars//EN',
+    'BEGIN:VTIMEZONE','TZID:'+NY,
+    'BEGIN:DAYLIGHT','DTSTART:20070311T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU','TZOFFSETFROM:-0500','TZOFFSETTO:-0400','TZNAME:EDT','END:DAYLIGHT',
+    'BEGIN:STANDARD','DTSTART:20071104T020000','RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU','TZOFFSETFROM:-0400','TZOFFSETTO:-0500','TZNAME:EST','END:STANDARD',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT','UID:weekly-webinar@treatengine.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),
+    'DTSTART;TZID='+NY+':'+ymd+'T140000','DTEND;TZID='+NY+':'+ymd+'T'+endT,'RRULE:FREQ=WEEKLY;BYDAY=TH',
+    'SUMMARY:'+TITLE,'DESCRIPTION:'+NOTE.replace(/,/g,'\\,'),'URL:'+URL_,'END:VEVENT','END:VCALENDAR'
+  ].join('\r\n'));
+
+  /* ── Sign up ── */
+  var form=$('form'), go=$('go'), fail=$('fail'), busy=false;
+  var RULES={
+    name:function(v){return v?'':'Add your name.';},
+    email:function(v){return !v?'Add your email.':/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'':'Check your email address.';},
+    company:function(v){return v?'':'Add your company.';}
+  };
+  function check(k){
+    var f=form.elements[k], msg=RULES[k](f.value.trim());
+    $('e-'+k).textContent=msg; f.setAttribute('aria-invalid',String(!!msg)); f.closest('.v2-field').classList.toggle('error',!!msg);
+    return !msg;
+  }
+  Object.keys(RULES).forEach(function(k){form.elements[k].addEventListener('input',function(){if(this.getAttribute('aria-invalid')==='true')check(k);});});
+  form.addEventListener('submit',function(e){
+    e.preventDefault(); if(busy)return;
+    var bad=Object.keys(RULES).filter(function(k){return !check(k);});
+    if(bad.length){form.elements[bad[0]].focus();return;}
+    var data={attribution:{}}, q=new URLSearchParams(location.search);
+    ['name','email','company','question','website2'].forEach(function(k){data[k]=form.elements[k].value.trim();});
+    ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid'].forEach(function(k){if(q.get(k))data.attribution[k]=q.get(k);});
+    busy=true; go.disabled=true; go.textContent='Saving your seat…'; fail.hidden=true;
+    fetch('/api/webinar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||!j.ok)throw {say:j.error};});})
+      .then(function(){
+        $('okTitle').textContent='You’re in, '+data.name.split(/\s+/)[0]+'.';
+        $('okText').textContent='First up: '+next.title+', '+fmt(start,{weekday:'long',month:'long',day:'numeric',timeZone:NY})+' at 2 PM Eastern'+local(start)+'.';
+        $('signup').hidden=true; $('ok').hidden=false; $('okTitle').focus({preventScroll:true});
+        $('save').scrollIntoView({block:'nearest'});
+        try{fbq('track','CompleteRegistration',{content_name:'Weekly webinar'});}catch(err){}
+        try{clarity('event','webinar_registered');}catch(err){}
+      })
+      .catch(function(err){
+        fail.textContent=(err&&err.say)||'That didn’t go through. Check your connection and try again.'; fail.hidden=false;
+        busy=false; go.disabled=false; go.textContent='Save My Seat →';
+      });
+  });
+})();
+</script>
+<script src="/v2.js" defer></script>
+<script src="/mobile-nav.js" defer></script>
+</body>
+</html>

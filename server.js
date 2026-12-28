@@ -33,6 +33,7 @@ const pages = {
   '/sales/pricing':            'Water Sales.html',
   '/sales/resources':          'Water Sales.html',
   '/sales/why':                'Water Sales.html',
+  '/webinars':            'Webinars.html',
   '/roi-calculator':      'roi-calculator.html',
   '/privacypolicy':       'privacy-policy.html',
   '/termsofservice':      'terms-of-service.html',
