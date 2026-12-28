@@ -1,14 +1,14 @@
-/* Social proof on Home and the TreatLeads pages: one real ClearDeals dealer at a time, bottom-left.
+/* Social proof on Home and the TreatLeads pages: one real dealer at a time, bottom-left.
    /sales has its own copy (SignupToast in src/water-sales.jsx); same feed, timing and .sp-toast styles.
-   Every line names ClearDeals, because the feed is ClearDeals dealers and not TreatLeads customers.
+   Lines stay general (Treat Engine, no product name): one plan covers ClearDeals and TreatLeads.
    Never show totals or dates. */
 (function () {
   var FEED = 'https://ykplghimbbnakdojrpfm.supabase.co/functions/v1/signup-feed';
   var FIRST = 3000, SHOW = 6500, GAP = 9000, MAX = 6;
   var OFF_KEY = 'te-signup-toast-off';       // shared with /sales: closing it once hides it everywhere
   var COUNT_KEY = 'te-signup-toast-count';   // MAX is per visit, not per page
-  var JOINED = ['Recently joined ClearDeals', 'Just signed up for ClearDeals', 'Started closing with ClearDeals'];
-  var UPGRADED = ['Just upgraded their ClearDeals plan', 'Recently upgraded their ClearDeals plan', 'Upgraded to a paid ClearDeals plan'];
+  var JOINED = ['Recently joined Treat Engine', 'Just signed up for Treat Engine', 'Just got started with Treat Engine'];
+  var UPGRADED = ['Just upgraded their plan', 'Recently upgraded their plan', 'Upgraded to a paid plan'];
 
   function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
@@ -28,7 +28,7 @@
   var dot = el('i', 'sp-dot'), line = el('span'), close = el('button', 'sp-close');
   var hover = false, timer, dealers = [], i = 0;
 
-  box.setAttribute('aria-label', 'Dealers using ClearDeals');
+  box.setAttribute('aria-label', 'Dealers using Treat Engine');
   dot.setAttribute('aria-hidden', 'true');
   close.type = 'button';
   close.setAttribute('aria-label', 'Hide signup notifications');
