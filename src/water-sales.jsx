@@ -2843,7 +2843,7 @@ const SP_GAP = 9000;       // quiet time between toasts
 const SP_MAX = 6;          // per visit, so it never nags
 const SP_DISMISS_KEY = 'te-signup-toast-off';
 
-const SP_JOINED = ['Recently joined ClearDeals', 'Just signed up for ClearDeals', 'Started closing with ClearDeals'];
+const SP_JOINED = ['Recently joined Treat Engine', 'Just signed up for Treat Engine', 'Just got started with Treat Engine'];
 const SP_UPGRADED = ['Just upgraded their plan', 'Recently upgraded their plan', 'Upgraded to a paid plan'];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -2910,7 +2910,7 @@ function SignupToast() {
   };
 
   return (
-    <aside className={'sp-toast' + (open ? ' is-open' : '')} aria-label="Dealers using ClearDeals" aria-hidden={!open}
+    <aside className={'sp-toast' + (open ? ' is-open' : '')} aria-label="Dealers using Treat Engine" aria-hidden={!open}
       onMouseEnter={() => { hover.current = true; }} onMouseLeave={() => { hover.current = false; }}>
       <DealerLogo src={item.logo} name={item.name}/>
       <div className="sp-body">
