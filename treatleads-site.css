@@ -49,7 +49,6 @@ h2 .tl-tbd{font-size:18px;}
 /* ── How it works: Create / Launch / Optimize ── */
 
 /* ── Treat AI band ── */
-.tl-ai-points .cd-point{background:#fff;border:1px solid var(--cream-dark);border-radius:16px;padding:24px;}
 
 /* ── Numbered steps on product pages ── */
 .tl-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;}
@@ -169,3 +168,27 @@ body.tl .mobile-sticky-cta .scta-primary{background:#7c3aed !important;}
 
 /* Small phones: the menu button reads "Try Free" so it stays clear of the logo. */
 @media (max-width:480px){.cd-cta .tl-cta-full{display:none;}}
+
+/* ── Overview hero: what Treat AI makes, as tabs in the window's top bar ── */
+.tl-hero-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:60px;padding:0 16px;background:#f3f1ec;border-bottom:1px solid rgba(28,24,20,.08);border-radius:16px 16px 0 0;}
+.tl-hero-dots{display:flex;gap:7px;}
+.tl-hero-dots i{width:10px;height:10px;border-radius:50%;background:#ff5f57;}
+.tl-hero-dots i:nth-child(2){background:#febc2e;} .tl-hero-dots i:nth-child(3){background:#28c840;}
+.tl-hero-tabs{display:flex;gap:4px;}
+.tl-hero-tabs button{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:128px;height:44px;padding:0 16px;border:0;border-radius:10px;background:none;font:600 15px/1 'DM Sans',sans-serif;color:var(--ink-mid);cursor:pointer;transition:background .15s,color .15s;}
+.tl-hero-tabs button:hover{background:rgba(28,24,20,.05);color:var(--ink);}
+.tl-hero-tabs button.on{background:#fff;color:var(--blue-dark);box-shadow:0 1px 3px rgba(28,24,20,.14);}
+.tl-hero-tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
+.tl-hero-fill{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(124,58,237,.14);}
+.tl-hero-fill i{display:block;height:100%;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .26s linear;}
+.tl-hero-panel{overflow:hidden;border-radius:0 0 15px 15px;}
+.tl-hero-panel video{display:block;width:100%;height:auto;aspect-ratio:16/10;}
+@media (max-width:900px){
+  .tl-hero-bar{display:block;height:auto;padding:5px;border-radius:10px 10px 0 0;}
+  .tl-hero-dots,.tl-hero-tabs svg{display:none;}
+  .tl-hero-tabs button{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px;border-radius:7px;}
+  .tl-hero-panel{border-radius:0 0 9px 9px;}
+}
+/* Lift the clip so it starts playing without a scroll on a shorter laptop */
+.cd-hero.stacked:has(.tl-hero-bar){padding-top:158px;gap:36px;}
+@media (max-width:900px){ .cd-hero.stacked:has(.tl-hero-bar){padding-top:124px;gap:28px;} }

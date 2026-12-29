@@ -402,6 +402,7 @@ function MorePages({current}) {
 }
 
 const FAQS = [
+  {q: 'Can’t I just use ChatGPT?', a: 'You can, and it’ll make you an ad. Then you still need the right angle, your local water facts, a page to send people to, a way to book them and someone to set it up in Facebook. Treat AI does all of that, starting from ads that have worked for water dealers.'},
   {q: 'Do I need to know how to run Facebook ads?', a: 'No. Tell Treat AI what you want to promote, in plain English, and it builds the ads, the copy and the page they go to. You can change anything by typing it.'},
   {q: 'Whose ad account do the ads run in?', a: 'Yours. You connect your own Facebook ad account and Page, so the ads, the results and the history stay with your business.'},
   {q: 'Where do the ads come from?', a: 'Every ad starts from what has worked for water treatment dealers, then Treat AI builds it around your systems, your offers and your town’s water. It only uses what’s in your catalog and discounts, so it never makes promises you can’t keep.'},
@@ -508,13 +509,61 @@ function Footer() {
 }
 
 /* ═══════════════ Overview (/ads-v4) ═══════════════ */
-const HERO_MEDIA = {
-  clip: 'treatleads/tl-hero',
-  title: 'Three finished ads, one tap from launch',
-  who: 'Marcus · Owner',
-  label: 'Three finished Facebook ads from Treat AI. The dealer picks one, chooses who sees it, the daily budget and the landing page, and gets to the Launch button',
-  beats: ['Opens on the set of 3 finished ads', 'Marcus picks one: it becomes a full Facebook post', 'Launch ad → who sees it → daily budget → landing page', 'Rests on the Launch button'],
-};
+/* One real-app clip per thing Treat AI makes. Tabs sit in the window's top bar. They move on by themselves when a clip
+ * ends, until the visitor picks one; then that clip loops. */
+const HERO_TABS = [
+  {id: 'images', icon: 'Image', name: 'Images', clip: 'tl-hero', label: 'Three finished Facebook ads from Treat AI. The dealer picks one, chooses who sees it, the daily budget and the landing page, and gets to the Launch button'},
+  {id: 'carousels', icon: 'GalleryHorizontal', name: 'Carousels', clip: 'tl-carousel', label: 'A finished five-card water treatment carousel from Treat AI, swiped card by card'},
+  {id: 'videos', icon: 'Smartphone', name: 'Videos', clip: 'tl-selfie', label: 'Finished selfie video ads with captions, edited by Treat AI from a dealer’s phone recording'},
+  {id: 'funnels', icon: 'LayoutTemplate', name: 'Funnels', clip: 'tl-funnels', label: 'A page Treat AI wrote from the town’s water reports, a homeowner filling in their ZIP code, name and number, then the page where they pick a time'},
+];
+
+function HeroTabs() {
+  const reduced = usePrefersReducedMotion();
+  const [k, setK] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const tabs = React.useRef([]);
+  const fill = React.useRef(null);
+  const t = HERO_TABS[k];
+  const running = auto && !reduced;
+  const pick = (n, focus) => { setAuto(false); setK(n); if (focus) tabs.current[n].focus(); };
+  const onKey = (e) => {
+    const last = HERO_TABS.length - 1;
+    const n = e.key === 'ArrowRight' ? (k + 1) % (last + 1) : e.key === 'ArrowLeft' ? (k + last) % (last + 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
+    if (n === null) return;
+    e.preventDefault(); pick(n, true);
+  };
+  return (
+    <div className="cd-clip tl-frame">
+      <div className="tl-hero-bar">
+        <span className="tl-hero-dots" aria-hidden="true"><i/><i/><i/></span>
+        <div className="tl-hero-tabs" role="tablist" aria-label="What Treat AI makes" onKeyDown={onKey}>
+          {HERO_TABS.map((x, n) => (
+            <button key={x.id} type="button" role="tab" id={`hero-tab-${x.id}`} aria-selected={n === k} aria-controls="hero-panel" tabIndex={n === k ? 0 : -1}
+              ref={el => { tabs.current[n] = el; }} className={n === k ? 'on' : ''} onClick={() => pick(n)}>
+              <Ic n={x.icon} size={16}/>{x.name}
+              {n === k && running && <span className="tl-hero-fill" aria-hidden="true"><i ref={fill}/></span>}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div id="hero-panel" role="tabpanel" aria-labelledby={`hero-tab-${t.id}`} className="tl-hero-panel">
+        <HeroClip key={t.clip} t={t} reduced={reduced} loop={!running} fill={fill} onEnd={() => setK(n => (n + 1) % HERO_TABS.length)}/>
+      </div>
+    </div>
+  );
+}
+
+function HeroClip({t, reduced, loop, fill, onEnd}) {
+  const ref = useClip(reduced);
+  return (
+    <video ref={ref} className="v2-clip" poster={`/uploads/treatleads/${t.clip}-poster.jpg`} width="1920" height="1200" autoPlay={!reduced} muted loop={loop} playsInline
+      preload={reduced ? 'none' : 'auto'} aria-label={t.label} onEnded={onEnd}
+      onTimeUpdate={e => { const v = e.currentTarget; if (fill.current && v.duration) fill.current.style.transform = `scaleX(${v.currentTime / v.duration})`; }}>
+      <source src={`/uploads/treatleads/${t.clip}.mp4`} type="video/mp4"/>
+    </video>
+  );
+}
 
 function Proof() {
   const logos = [
@@ -684,28 +733,34 @@ function Story({head = ['How it works', 'From setup', 'to booked water tests.', 
   );
 }
 
-const AI_POINTS = [
-  ['Trophy', 'Starts from proven winners', 'Every ad starts from layouts and angles that have booked water tests for dealers. Not a blank page.'],
-  ['PackageCheck', 'Your systems, your offers', 'It names the system you actually sell and only uses offers from your Discounts. No made-up claims.'],
-  ['Droplets', 'Your town’s water', 'Hardness and PFAS findings for your area, pulled into the ad so homeowners see their own water.'],
-  ['Brain', 'Remembers how you like it', 'Say "from now on, always mention free installation" once. Treat AI remembers it on every ad after.'],
+/* Answers "why not just use ChatGPT?" (Samir, 2026-12-29). Every right-hand line is something the app does today:
+ * the copywriter reads lines from real dealer ads, and learns from the best ads in the dealer's own account.
+ * It does NOT rank ads across dealers by results yet, so never say so here. */
+const GENERAL_ROWS = [
+  ['Starts from general knowledge', 'Starts from real water dealer ads'],
+  ['Only knows what you type in', 'Already knows your systems and your offers'],
+  ['You look up the local water facts', 'Pulls hardness and PFAS data for your area'],
+  ['Gives you an ad', 'Makes the ad, the page and the booking'],
+  ['You work out which ads are working', 'Learns from the best ads in your own account'],
 ];
 
 function TreatAiBand() {
   return (
-    <section className="v2-sec sand">
+    <section className="v2-sec sand" id="why-treat-ai">
       <div className="v2-in">
-        <V2Head center eyebrow="Treat AI" l1="It already knows" l2="water treatment."
-          sub="Generic AI tools don’t know a softener from a sediment filter. Treat AI was built on water treatment ads, and it reads your catalog before it writes a word."/>
-        <div className="cd-points tl-ai-points">
-          {AI_POINTS.map(([icon, title, text]) => (
-            <div className="cd-point reveal" key={title}>
-              <span className="cd-point-ic"><Ic n={icon} size={20}/></span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
-          ))}
+        <V2Head center eyebrow="Why Treat AI" l1="Start with ads that already work" l2="for water dealers."
+          sub="ChatGPT can write you an ad from general knowledge. Treat AI starts with real water dealer ads, your catalog and your town’s water."/>
+        <div className="v2-cmp">
+          <div className="v2-cmp-col">
+            <h3>General AI tools</h3>
+            {GENERAL_ROWS.map(([o]) => <div className="v2-cmp-row" key={o}><i aria-hidden="true">–</i>{o}</div>)}
+          </div>
+          <div className="v2-cmp-col new">
+            <h3>Treat AI</h3>
+            {GENERAL_ROWS.map(([, n]) => <div className="v2-cmp-row" key={n}><i aria-hidden="true">✓</i>{n}</div>)}
+          </div>
         </div>
+        <div className="v2-center-cta"><StartButton cta="why_treat_ai"/></div>
       </div>
     </section>
   );
@@ -750,13 +805,13 @@ function Home() {
   return (
     <>
       <PageHero icon="Sparkles" eyebrow="TreatLeads · AI ads for water treatment dealers" cta="hero"
-        h1="Boost water filtration leads, bookings and installs" em="with Treat AI"
-        sub="Tell Treat AI what you want to sell. It makes the ads, builds the page they go to, and puts water tests on your calendar. Every lead lands in ClearDeals, ready to close."
-        media={<Media m={HERO_MEDIA}/>} stacked/>
+        h1="Create, launch and manage Facebook ads that book water tests" em="with Treat AI"
+        sub="Treat AI is built on real ads from water treatment dealers. It makes the ads, builds the page they go to, and puts water tests on your calendar. Every lead lands in ClearDeals, ready to close."
+        media={<HeroTabs/>} stacked/>
       <Proof/>
       <Results/>
-      <Story/>
       <TreatAiBand/>
+      <Story/>
       <CloseBand/>
       <PricingTeaser/>
       <FAQ/>
@@ -908,6 +963,7 @@ const WHY_ROWS = [
   ['Closing the lead', 'A spreadsheet or another CRM', 'Up to you', 'ClearDeals proposal, signature and payment'],
 ];
 const WHY_FAQS = [
+  {q: 'Can’t I just use ChatGPT?', a: 'You can, and it’ll make you an ad. Then you still need the right angle, your local water facts, a page to send people to, a way to book them and someone to set it up in Facebook. Treat AI does all of that, starting from ads that have worked for water dealers.'},
   {q: 'Isn’t this what my agency does?', a: 'Most of it, yes. The difference is you see every ad before it runs, you change it by typing, and you don’t pay a retainer for someone to do it for you.'},
   {q: 'What if I don’t have time to run ads?', a: 'It takes minutes, not hours: tell Treat AI what to promote and approve what it makes. Your ClearDeals account manager can walk you through your first campaign.'},
   {q: 'Can I keep my agency and try this?', a: 'Yes. Connect your ad account and build a few ads alongside what’s already running.'},
