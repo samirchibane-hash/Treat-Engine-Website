@@ -36,7 +36,6 @@ const pages = {
   '/webinars':            'Webinars.html',
   '/blog':                'blog.html',
   '/pricing':             'Water Sales.html',
-  '/roi-calculator':      'roi-calculator.html',
   '/privacypolicy':       'privacy-policy.html',
   '/termsofservice':      'terms-of-service.html',
   '/websites':            'Water Websites.html',

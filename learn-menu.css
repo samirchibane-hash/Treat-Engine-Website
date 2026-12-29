@@ -19,6 +19,7 @@
 /* Bridges the gap so the pointer can travel from the button to the panel */
 .te-learn-panel::before{content:'';position:absolute;left:0;right:0;top:-13px;height:13px;}
 .te-li-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;}
+.te-li-grid > a:last-child:nth-child(odd){grid-column:1/-1;}
 
 :is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li{display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:11px 10px;border:0;border-radius:11px;background:none;text-decoration:none;letter-spacing:0;transition:background .15s;}
 :is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li::after{content:none;}

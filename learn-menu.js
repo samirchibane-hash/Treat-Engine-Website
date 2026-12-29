@@ -11,7 +11,6 @@
     video: '<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',
     help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     updates: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
-    calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
     dev: '<path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/>',
     cal: '<path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/>'
   };
@@ -20,11 +19,10 @@
     { href: '/resources#videos', icon: 'video', title: 'Video Tutorials', sub: 'Short walkthroughs of setup and selling' },
     { href: '/resources#help', icon: 'help', title: 'Help Articles', sub: 'Step-by-step answers for every screen' },
     { href: '/resources#updates', icon: 'updates', title: 'Product Updates', sub: 'What’s new in TreatLeads and ClearDeals' },
-    { href: '/roi-calculator', icon: 'calc', title: 'ROI Calculator', sub: 'See what your ad budget could bring in' },
     { href: '/resources#developers', icon: 'dev', title: 'Dev & API Docs', sub: 'For whoever runs your tech' }
   ];
   var path = location.pathname.replace(/\/+$/, '');
-  var here = /^\/(webinars|blog|resources|roi-calculator)(\/|$)/.test(path);
+  var here = /^\/(webinars|blog|resources)(\/|$)/.test(path);
   var n = 0;
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
