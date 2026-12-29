@@ -19,7 +19,7 @@
     { href: '/resources#videos', icon: 'video', title: 'Video Tutorials', sub: 'Short walkthroughs of setup and selling' },
     { href: '/resources#help', icon: 'help', title: 'Help Articles', sub: 'Step-by-step answers for every screen' },
     { href: '/resources#updates', icon: 'updates', title: 'Product Updates', sub: 'What’s new in TreatLeads and ClearDeals' },
-    { href: '/resources#developers', icon: 'dev', title: 'Dev & API Docs', sub: 'For whoever runs your tech' }
+    { href: '/resources#developers', icon: 'dev', title: 'MCP & API Docs', sub: 'Connect ChatGPT, Claude or your own tools' }
   ];
   var path = location.pathname.replace(/\/+$/, '');
   var here = /^\/(webinars|blog|resources)(\/|$)/.test(path);

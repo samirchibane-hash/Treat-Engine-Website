@@ -489,6 +489,7 @@ function Footer() {
             <a href="/sales">ClearDeals</a>
             <a href="/webinars">Webinars</a>
             <a href="/resources">Tutorials &amp; help</a>
+            <a href="/resources#developers">MCP &amp; API Docs</a>
             <a href="/blog">Blog</a>
             <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
             <a href="tel:+16173156471">+1 (617) 315-6471</a>

@@ -475,7 +475,9 @@ function Footer({te}) {
               <a href="/sales/why">Why ClearDeals</a>
               <a href="/ads/why">Why TreatLeads</a>
               <a href="/resources#videos">Video Tutorials</a>
+              <a href="/resources#help">Help Articles</a>
               <a href="/resources#updates">Product Updates</a>
+              <a href="/resources#developers">MCP &amp; API Docs</a>
             </div>
             <div className="footer-col">
               <h4>Treat Engine</h4>
@@ -499,6 +501,7 @@ function Footer({te}) {
             <a href="/resources#videos">Video Tutorials</a>
             <a href="/resources#help">Help Articles</a>
             <a href="/resources#updates">Product Updates</a>
+            <a href="/resources#developers">MCP &amp; API Docs</a>
             <a {...trialProps('footer')}>{CTA.start}</a>
           </div>
           <div className="footer-col">
@@ -570,7 +573,7 @@ const RESOURCE_TABS = [
   {id: 'videos',     icon: 'PlayCircle', title: 'Video Tutorials'},
   {id: 'help',       icon: 'LifeBuoy',   title: 'Help Articles'},
   {id: 'updates',    icon: 'Rocket',     title: 'Product Updates'},
-  {id: 'developers', icon: 'Code2',      title: 'Dev & API Docs'},
+  {id: 'developers', icon: 'Code2',      title: 'MCP & API Docs'},
 ];
 /* Platform rows sit under the four product pages in the Product menu (Integrations answers
  * "does it work with my CRM?", so it stays one click from every page). */
@@ -2476,7 +2479,7 @@ function WhyPage() {
 }
 
 /* ═══════════════ /resources (both products; /sales/resources redirects here) ═══════════════
- * One page, four tabs (Video Tutorials · Help Articles · Product Updates · Dev & API Docs), driven
+ * One page, four tabs (Video Tutorials · Help Articles · Product Updates · MCP & API Docs), driven
  * by the URL hash so the Learn menu can deep-link (#videos, #developers, #help,
  * #help/<article-id>, #updates, #updates/<entry-id>).
  * Videos and articles come from uploads/resources/resources.json, a snapshot of the app's own
@@ -2568,7 +2571,7 @@ function ResVideos({res, retry}) {
 function ResDevelopers() {
   const cards = [
     {icon: 'BookOpen', title: 'API & webhooks reference', text: 'Create leads, look up deals and get a signed webhook the moment a deal closes. Open to anyone, no login needed, so you can send the link to whoever runs your automations.', href: `${APP_ORIGIN}/developers`, cta: 'Read the docs', ext: true},
-    {icon: 'Sparkles', title: 'ChatGPT, Claude + Grok', text: 'Connect the AI assistant your team already uses. Ask about your pipeline in plain English, or have it set up products, prices and packages.', href: '/sales/ai', cta: 'See how it works'},
+    {icon: 'Sparkles', title: 'MCP: ChatGPT, Claude + Grok', text: 'Connect the AI assistant your team already uses to ClearDeals over MCP. Ask about your pipeline in plain English, or have it set up products, prices and packages.', href: '/sales/ai', cta: 'See how it works'},
     {icon: 'Plug', title: 'Integrations', text: 'CRMs, payments, financing and calendars. Running something we don’t list? We’ll connect it for you.', href: '/sales/integrations', cta: 'See all integrations'},
   ];
   return (
