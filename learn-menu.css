@@ -29,15 +29,27 @@
 .te-li:hover .te-li-ic{color:#1d4ed8;border-color:rgba(59,130,246,.35);}
 .te-li b{display:block;font:600 14.5px/1.3 'DM Sans',sans-serif;color:#1c1814;}
 .te-li small{display:block;margin-top:3px;font:400 13px/1.4 'DM Sans',sans-serif;color:#6b6058;}
-/* Webinar card, first and bigger */
-:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li-web{gap:16px;margin-bottom:8px;padding:14px;background:#faf7f2;border:1px solid #e5ddd0;}
-:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li-web:is(:hover,[aria-current]){background:#f0ebe0;}
-.te-li-day{flex:none;width:56px;height:62px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #e5ddd0;color:#1a2744;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
-.te-li-day i{width:100%;padding:4px 0;background:#1a2744;color:#fff;font:700 10.5px/1.2 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;}
-.te-li-day b{flex:1;display:flex;align-items:center;font-size:22px;font-weight:700;}
-.te-li-web > span > b{font:700 18px/1.25 'Playfair Display',serif;color:#1a2744;}
+/* Webinar card: dark, with a pulsing live light. Solid red badge while a session is on (.is-live). */
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li-web{gap:16px;margin-bottom:8px;padding:16px;border-radius:12px;background:#1a2744;background-image:radial-gradient(120% 160% at 100% 0,#34508f 0,rgba(52,80,143,0) 60%);transition:box-shadow .15s;}
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li-web:is(:hover,[aria-current]){background-color:#1a2744;box-shadow:0 10px 24px -10px rgba(26,39,68,.7);}
+.te-li-day{flex:none;align-self:center;width:56px;height:62px;border-radius:10px;overflow:hidden;background:#fff;color:#1a2744;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.te-li-day i{width:100%;padding:4px 0;background:#dc2626;color:#fff;font:700 10.5px/1.2 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;}
+.te-li .te-li-day b{flex:1;display:flex;align-items:center;font-size:23px;font-weight:700;color:#1a2744;}
+.te-web-copy{flex:1;min-width:0;}
+.te-live{display:inline-flex;align-items:center;gap:8px;margin-bottom:7px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(239,68,68,.2);color:#fff;}
+.te-live em{font:700 10.5px/1.3 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;}
+.te-live i{position:relative;width:8px;height:8px;border-radius:50%;background:#ff4d4d;}
+.te-live i::after{content:'';position:absolute;inset:0;border-radius:50%;background:#ff4d4d;animation:te-live 1.6s ease-out infinite;}
+@keyframes te-live{0%{transform:scale(1);opacity:.75;}75%,100%{transform:scale(3);opacity:0;}}
+/* Only runs while the menu is open */
+.te-learn:not(.open) .te-live i::after{animation:none;}
+.is-live .te-live{background:#dc2626;}
+.is-live .te-live i,.is-live .te-live i::after{background:#fff;}
+.te-li .te-web-copy > b{font:700 20px/1.2 'Playfair Display',serif;color:#fff;}
+.te-li .te-web-copy small{color:rgba(255,255,255,.72);}
+.te-li .te-web-copy small.te-li-next{color:#fff;font-weight:600;margin-top:5px;}
+.te-web-go{flex:none;align-self:center;padding:11px 15px;border-radius:8px;background:#fff;color:#1a2744;font:600 13.5px/1 'DM Sans',sans-serif;white-space:nowrap;}
 .te-li-day b,.te-li-day i{font-variant-numeric:tabular-nums;}
-.te-li small.te-li-next{color:#1d4ed8;font-weight:600;}
 
 /* Phone menus: the same rows in one column */
 .te-learn-list{padding:6px 14px 10px;}
@@ -52,8 +64,9 @@
   .cd-global .te-learn-panel{top:46px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 58px);overflow-y:auto;transform:translateY(-6px);}
   .cd-global .te-learn.open .te-learn-panel{transform:none;}
 }
-@media (max-width:640px){ .te-learn-panel .te-li-grid{grid-template-columns:1fr;} }
+@media (max-width:640px){ .te-learn-panel .te-li-grid{grid-template-columns:1fr;} .te-web-go{display:none;} }
+.te-learn-list .te-web-go{display:none;}
 @media (max-width:400px){ .cd-global-links{gap:0 !important;} .cd-global .cd-global-links a{padding:6px 7px;} .cd-global .te-learn-btn{padding:6px 5px 6px 7px;gap:3px;} }
-@media (prefers-reduced-motion:reduce){ .te-learn-panel,.te-learn-btn svg{transition:none !important;} }
+@media (prefers-reduced-motion:reduce){ .te-learn-panel,.te-learn-btn svg{transition:none !important;} .te-live i::after{animation:none;} }
 /* /pricing and /resources phone menu: scrolls when it is taller than the screen */
 @media (max-width:900px){ .te-nav-panel{max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;} }

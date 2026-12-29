@@ -35,8 +35,10 @@
     return '<a class="te-li" href="' + m.href + '"><span class="te-li-ic">' + svg(m.icon, 18) + '</span><span><b>' + esc(m.title) + '</b><small>' + esc(m.sub) + '</small></span></a>';
   }
   function html() {
-    return '<a class="te-li te-li-web" href="/webinars"><span class="te-li-day" data-day>' + svg('cal', 20) + '</span><span><b>The Water Profit Hour</b>' +
-      '<small>Free live webinar, Thursdays at 2 PM Eastern</small><small class="te-li-next" data-next>See what’s coming up</small></span></a>' +
+    return '<a class="te-li te-li-web" href="/webinars"><span class="te-li-day" data-day>' + svg('cal', 20) + '</span>' +
+      '<span class="te-web-copy"><span class="te-live"><i aria-hidden="true"></i><em data-live>Live every Thursday</em></span><b>The Water Profit Hour</b>' +
+      '<small class="te-li-next" data-next>Free sales and marketing webinar</small><small data-when>2 PM Eastern · Free</small></span>' +
+      '<span class="te-web-go" data-go>Save my seat</span></a>' +
       '<div class="te-li-grid">' + ITEMS.map(row).join('') + '</div>';
   }
   function markCurrent(root) {
@@ -60,7 +62,14 @@
       var s = W && W.next(); if (!s) return;
       var d = W.startOf(s.date), f = function (o) { o.timeZone = 'America/New_York'; return new Intl.DateTimeFormat('en-US', o).format(d); };
       root.querySelector('[data-day]').innerHTML = '<i>' + f({ month: 'short' }) + '</i><b>' + f({ day: 'numeric' }) + '</b>';
-      root.querySelector('[data-next]').textContent = (new Date() >= d ? 'Live now: ' : 'Next: ') + s.title;
+      var live = new Date() >= d && new Date() < W.endOf(s.date);
+      root.querySelector('[data-next]').textContent = (live ? 'On now: ' : 'Next: ') + s.title;
+      root.querySelector('[data-when]').textContent = f({ weekday: 'long', month: 'short', day: 'numeric' }) + ', 2 PM Eastern · Free';
+      if (live) {
+        root.querySelector('.te-li-web').classList.add('is-live');
+        root.querySelector('[data-live]').textContent = 'Live now';
+        root.querySelector('[data-go]').textContent = 'Sign up';
+      }
     });
   }
 
