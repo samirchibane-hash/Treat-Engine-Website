@@ -346,13 +346,12 @@ body .v2-hero{padding-top:184px;}
 .ai-fine{text-align:center;margin-top:22px;font-size:13.5px;color:var(--ink-muted);}
 @media (max-width:900px){ .cd-points-3{grid-template-columns:1fr;gap:14px;} .ai-trust{margin:22px 16px 0;} }
 
-/* ═══ Resources menu + /sales/resources ═══ */
-.cd-mega.narrow{width:360px;left:-120px;padding:16px 12px 10px;}
-.cd-mega.narrow .cd-mega-item{padding:10px;}
+/* ═══ /resources ═══ */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 .res-hero{padding-bottom:48px;}
 .res-hero h1 em{display:inline-block;}
 .v2-sec.res-sec{padding-top:8px;}
+.res-vfilter{justify-content:center;margin:0 0 24px;}
 .res-tabs{display:flex;gap:6px;padding:6px;border-radius:14px;background:var(--cream);border:1px solid var(--cream-dark);width:max-content;max-width:100%;margin:0 auto 36px;overflow-x:auto;scroll-margin-top:120px;}
 .res-tabs button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:none;font:600 15px/1 'DM Sans',sans-serif;color:var(--ink-mid);cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;}
 .res-tabs button:hover{color:var(--ink);background:var(--cream-mid);}
@@ -497,7 +496,7 @@ body .v2-hero{padding-top:184px;}
 .why-table tr.why-group-end td{padding:0;height:10px;background:var(--cream);border-top:1px solid var(--cream-dark);}
 .why-table tr.why-group + tr th,.why-table tr.why-group + tr td{border-top:0;}
 
-/* ── /sales/resources#updates: Product Updates timeline ─────────────────────
+/* ── /resources#updates: Product Updates timeline ─────────────────────
    Left date rail on a vertical line, copy + media card on the right (Gumloop-style changelog),
    area filter on top (Evernote "What's new"). Stacks to date-above-card on phones. */
 .upd{max-width:1080px;margin:0 auto;}

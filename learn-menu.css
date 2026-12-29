@@ -1,0 +1,58 @@
+/* The "Learn" menu (learn-menu.js). Self-contained: works in the v2 bar, the navy strip and phone drawers. */
+.te-learn{position:relative;display:inline-flex;}
+.te-learn-btn{display:inline-flex;align-items:center;gap:5px;margin:0;border:0;background:none;cursor:pointer;font:500 13.5px/1.6 'DM Sans',sans-serif;color:#6b6058;color:var(--ink-muted,#6b6058);padding:7px 12px 7px 14px;border-radius:6px;transition:color .2s,background .2s;}
+.te-learn-btn:hover,.te-learn.open .te-learn-btn{color:#1c1814;background:#f0ebe0;}
+.te-learn-btn.on{color:#1d4ed8;color:var(--blue-dark,#1d4ed8);font-weight:600;background:#eff6ff;background:var(--blue-light,#eff6ff);}
+.te-learn-btn svg{transition:transform .18s cubic-bezier(.16,1,.3,1);}
+.te-learn.open .te-learn-btn svg{transform:rotate(180deg);}
+.te-learn-btn:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}
+/* In the navy strip on /sales and /ads */
+.cd-global .te-learn-btn{font-size:12.5px;line-height:1;color:rgba(255,255,255,.62);padding:7px 9px 7px 11px;border-radius:999px;}
+.cd-global .te-learn-btn:hover,.cd-global .te-learn.open .te-learn-btn{color:#fff;background:rgba(255,255,255,.14);}
+.cd-global .te-learn-btn:focus-visible{outline-color:#fff;}
+.cd-header:has(.te-learn.open){transform:none;}
+.cd-header:has(.te-learn.open) .cd-global{position:relative;z-index:2;opacity:1;pointer-events:auto;}
+
+.te-learn-panel{position:absolute;z-index:120;top:calc(100% + 12px);left:50%;width:600px;box-sizing:border-box;padding:12px;background:#fff;border:1px solid #e5ddd0;border-radius:16px;box-shadow:0 24px 60px -12px rgba(28,24,20,.22),0 2px 6px rgba(28,24,20,.06);text-align:left;
+  visibility:hidden;opacity:0;pointer-events:none;transform:translate(calc(-50% + var(--dx,0px)),-6px);transition:opacity .15s ease-out,transform .18s cubic-bezier(.16,1,.3,1),visibility 0s .15s;}
+.te-learn.open .te-learn-panel{visibility:visible;opacity:1;pointer-events:auto;transform:translate(calc(-50% + var(--dx,0px)),0);transition:opacity .15s ease-out,transform .18s cubic-bezier(.16,1,.3,1),visibility 0s;}
+/* Bridges the gap so the pointer can travel from the button to the panel */
+.te-learn-panel::before{content:'';position:absolute;left:0;right:0;top:-13px;height:13px;}
+.te-li-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;}
+
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li{display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:11px 10px;border:0;border-radius:11px;background:none;text-decoration:none;letter-spacing:0;transition:background .15s;}
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li::after{content:none;}
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li:is(:hover,[aria-current]){background:#faf7f2;}
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px;}
+.te-li-ic{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid #e5ddd0;background:#fff;color:#1a2744;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s;}
+.te-li:hover .te-li-ic{color:#1d4ed8;border-color:rgba(59,130,246,.35);}
+.te-li b{display:block;font:600 14.5px/1.3 'DM Sans',sans-serif;color:#1c1814;}
+.te-li small{display:block;margin-top:3px;font:400 13px/1.4 'DM Sans',sans-serif;color:#6b6058;}
+/* Webinar card, first and bigger */
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li-web{gap:16px;margin-bottom:8px;padding:14px;background:#faf7f2;border:1px solid #e5ddd0;}
+:is(.te-learn-panel,.te-learn-list) a.te-li.te-li.te-li-web:is(:hover,[aria-current]){background:#f0ebe0;}
+.te-li-day{flex:none;width:56px;height:62px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #e5ddd0;color:#1a2744;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.te-li-day i{width:100%;padding:4px 0;background:#1a2744;color:#fff;font:700 10.5px/1.2 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;}
+.te-li-day b{flex:1;display:flex;align-items:center;font-size:22px;font-weight:700;}
+.te-li-web > span > b{font:700 18px/1.25 'Playfair Display',serif;color:#1a2744;}
+.te-li-day b,.te-li-day i{font-variant-numeric:tabular-nums;}
+.te-li small.te-li-next{color:#1d4ed8;font-weight:600;}
+
+/* Phone menus: the same rows in one column */
+.te-learn-list{padding:6px 14px 10px;}
+.te-learn-label{font:700 11px/1 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b6058;padding:16px 8px 10px;}
+.te-learn-list .te-li-grid{grid-template-columns:1fr;}
+.cd-mobile .te-learn-list,.te-nav-panel .te-learn-list{padding:0;}
+
+/* Strip on tablets and phones: the panel spans the header instead of hanging off the button */
+@media (max-width:900px){
+  .cd-global .te-learn,.cd-header:has(.te-learn.open) .cd-global{position:static;}
+  .cd-global .te-learn-btn{font-size:12px;padding:6px 7px 6px 9px;}
+  .cd-global .te-learn-panel{top:46px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 58px);overflow-y:auto;transform:translateY(-6px);}
+  .cd-global .te-learn.open .te-learn-panel{transform:none;}
+}
+@media (max-width:640px){ .te-learn-panel .te-li-grid{grid-template-columns:1fr;} }
+@media (max-width:400px){ .cd-global-links{gap:0 !important;} .cd-global .cd-global-links a{padding:6px 7px;} .cd-global .te-learn-btn{padding:6px 5px 6px 7px;gap:3px;} }
+@media (prefers-reduced-motion:reduce){ .te-learn-panel,.te-learn-btn svg{transition:none !important;} }
+/* /pricing and /resources phone menu: scrolls when it is taller than the screen */
+@media (max-width:900px){ .te-nav-panel{max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;} }

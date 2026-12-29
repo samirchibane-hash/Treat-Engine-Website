@@ -216,6 +216,11 @@ const MegaItem = ({m, on, onClick}) => (
   </a>
 );
 
+/* The shared Learn menu (learn-menu.js) fills this in; React only places it. `list` = flat, for phone panels. */
+const LearnMenu = ({list}) => list
+  ? <div data-te-learn="list" ref={el => el && window.TELearn && window.TELearn.mount(el)}/>
+  : <span data-te-learn="" ref={el => el && window.TELearn && window.TELearn.mount(el)}/>;
+
 function TLNav() {
   const {useRef} = React;
   const [scrolled, setScrolled] = useState(false);
@@ -260,7 +265,7 @@ function TLNav() {
             <a href={href()} className="on" aria-current="page">TreatLeads</a>
             <a href="/sales">ClearDeals</a>
             <a href={PRICING_HREF}>Pricing</a>
-            <a href="/blog">Blog</a>
+            <LearnMenu/>
           </div>
           <span className="cd-global-end" aria-hidden="true"/>
         </div>
@@ -313,6 +318,7 @@ function TLNav() {
         <div className="cd-mobile-sub">{GROW_MENU.map(m => <MegaItem key={m.slug} m={m} on={m.slug === PAGE} onClick={() => setMobile(false)}/>)}</div>
         <a href={href()} className="cd-mobile-row" onClick={() => setMobile(false)}>Overview</a>
         {NAV_LINKS.map(l => <a key={l.label} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
+        <LearnMenu list/>
         <div className="cd-mobile-foot">
           <StartButton cta="nav_mobile"/>
           <a href={`${APP_ORIGIN}/auth`} className="v2-btn ghost">{CTA.login}</a>
@@ -481,6 +487,8 @@ function Footer() {
           <div className="footer-col">
             <h4>Treat Engine</h4>
             <a href="/sales">ClearDeals</a>
+            <a href="/webinars">Webinars</a>
+            <a href="/resources">Tutorials &amp; help</a>
             <a href="/blog">Blog</a>
             <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
             <a href="tel:+16173156471">+1 (617) 315-6471</a>

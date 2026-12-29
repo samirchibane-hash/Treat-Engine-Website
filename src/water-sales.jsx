@@ -474,12 +474,13 @@ function Footer({te}) {
               <h4>Learn</h4>
               <a href="/sales/why">Why ClearDeals</a>
               <a href="/ads/why">Why TreatLeads</a>
-              <a href="/sales/resources#videos">Video Tutorials</a>
-              <a href="/sales/resources#updates">Product Updates</a>
+              <a href="/resources#videos">Video Tutorials</a>
+              <a href="/resources#updates">Product Updates</a>
             </div>
             <div className="footer-col">
               <h4>Treat Engine</h4>
               <a href="/home">Home</a>
+              <a href="/webinars">Webinars</a>
               <a href="/blog">Blog</a>
               <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
               <a href="tel:+16173156471">+1 (617) 315-6471</a>
@@ -495,14 +496,15 @@ function Footer({te}) {
             <a href="/sales/integrations">Integrations</a>
             <a href="/sales/ai">ChatGPT, Claude + Grok</a>
             <a href="/pricing">Pricing</a>
-            <a href="/sales/resources#videos">Video Tutorials</a>
-            <a href="/sales/resources#help">Help Articles</a>
-            <a href="/sales/resources#updates">Product Updates</a>
+            <a href="/resources#videos">Video Tutorials</a>
+            <a href="/resources#help">Help Articles</a>
+            <a href="/resources#updates">Product Updates</a>
             <a {...trialProps('footer')}>{CTA.start}</a>
           </div>
           <div className="footer-col">
             <h4>Treat Engine</h4>
             <a href="/ads">TreatLeads</a>
+            <a href="/webinars">Webinars</a>
             <a href="/blog">Blog</a>
             <a href="mailto:Info@TreatLeads.com">Info@TreatLeads.com</a>
             <a href="tel:+16173156471">+1 (617) 315-6471</a>
@@ -563,14 +565,13 @@ const PRODUCT_MENU = [
   {href: '/sales/inbox',     icon: 'MessagesSquare', title: 'Unified Inbox',     sub: 'AI follow-up that writes itself', ai: 'Treat AI'},
   {href: '/sales/reporting', icon: 'BarChart3',      title: 'Reporting',         sub: 'Pipelines, leaderboards and close rates'},
 ];
-/* Resources ▾: one page (/sales/resources) with four tabs; the menu deep-links to each tab. */
+/* The four tabs of /resources. The Learn menu (learn-menu.js) deep-links to each one. */
 const RESOURCE_TABS = [
-  {id: 'videos',     icon: 'PlayCircle', title: 'Video Tutorials',  sub: 'Short walkthroughs of setup and selling'},
-  {id: 'developers', icon: 'Code2',      title: 'Dev & API Docs',   sub: 'API keys, webhooks and AI assistant connections'},
-  {id: 'help',       icon: 'LifeBuoy',   title: 'Help Articles',    sub: 'Step-by-step answers for every screen'},
-  {id: 'updates',    icon: 'Rocket',     title: 'Product Updates',  sub: 'Everything we’ve shipped, newest first'},
+  {id: 'videos',     icon: 'PlayCircle', title: 'Video Tutorials'},
+  {id: 'help',       icon: 'LifeBuoy',   title: 'Help Articles'},
+  {id: 'updates',    icon: 'Rocket',     title: 'Product Updates'},
+  {id: 'developers', icon: 'Code2',      title: 'Dev & API Docs'},
 ];
-const RESOURCES_MENU = RESOURCE_TABS.map(t => ({...t, href: '/sales/resources#' + t.id}));
 /* Platform rows sit under the four product pages in the Product menu (Integrations answers
  * "does it work with my CRM?", so it stays one click from every page). */
 const PLATFORM_MENU = [
@@ -596,10 +597,15 @@ const MegaItem = ({m, on, onClick}) => (
   </a>
 );
 
+/* The shared Learn menu (learn-menu.js) fills this in; React only places it. `list` = flat, for phone panels. */
+const LearnMenu = ({list}) => list
+  ? <div data-te-learn="list" ref={el => el && window.TELearn && window.TELearn.mount(el)}/>
+  : <span data-te-learn="" ref={el => el && window.TELearn && window.TELearn.mount(el)}/>;
+
 function CDNav() {
   const {useRef} = React;
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(null);           // desktop menu: 'product' | 'resources' | null
+  const [open, setOpen] = useState(null);           // desktop menu: 'product' | null
   const [mobile, setMobile] = useState(false);      // phone ClearDeals panel
   const closeTimer = useRef(null);
   const hoverAt = useRef(0);
@@ -642,7 +648,6 @@ function CDNav() {
   // The pointer's hover already opened it; a click a moment later must not close it again.
   const toggle = (k) => setOpen(o => (o === k && Date.now() - hoverAt.current < 500) ? k : (o === k ? null : k));
   const productActive = [...PRODUCT_MENU, ...PLATFORM_MENU].some(m => m.href === path);
-  const resourcesActive = path === '/sales/resources';
 
   const menu = (k, label, active, wide, children) => (
     <li key={k} className="cd-has-menu" onMouseEnter={() => hoverOpen(k)} onMouseLeave={hoverClose}>
@@ -668,7 +673,7 @@ function CDNav() {
             <a href="/ads">TreatLeads</a>
             <a href="/sales" className="on" aria-current="page">ClearDeals</a>
             <a href="/pricing">Pricing</a>
-            <a href="/blog">Blog</a>
+            <LearnMenu/>
           </div>
           <span className="cd-global-end" aria-hidden="true"/>
         </div>
@@ -700,10 +705,6 @@ function CDNav() {
               </a>
             </>)}
             {NAV_LINKS.map(plainLink)}
-            {menu('resources', 'Resources', resourcesActive, false, <>
-              <div className="cd-mega-eyebrow">Learn ClearDeals</div>
-              {RESOURCES_MENU.map(m => <MegaItem key={m.id} m={m} onClick={() => setOpen(null)}/>)}
-            </>)}
             {NAV_END.map(plainLink)}
           </ul>
           <div className="cd-bar-actions">
@@ -723,10 +724,7 @@ function CDNav() {
         </div>
         <a href="/sales" className="cd-mobile-row" onClick={() => setMobile(false)}>Overview</a>
         {[...NAV_LINKS, ...NAV_END].map(l => <a key={l.href} href={l.href} className="cd-mobile-row" onClick={() => setMobile(false)}>{l.label}</a>)}
-        <div className="cd-mobile-label">Resources</div>
-        <div className="cd-mobile-sub">
-          {RESOURCES_MENU.map(m => <MegaItem key={m.id} m={m} onClick={() => setMobile(false)}/>)}
-        </div>
+        <LearnMenu list/>
         <div className="cd-mobile-foot">
           <TrialButton cta="nav_mobile" label={CTA.try} className="v2-btn primary"/>
           <a href={`${APP_ORIGIN}/auth`} className="v2-btn ghost">{CTA.login}</a>
@@ -2198,12 +2196,12 @@ const PRICING_FAQS = [
   {q: 'Is there a contract?', a: 'No. Monthly plans are month to month and you can cancel any time. Annual plans renew yearly. Your ad account, pages and leads stay yours either way.'},
 ];
 
-/* Treat Engine menu for /pricing: the same white bar as /home (v2.css .v2-nav), rebuilt here
- * because this page is rendered by the ClearDeals bundle. Keep its links equal to Home.html's
+/* Treat Engine menu for /pricing and /resources: the same white bar as /home (v2.css .v2-nav), rebuilt here
+ * because these pages are rendered by the ClearDeals bundle. Keep its links equal to Home.html's
  * nav and mobile-nav.js. */
 const TE_LINKS = [
   {href: '/home', label: 'Home'}, {href: '/ads', label: 'TreatLeads'}, {href: '/sales', label: 'ClearDeals'},
-  {href: '/pricing', label: 'Pricing'}, {href: '/blog', label: 'Blog'},
+  {href: '/pricing', label: 'Pricing'},
 ];
 function TENav() {
   const [scrolled, setScrolled] = useState(false);
@@ -2219,12 +2217,13 @@ function TENav() {
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
   }, [open]);
-  const link = l => <a key={l.href} href={l.href} className={l.href === '/pricing' ? 'on' : ''} aria-current={l.href === '/pricing' ? 'page' : undefined}>{l.label}</a>;
+  const path = location.pathname.replace(/\/+$/, '');
+  const link = l => <a key={l.href} href={l.href} className={l.href === path ? 'on' : ''} aria-current={l.href === path ? 'page' : undefined}>{l.label}</a>;
   return (
     <header className={`te-nav${scrolled ? ' scrolled' : ''}${open ? ' open' : ''}`}>
       <nav className="te-nav-in" aria-label="Treat Engine">
         <a href="/home" className="te-nav-logo" aria-label="Treat Engine home"><img src="/uploads/Treat Engine Logo .png" alt="Treat Engine"/></a>
-        <div className="te-nav-links">{TE_LINKS.map(link)}</div>
+        <div className="te-nav-links">{TE_LINKS.map(link)}<LearnMenu/></div>
         <div className="te-nav-actions">
           <a href={`${APP_ORIGIN}/auth`} className="te-nav-login">{CTA.login}</a>
           <TrialButton cta="te_nav" label="Start free trial" className="te-nav-cta"/>
@@ -2235,6 +2234,7 @@ function TENav() {
       </nav>
       <div id="te-nav-panel" className="te-nav-panel" hidden={!open}>
         {TE_LINKS.map(link)}
+        <LearnMenu list/>
         <TrialButton cta="te_nav_mobile" label="Start free trial" className="v2-btn primary"/>
         <a href={`${APP_ORIGIN}/auth`} className="v2-btn ghost">{CTA.login}</a>
       </div>
@@ -2242,8 +2242,8 @@ function TENav() {
   );
 }
 
-/* Closing card for /pricing: both products, one button. */
-function PricingFinal() {
+/* Closing card for /pricing and /resources: both products, one button. */
+function PricingFinal({cta = 'pricing_final'}) {
   return (
     <section className="v2-final" id="start">
       <div className="v2-final-card">
@@ -2267,7 +2267,7 @@ function PricingFinal() {
             <img src="/uploads/team/dealer-team.webp" width="1200" height="730" loading="lazy" decoding="async"
               alt="A water treatment company’s sales manager, owner and sales rep standing in front of water softeners"/>
           </div>
-          <TrialButton cta="pricing_final" label="Start free trial"/>
+          <TrialButton cta={cta} label="Start free trial"/>
           <span>{TRIAL_LINE} · then from $97/mo · Cancel anytime</span>
         </div>
       </div>
@@ -2475,9 +2475,9 @@ function WhyPage() {
   );
 }
 
-/* ═══════════════ /sales/resources ═══════════════
- * One page, four tabs (Video Tutorials · Dev & API Docs · Help Articles · Product Updates), driven
- * by the URL hash so the Resources menu can deep-link (#videos, #developers, #help,
+/* ═══════════════ /resources (both products; /sales/resources redirects here) ═══════════════
+ * One page, four tabs (Video Tutorials · Help Articles · Product Updates · Dev & API Docs), driven
+ * by the URL hash so the Learn menu can deep-link (#videos, #developers, #help,
  * #help/<article-id>, #updates, #updates/<entry-id>).
  * Videos and articles come from uploads/resources/resources.json, a snapshot of the app's own
  * trainingVideos.ts + helpArticles.ts (scripts/sync-resources.mjs), fetched only when needed. */
@@ -2515,33 +2515,53 @@ function ResLoadError({onRetry, what}) {
   );
 }
 
+/* Each video belongs to one product (`product` in the app's trainingVideos.ts; ClearDeals when unset).
+ * The product filter appears by itself once both have a video. */
+const VIDEO_PRODUCTS = [{id: 'treatleads', label: 'TreatLeads'}, {id: 'cleardeals', label: 'ClearDeals'}];
+const productOf = (v) => v.product || 'cleardeals';
+
 function ResVideos({res, retry}) {
-  const [i, setI] = useState(0);
+  const [pick, setPick] = useState(null);
+  const [product, setProduct] = useState('all');
   if (res.status === 'error') return <ResLoadError onRetry={retry} what="videos"/>;
   if (res.status !== 'ready') return <div className="res-vid"><div className="res-player res-skel"/><div className="res-vlist">{[0, 1, 2].map(k => <div key={k} className="res-vrow res-skel" style={{height: 76}}/>)}</div></div>;
-  const vids = res.data.videos;
+  const all = res.data.videos;
+  const products = VIDEO_PRODUCTS.filter(p => all.some(v => productOf(v) === p.id));
+  const vids = all.filter(v => product === 'all' || productOf(v) === product);
+  const i = Math.max(0, vids.findIndex(v => v.loomId === pick));
   const v = vids[i];
   return (
-    <div className="res-vid">
-      <div>
-        <div className="res-player">
-          <iframe key={v.loomId} src={loomSrc(v.loomId)} title={v.title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy"/>
-        </div>
-        <h3 className="res-vtitle">{v.title}</h3>
-        <p className="res-vdesc">{v.description}</p>
-      </div>
-      <ol className="res-vlist" aria-label="All videos">
-        {vids.map((x, k) => (
-          <li key={x.loomId}>
-            <button type="button" className={`res-vrow${k === i ? ' on' : ''}`} aria-current={k === i ? 'true' : undefined} onClick={() => setI(k)}>
-              <span className="res-vnum">{k === i ? <Ic n="Play" size={14}/> : k + 1}</span>
-              <span><b>{x.title}</b><small>{mmss(x.durationSec)} · {x.description}</small></span>
+    <>
+      {products.length > 1 && (
+        <div className="upd-filter res-vfilter" role="group" aria-label="Filter videos">
+          {[{id: 'all', label: 'All videos'}, ...products].map(p => (
+            <button key={p.id} type="button" className={product === p.id ? 'on' : ''} aria-pressed={product === p.id} onClick={() => setProduct(p.id)}>
+              {p.label}<small>{p.id === 'all' ? all.length : all.filter(x => productOf(x) === p.id).length}</small>
             </button>
-          </li>
-        ))}
-        <li className="res-vmore">Rather see it live? <a href="/sales/demo">Get a 30-minute walkthrough</a> with your own catalog.</li>
-      </ol>
-    </div>
+          ))}
+        </div>
+      )}
+      <div className="res-vid">
+        <div>
+          <div className="res-player">
+            <iframe key={v.loomId} src={loomSrc(v.loomId)} title={v.title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy"/>
+          </div>
+          <h3 className="res-vtitle">{v.title}</h3>
+          <p className="res-vdesc">{v.description}</p>
+        </div>
+        <ol className="res-vlist" aria-label="All videos">
+          {vids.map((x, k) => (
+            <li key={x.loomId}>
+              <button type="button" className={`res-vrow${k === i ? ' on' : ''}`} aria-current={k === i ? 'true' : undefined} onClick={() => setPick(x.loomId)}>
+                <span className="res-vnum">{k === i ? <Ic n="Play" size={14}/> : k + 1}</span>
+                <span><b>{x.title}</b><small>{mmss(x.durationSec)} · {x.description}</small></span>
+              </button>
+            </li>
+          ))}
+          <li className="res-vmore">Want to ask questions live? <a href="/webinars">Join The Water Profit Hour</a>, Thursdays at 2 PM Eastern.</li>
+        </ol>
+      </div>
+    </>
   );
 }
 
@@ -2644,6 +2664,7 @@ function ResHelp({res, retry, articleId, openArticle}) {
  * Clips only mount near the viewport and only play while on screen. */
 const UPD_JSON = '/uploads/resources/updates.json';
 const UPD_TAGS = [
+  {id: 'treatleads', label: 'TreatLeads'},
   {id: 'proposals', label: 'Proposals'},
   {id: 'follow-up', label: 'Follow-up'},
   {id: 'payments',  label: 'Payments'},
@@ -2749,7 +2770,7 @@ function ResUpdates({focusId}) {
             </button>
           ))}
         </div>
-        <p className="upd-sub">New in ClearDeals, newest first. Every update is live for every dealer unless it says Beta.</p>
+        <p className="upd-sub">New in TreatLeads and ClearDeals, newest first. Every update is live for every dealer unless it says Beta.</p>
       </div>
       {months.map(({m, items}) => (
         <section key={m} className="upd-month" aria-label={m}>
@@ -2796,8 +2817,8 @@ function ResourcesPage() {
   return (
     <>
       <header className="ai-hero res-hero">
-        <span className="cd-eyebrow"><Ic n="GraduationCap" size={15}/>Resources</span>
-        <h1>Everything you need<br/><em>to get the most out of ClearDeals.</em></h1>
+        <span className="cd-eyebrow"><Ic n="GraduationCap" size={15}/>Learn</span>
+        <h1>Get more out of<br/><em>TreatLeads and ClearDeals.</em></h1>
         <p>Watch a walkthrough, look something up, see what we just shipped, or hand the API docs to your tech person. The same guides our dealers use every day.</p>
       </header>
       <section className="v2-sec white res-sec">
@@ -2819,18 +2840,20 @@ function ResourcesPage() {
           </div>
         </div>
       </section>
-      <V2Final/>
+      <PricingFinal cta="resources_final"/>
     </>
   );
 }
 
 const PAGE_TITLES = {
   'in-home': 'In-home proposals', remote: 'Remote proposals', inbox: 'Unified Inbox + Treat AI', reporting: 'Reporting',
-  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing: ClearDeals + TreatLeads', resources: 'Resources', why: 'Why ClearDeals',
+  integrations: 'Integrations', ai: 'ChatGPT, Claude + Grok', pricing: 'Pricing: ClearDeals + TreatLeads', resources: 'Tutorials, help and product updates', why: 'Why ClearDeals',
 };
-const PAGE = /^\/pricing\/?$/.test(location.pathname) ? 'pricing'
-  : (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
-if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ${PAGE === 'pricing' ? 'Treat Engine' : 'ClearDeals'}`;
+// /pricing and /resources are Treat Engine pages (both products); the rest live under /sales.
+const TE_PAGE = (location.pathname.match(/^\/(pricing|resources)\/?$/) || [])[1] || null;
+const PAGE = TE_PAGE
+  || (location.pathname.match(/^\/sales\/([a-z-]+)\/?$/) || [])[1] || null;
+if (PAGE && PAGE_TITLES[PAGE]) document.title = `${PAGE_TITLES[PAGE]} — ${TE_PAGE ? 'Treat Engine' : 'ClearDeals'}`;
 
 // ── Social proof: dealers on ClearDeals ──────────────────────────────────────
 // Bottom-left on desktop, just above the sticky CTA on phones. Real dealerships from
@@ -2952,9 +2975,9 @@ function App() {
     );
   return (
     <>
-      {PAGE === 'pricing' ? <TENav/> : <CDNav/>}
+      {TE_PAGE ? <TENav/> : <CDNav/>}
       {body}
-      <Footer te={PAGE === 'pricing'}/>
+      <Footer te={!!TE_PAGE}/>
       {!PAGE && <SignupToast/>}
     </>
   );

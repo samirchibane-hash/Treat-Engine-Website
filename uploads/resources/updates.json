@@ -7,7 +7,7 @@
       "id": "self-serve-billing",
       "date": "2026-12-25",
       "title": "Manage your plan on your own",
-      "summary": "Every ClearDeals subscriber can now upgrade, downgrade or cancel directly from Settings → Billing. No call needed.",
+      "summary": "You can now upgrade, downgrade or cancel from Settings → Billing. No call needed.",
       "tags": [
         "setup"
       ],
@@ -16,32 +16,41 @@
     {
       "id": "create-and-launch",
       "date": "2026-12-24",
-      "title": "Make and launch Facebook ads from ClearDeals",
-      "summary": "Treat AI designs your ad from scratch — a photo, a headline, copy that names your system — in your brand's colors. Pick what you like, connect your Facebook Page, and launch it. No agency needed.",
+      "title": "Make and launch Facebook ads with TreatLeads",
+      "summary": "Treat AI designs your ad from scratch: the photo, the headline and copy that names your system, in your brand’s colors. Pick what you like, connect your Facebook Page and launch it.",
       "points": [
-        "Every ad is an AI original: designed by Claude, not filled into a template.",
+        "Every ad is designed new for you, not filled into a template.",
         "Walk through audience, budget and landing page in a guided chat before it goes live.",
         "Download any ad as a file to use or share on your own."
       ],
       "tags": [
+        "treatleads",
         "ai"
       ],
-      "appSha": "30fdeac3"
+      "appSha": "30fdeac3",
+      "link": {
+        "href": "/ads",
+        "label": "See TreatLeads"
+      }
     },
     {
       "id": "treatleads-funnels",
       "date": "2026-12-21",
       "title": "AI-built landing pages with your own domain",
-      "summary": "Pick from five page designs — Water Test, Before & After, Offer, Reviews, and Repair. Treat AI writes the copy and builds it in your brand. Buy a .com or connect your own and publish.",
+      "summary": "Pick a topic: PFAS, skin and hair, appliances, well water or general. Treat AI looks up the water in your area, writes the page and builds it in your brand. Buy a .com or connect your own and publish.",
       "points": [
         "Pages book directly into your water test calendar.",
-        "Tell Treat AI what to change — photos, copy, zip codes to accept, colors — and it updates on the spot."
+        "Tell Treat AI what to change (photos, copy, zip codes to accept, colors) and it updates on the spot."
       ],
       "tags": [
-        "ai",
-        "follow-up"
+        "treatleads",
+        "ai"
       ],
-      "appSha": "125b48af"
+      "appSha": "125b48af",
+      "link": {
+        "href": "/ads/funnels",
+        "label": "See funnels"
+      }
     },
     {
       "id": "selfie-ads",
@@ -49,15 +58,20 @@
       "title": "Record a selfie, Treat AI makes it an ad",
       "summary": "Talk about your best system for 30 seconds. Treat AI adds captions, cuts it tight, and films b-roll shots behind your words. What comes out is a finished video ad, ready to run on Facebook.",
       "tags": [
+        "treatleads",
         "ai"
       ],
-      "appSha": "2f6c5921"
+      "appSha": "2f6c5921",
+      "link": {
+        "href": "/ads/selfie-ads",
+        "label": "See selfie ads"
+      }
     },
     {
       "id": "adjustable-discounts",
       "date": "2026-12-15",
       "title": "Let reps lower a price, only so far",
-      "summary": "Set a floor on any discount and reps can slide it down to that line without calling you first. The red line shows them exactly how low they can go — and stops them there.",
+      "summary": "Set a floor on any discount and reps can slide it down to that line without calling you first. The red line shows them exactly how low they can go, and stops them there.",
       "tags": [
         "proposals",
         "setup"

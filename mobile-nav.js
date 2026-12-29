@@ -9,7 +9,6 @@
     { href: '/ads',      label: 'TreatLeads',    match: /water leads\.html$|^\/ads\b/i },
     { href: '/sales',    label: 'ClearDeals',     match: /water sales\.html$|^\/sales\b/i },
     { href: '/pricing',  label: 'Pricing',        match: /^\/pricing\b/i },
-    { href: '/blog',     label: 'Blog',           match: /^\/blog(\.html)?\b|^\/blog\//i },
   ];
 
   function activeIndex(){
@@ -40,6 +39,7 @@
         </div>
         <nav class="mobile-drawer-nav">
           ${NAV_LINKS.map((l,i) => `<a href="${l.href}"${i===active?' class="active"':''}>${l.label}</a>`).join('')}
+          ${window.TELearn ? '<div data-te-learn="list"></div>' : '<a href="/resources">Learn</a>'}
         </nav>
         <div class="mobile-drawer-foot">
           <a class="drawer-cta" href="/booking">Book a free strategy call →</a>
@@ -51,6 +51,7 @@
       </aside>
     `;
     document.body.appendChild(drawer);
+    if (window.TELearn) TELearn.mount(drawer.querySelector('[data-te-learn]'));
 
     drawer.addEventListener('click', e => {
       if (e.target.closest('[data-close]')) close();

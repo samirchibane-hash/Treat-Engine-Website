@@ -21,7 +21,7 @@ const mimeTypes = {
 const pages = {
   '/':                    'index.html',
   '/home':                'Home.html',
-  '/ads':                 'Water Leads Ads.html',
+  '/ads':                 'TreatLeads.html',
   '/booking':             'Water Leads Booking.html',
   '/sales':               'Water Sales.html',
   '/sales/in-home':            'Water Sales.html',
@@ -31,9 +31,11 @@ const pages = {
   '/sales/integrations':       'Water Sales.html',
   '/sales/ai':                 'Water Sales.html',
   '/sales/pricing':            'Water Sales.html',
-  '/sales/resources':          'Water Sales.html',
+  '/resources':                'Water Sales.html',
   '/sales/why':                'Water Sales.html',
   '/webinars':            'Webinars.html',
+  '/blog':                'blog.html',
+  '/pricing':             'Water Sales.html',
   '/roi-calculator':      'roi-calculator.html',
   '/privacypolicy':       'privacy-policy.html',
   '/termsofservice':      'terms-of-service.html',
@@ -59,8 +61,11 @@ const server = http.createServer((req, res) => {
   // ?session_id=, and without this every such URL 404s locally.
   const bare = req.url.split(/[?#]/)[0];
   const url  = bare === '/' ? '/' : bare.replace(/\/$/, '');
-  const filePath = pages[url]
-    ? path.join(__dirname, pages[url])
+  const page = pages[url]
+    || (/^\/ads\/(images|carousels|selfie-ads|funnels|launch|optimize|why)$/.test(url) && 'TreatLeads.html')
+    || (/^\/blog\/[a-z0-9-]+$/.test(url) && url.slice(1) + '.html');
+  const filePath = page
+    ? path.join(__dirname, page)
     : path.join(__dirname, decodeURIComponent(url));
 
   fs.readFile(filePath, (err, data) => {

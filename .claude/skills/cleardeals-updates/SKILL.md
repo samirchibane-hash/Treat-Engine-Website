@@ -1,6 +1,6 @@
 ---
 name: cleardeals-updates
-description: Keep the ClearDeals Product Updates timeline (treatengine.com/sales/resources#updates) current. Reads what shipped on the app's main branch since the last run, picks the launches dealers would care about, writes plain-English entries with the best available animation or screenshot, validates, and ships behind Samir's OK.
+description: Keep the ClearDeals Product Updates timeline (treatengine.com/resources#updates) current. Reads what shipped on the app's main branch since the last run, picks the launches dealers would care about, writes plain-English entries with the best available animation or screenshot, validates, and ships behind Samir's OK.
 argument-hint: [optional: "since <sha|date>", a feature to add, or "audit"]
 ---
 
@@ -37,7 +37,7 @@ never by checking out.
   "entries": [{
     "id": "kebab-case", "date": "YYYY-MM-DD",   // date it went live on main
     "title": "≤ 70 chars", "summary": "≤ 320 chars, 1–3 sentences",
-    "points": ["optional, ≤ 4"], "tags": ["proposals|follow-up|payments|setup|ai"],
+    "points": ["optional, ≤ 4"], "tags": ["treatleads|proposals|follow-up|payments|setup|ai"],
     "beta": true,                               // only if the app labels it Beta
     "media": { … } | absent,
     "link": {"href": "/sales/inbox", "label": "Tour the inbox"},   // optional, our own pages only
@@ -85,7 +85,7 @@ Aim for quality over volume: 0–4 entries a week is normal. If nothing qualifie
   RLS, flag, MCP → "connect ChatGPT, Claude or Grok"). No internal names, IDs or dealer names.
 - Numbers only if they're real and stable (233 library listings, 7 days). No invented stats.
 - Title = the outcome, not the feature name ("Discounts that apply themselves").
-- Tags: pick 1–2 from the five. `proposals` covers the wizard and the homeowner link alike (Samir: features are for in-home and remote both, so never tag by channel). `setup` covers catalog, pricing and settings.
+- Tags: pick 1–2 from the six. `treatleads` goes on every TreatLeads feature (ads, funnels, launching): the page covers both products. `proposals` covers the wizard and the homeowner link alike (Samir: features are for in-home and remote both, so never tag by channel). `setup` covers catalog, pricing and settings.
 
 ## 4. Media: the real app, never a mock (most entries should have one)
 
@@ -121,7 +121,7 @@ node scripts/check-updates.mjs          # schema, tags, media files exist
 npm run build:sales                     # only if the JSX changed
 ```
 Look at it: serve the worktree (copy `server.js` to the scratchpad with another PORT and the
-worktree path for `__dirname`), open `/sales/resources#updates` at 1280 and 390 wide, scroll the
+worktree path for `__dirname`), open `/resources#updates` at 1280 and 390 wide, scroll the
 new entries into view so media mounts, and screenshot. Check: the "New" pill shows, the clip's crop
 shows the control (not empty app chrome), and text doesn't wrap badly on phones. Deep link
 `#updates/<id>` should scroll to and highlight the entry.

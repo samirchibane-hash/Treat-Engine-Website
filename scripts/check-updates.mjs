@@ -1,4 +1,4 @@
-// Validates uploads/resources/updates.json (the /sales/resources#updates timeline).
+// Validates uploads/resources/updates.json (the /resources#updates timeline).
 // Run before committing a new entry:  node scripts/check-updates.mjs
 // Maintained by the /cleardeals-updates skill (treatprezi/.claude/skills/cleardeals-updates).
 import { readFileSync, existsSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(readFileSync(join(root, 'uploads/resources/updates.json'), 'utf8'));
 
-const TAGS = new Set(['proposals', 'follow-up', 'payments', 'setup', 'ai']);
+const TAGS = new Set(['treatleads', 'proposals', 'follow-up', 'payments', 'setup', 'ai']);
 const errs = [];
 const err = (id, msg) => errs.push(`${id}: ${msg}`);
 const iso = /^\d{4}-\d{2}-\d{2}$/;
