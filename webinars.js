@@ -1,4 +1,4 @@
-/* The weekly webinar line-up. This is the only file to edit each week.
+/* The Water Profit Hour: the weekly webinar line-up. This is the only file to edit each week.
  * Used by Webinars.html (the page) and api/webinar.js (which session a sign-up is for).
  *
  * Every session is a Thursday at 2 PM New York time; daylight saving is handled below.
@@ -24,7 +24,7 @@
     { date: '2027-02-11', track: 'sales', title: 'Turn “let me think about it” into an install', guestSlot: 'Manufacturer',
       blurb: 'What to send after the visit, when to send it, and how to bring the deal back.' }
   ];
-  var MINUTES = 45;
+  var MINUTES = 60;
 
   // 2 PM in New York is 19:00 UTC in winter and 18:00 UTC in summer.
   function startOf(date) {

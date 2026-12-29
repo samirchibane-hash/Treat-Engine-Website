@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Weekly Webinar for Water Treatment Dealers | Treat Engine</title>
-<meta name="description" content="Every Thursday at 2 PM Eastern: marketing and sales training for water treatment dealers, live and free. Book more water tests and close more of them.">
+<title>The Water Profit Hour: Free Weekly Webinar for Water Treatment Dealers | Treat Engine</title>
+<meta name="description" content="The Water Profit Hour: sales and marketing training for water treatment dealers, live and free every Thursday at 2 PM Eastern. Book more water tests and close more of them.">
 <link rel="canonical" href="https://www.treatengine.com/webinars">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free weekly webinar for water treatment dealers">
-<meta property="og:description" content="Marketing and sales for water dealers, live every Thursday at 2 PM Eastern.">
+<meta property="og:title" content="The Water Profit Hour">
+<meta property="og:description" content="The free weekly sales and marketing show for water dealers. Live every Thursday at 2 PM Eastern.">
 <meta property="og:url" content="https://www.treatengine.com/webinars">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +24,9 @@
 .wb-hero-in>:first-child{padding-top:64px;}
 .wb-hero h1{font-size:clamp(40px,5vw,66px);font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:22px 0 20px;text-wrap:balance;}
 .wb-hero h1 em{display:block;font-style:italic;color:var(--navy);}
+/* The show name, above the headline */
+.wb-show{padding-left:18px;border-left:3px solid var(--navy);font-size:15px;line-height:1.5;color:var(--ink-muted);}
+.wb-show b{display:block;font-family:'Playfair Display',serif;font-size:27px;font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--navy);}
 .wb-sub{font-size:19px;line-height:1.6;color:var(--ink-muted);max-width:560px;}
 /* Date tile */
 .wb-day{flex-shrink:0;width:68px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--cream-dark);text-align:center;font-variant-numeric:tabular-nums;}
@@ -183,9 +186,9 @@ gtag('config', 'AW-16631843401');
   <section class="wb-hero">
     <div class="wb-hero-in">
       <div>
-        <span class="v2-badge">Free live webinar for water treatment dealers</span>
+        <p class="wb-show"><b>The Water Profit Hour</b>The free weekly sales and marketing show for water dealers</p>
         <h1>Book more water tests. <em>Close more of them.</em></h1>
-        <p class="wb-sub">Join us every Thursday at 2 PM Eastern. One week we work on your marketing, the next on your sales, with guests who sell water systems for a living.</p>
+        <p class="wb-sub">Join us live every Thursday at 2 PM Eastern. One week we work on your marketing, the next on your sales, with guests who sell water systems for a living.</p>
         <div class="wb-next" id="next">
           <div><h2>Every Thursday, 2 PM Eastern</h2><p>Live online. Bring your questions.</p></div>
         </div>
@@ -211,7 +214,7 @@ gtag('config', 'AW-16631843401');
           <p class="wb-form-sub" id="okText"></p>
           <div class="wb-cal">
             <a class="v2-btn primary" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a>
-            <a class="v2-btn ghost" id="ics" download="treat-engine-webinar.ics">Add to Apple or Outlook</a>
+            <a class="v2-btn ghost" id="ics" download="water-profit-hour.ics">Add to Apple or Outlook</a>
           </div>
           <p class="wb-fine">Your join link is on its way by email.</p>
         </div>
@@ -272,7 +275,7 @@ gtag('config', 'AW-16631843401');
       <details><summary>Is it really free?</summary><p>Yes, every week. You don’t need to be a Treat Engine customer.</p></details>
       <details><summary>Who should come?</summary><p>Owners, sales managers, reps and whoever runs your marketing. Bring the whole team. Each person can sign up to get their own link.</p></details>
       <details><summary>What if I miss a Thursday?</summary><p>Stay signed up and we’ll email you the recording.</p></details>
-      <details><summary>How long is it?</summary><p>Plan on <span id="mins">45</span> minutes, including time for your questions.</p></details>
+      <details><summary>How long is it?</summary><p>One hour. About 40 minutes of training, then 20 minutes of live questions and answers.</p></details>
     </div>
   </section>
 
@@ -285,7 +288,7 @@ gtag('config', 'AW-16631843401');
       <div class="v2-final-go">
         <div class="v2-final-team"><img src="/uploads/team/dealer-team.webp" width="1200" height="730" loading="lazy" decoding="async" alt=""></div>
         <a class="v2-btn primary" href="#save">Save My Seat →</a>
-        <span>Free · Every Thursday, 2 PM Eastern</span>
+        <span>The Water Profit Hour · Free every Thursday, 2 PM Eastern</span>
       </div>
     </div>
   </section>
@@ -333,7 +336,6 @@ gtag('config', 'AW-16631843401');
 
   var next=W.next(), start=W.startOf(next.date);
   $('next').innerHTML=day(next)+'<div><span class="wb-up">'+until(start)+'</span><h2>'+esc(next.title)+'</h2><p>Thursday, 2 PM Eastern'+esc(local(start))+'</p></div>';
-  $('mins').textContent=W.MINUTES;
 
   function who(s){
     var g=s.guest;
@@ -358,8 +360,8 @@ gtag('config', 'AW-16631843401');
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.st-loop').forEach(TELoops.watch);
 
   /* ── Calendar: repeats every Thursday, in New York time ── */
-  var TITLE='Treat Engine webinar for water treatment dealers', URL_='https://www.treatengine.com/webinars';
-  var NOTE='Marketing and sales for water treatment dealers, live every Thursday. Your join link is in your email.';
+  var TITLE='The Water Profit Hour with Treat Engine', URL_='https://www.treatengine.com/webinars';
+  var NOTE='The weekly sales and marketing show for water dealers, live every Thursday. Your join link is in your email.';
   var ymd=next.date.replace(/-/g,''), pad=function(n){return (n<10?'0':'')+n;};
   var endT=pad(14+Math.floor(W.MINUTES/60))+pad(W.MINUTES%60)+'00';
   $('gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:TITLE,details:NOTE+' '+URL_,dates:ymd+'T140000/'+ymd+'T'+endT,ctz:NY,recur:'RRULE:FREQ=WEEKLY;BYDAY=TH'});
