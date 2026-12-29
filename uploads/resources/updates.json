@@ -1,7 +1,79 @@
 {
-  "updated": "2026-12-09",
-  "appSha": "4cf210b",
+  "updated": "2026-12-28",
+  "appSha": "cb071b42",
+  "since": "2026-11-01",
   "entries": [
+    {
+      "id": "self-serve-billing",
+      "date": "2026-12-25",
+      "title": "Manage your plan on your own",
+      "summary": "Every ClearDeals subscriber can now upgrade, downgrade or cancel directly from Settings → Billing. No call needed.",
+      "tags": [
+        "setup"
+      ],
+      "appSha": "80e893f6"
+    },
+    {
+      "id": "create-and-launch",
+      "date": "2026-12-24",
+      "title": "Make and launch Facebook ads from ClearDeals",
+      "summary": "Treat AI designs your ad from scratch — a photo, a headline, copy that names your system — in your brand's colors. Pick what you like, connect your Facebook Page, and launch it. No agency needed.",
+      "points": [
+        "Every ad is an AI original: designed by Claude, not filled into a template.",
+        "Walk through audience, budget and landing page in a guided chat before it goes live.",
+        "Download any ad as a file to use or share on your own."
+      ],
+      "tags": [
+        "ai"
+      ],
+      "appSha": "30fdeac3"
+    },
+    {
+      "id": "treatleads-funnels",
+      "date": "2026-12-21",
+      "title": "AI-built landing pages with your own domain",
+      "summary": "Pick from five page designs — Water Test, Before & After, Offer, Reviews, and Repair. Treat AI writes the copy and builds it in your brand. Buy a .com or connect your own and publish.",
+      "points": [
+        "Pages book directly into your water test calendar.",
+        "Tell Treat AI what to change — photos, copy, zip codes to accept, colors — and it updates on the spot."
+      ],
+      "tags": [
+        "ai",
+        "follow-up"
+      ],
+      "appSha": "125b48af"
+    },
+    {
+      "id": "selfie-ads",
+      "date": "2026-12-20",
+      "title": "Record a selfie, Treat AI makes it an ad",
+      "summary": "Talk about your best system for 30 seconds. Treat AI adds captions, cuts it tight, and films b-roll shots behind your words. What comes out is a finished video ad, ready to run on Facebook.",
+      "tags": [
+        "ai"
+      ],
+      "appSha": "2f6c5921"
+    },
+    {
+      "id": "adjustable-discounts",
+      "date": "2026-12-15",
+      "title": "Let reps lower a price, only so far",
+      "summary": "Set a floor on any discount and reps can slide it down to that line without calling you first. The red line shows them exactly how low they can go — and stops them there.",
+      "tags": [
+        "proposals",
+        "setup"
+      ],
+      "appSha": "bf5ab9cf"
+    },
+    {
+      "id": "package-focus-view",
+      "date": "2026-12-10",
+      "title": "Packages one at a time, with photos",
+      "summary": "Step 4 now shows one package at a time with a slideshow of the equipment inside it. Flip through the photos, read the description, then add it. Homeowners see one clear choice, not a scrolling list.",
+      "tags": [
+        "proposals"
+      ],
+      "appSha": "a6525487"
+    },
     {
       "id": "clear-ai-follow-up",
       "date": "2026-12-08",
@@ -167,7 +239,7 @@
       "id": "unified-inbox",
       "date": "2026-11-04",
       "title": "Unified Inbox: texts, email and calls",
-      "summary": "Every text, email and recorded call with a homeowner in one thread, right on the deal. Texts come from your own number, and replies go to the rep who owns the deal.",
+      "summary": "Every text, email and recorded call with a homeowner in one thread, right on the deal. Texts come from your own number, replies go to the rep who owns the deal, and customer emails show exactly as they were received — with delivered and opened tracking.",
       "tags": [
         "follow-up"
       ],
@@ -180,7 +252,7 @@
         "href": "/sales/inbox",
         "label": "Tour the inbox"
       },
-      "appSha": "526f1f3"
+      "appSha": "455fe011"
     },
     {
       "id": "klarna-afterpay",
@@ -210,6 +282,5 @@
       },
       "appSha": "0eb0711"
     }
-  ],
-  "since": "2026-11-01"
+  ]
 }
