@@ -9,17 +9,6 @@
   ],
   "entries": [
     {
-      "id": "agreements-without-stripe",
-      "date": "2026-12-30",
-      "title": "Get agreements signed without Stripe",
-      "summary": "No Stripe account yet? You can still make the agreement and get it signed. If the deal has a maintenance plan, the rep picks how you'll collect it: check, cash or your own system.",
-      "tags": [
-        "proposals",
-        "payments"
-      ],
-      "appSha": "f5d37b74"
-    },
-    {
       "id": "ai-assistants-treatleads",
       "date": "2026-12-29",
       "title": "Make ads and landing pages from ChatGPT, Claude or Grok",
