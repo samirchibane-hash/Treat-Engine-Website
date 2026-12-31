@@ -2683,7 +2683,7 @@ const UPD_TAGS = [
   {id: 'proposals', label: 'Proposals'},
   {id: 'follow-up', label: 'Follow-up'},
   {id: 'payments',  label: 'Payments'},
-  {id: 'setup',     label: 'Setup & pricing'},
+  {id: 'setup',     label: 'Setup'},
   {id: 'ai',        label: 'AI'},
 ];
 const UPD_TAG_LABEL = Object.fromEntries(UPD_TAGS.map(t => [t.id, t.label]));

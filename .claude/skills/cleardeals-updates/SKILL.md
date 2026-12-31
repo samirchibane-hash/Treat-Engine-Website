@@ -1,10 +1,14 @@
 ---
 name: cleardeals-updates
-description: Keep the ClearDeals Product Updates timeline (treatengine.com/resources#updates) current. Reads what shipped on the app's main branch since the last run, picks the launches dealers would care about, writes plain-English entries with the best available animation or screenshot, validates, and ships behind Samir's OK.
+description: Keep the ClearDeals and TreatLeads Product Updates timeline (treatengine.com/resources#updates) and the What's new banners on the app's Launchpad current. Reads what shipped on the app's main branch since the last run, picks the launches dealers would care about, writes plain-English entries with the best available animation or screenshot, validates, and ships behind Samir's OK.
 argument-hint: [optional: "since <sha|date>", a feature to add, or "audit"]
 ---
 
-# ClearDeals Product Updates
+# ClearDeals + TreatLeads Product Updates
+
+**One file, two places.** `updates.json` feeds the public timeline *and* the What's new banners at the
+top of every dealer's Launchpad in the app. Both products count: cover TreatLeads launches (ads, selfie
+videos, funnels, launching, results) as carefully as ClearDeals ones.
 
 You keep a public changelog that sells. Prospects read it to see that ClearDeals moves fast and
 listens to dealers; current dealers read it to find features they're not using yet. Every entry
@@ -34,12 +38,14 @@ never by checking out.
 { "updated": "YYYY-MM-DD",      // date of this run; drives the "New" pill (21 days)
   "appSha": "4cf210b",           // last app origin/main commit reviewed = the cursor for next run
   "since": "2026-11-01",         // timeline start (Samir, 2026-12-09). Don't add older entries.
+  "launchpad": ["entry-id"],      // the app's What's new banners, in order (see step 5b)
   "entries": [{
     "id": "kebab-case", "date": "YYYY-MM-DD",   // date it went live on main
     "title": "≤ 70 chars", "summary": "≤ 320 chars, 1–3 sentences",
     "points": ["optional, ≤ 4"], "tags": ["treatleads|proposals|follow-up|payments|setup|ai"],
     "beta": true,                               // only if the app labels it Beta
     "media": { … } | absent,
+    "app": {"to": "tab:discounts", "label": "Open Discounts"},   // banner button in the app; required for banners
     "link": {"href": "/sales/inbox", "label": "Tour the inbox"},   // optional, our own pages only
     "appSha": "6cb625b"                         // the launch commit (for audits)
   }]}
@@ -68,6 +74,10 @@ Include a launch only if **all** are true:
   off by default, built for one dealer (OTG, Culligan Rochester, Simply Pure…), on a branch or
   preview only → skip.
 - The help article / blog / site doesn't contradict it.
+
+**Never our own billing or pricing** (Samir, 2026-12-31): nothing about ClearDeals or TreatLeads plans,
+prices, credits, trials, upgrading or cancelling, in any entry. The validator blocks it. Tools dealers use
+to price and collect from *their* customers (discounts, deposits, packages) are fine.
 
 Skip: fixes, copy tweaks, refactors, tests, `/admin`, billing internals, campaigns/ads/Figma/skills,
 analytics, migrations on their own, anything about Treat Engine staff. Several commits for one
@@ -114,6 +124,15 @@ no invented cards. If you can't show the real thing honestly, ship the entry tex
    adds nothing: the same rig, `page.screenshot` of the cropped region, webp < 200 KB.
 4. **None.** A text-only card beats a misleading picture.
 
+**Don't post a wave of text-only entries.** Recording the clip is part of adding the entry. If a scheduled run
+can't record (wrong workspace, signed out), list the missing clips in the report so they get made before publishing.
+
+**TreatLeads:** first look in `uploads/treatleads/tl-*.mp4` (real recordings, 1920×1200) and cut a 4:3 piece
+into `uploads/updates/<id>`. Don't use `how-*.mp4`; those are drawn animations.
+
+**Check the workspace first.** The recording login follows the workspace switcher. If info@treatleads.com isn't in
+the demo workspace (`dd0a7dcc…`, shown as PureFlow Water), stop and ask Samir to switch. Never record in a real dealer's.
+
 ## 5. Check it
 
 ```bash
@@ -125,6 +144,18 @@ worktree path for `__dirname`), open `/resources#updates` at 1280 and 390 wide, 
 new entries into view so media mounts, and screenshot. Check: the "New" pill shows, the clip's crop
 shows the control (not empty app chrome), and text doesn't wrap badly on phones. Deep link
 `#updates/<id>` should scroll to and highlight the entry.
+
+## 5b. Choose the Launchpad banners
+
+`launchpad` lists the entry ids shown as banners in the app, first one first. Keep it to about three:
+the launches most likely to win a dealer more leads or deals, with both products represented. A new
+launch usually goes first and pushes the last one off. Rules:
+- **Samir picks the banners.** Propose the list with a one-line reason each; don't swap one without his OK.
+- Each needs `app: {to, label}`: `tab:<dashboard tab>` or `/settings?tab=<section>`. Settings links are
+  hidden from managers, so prefer a tab.
+- Each needs a real-app clip, which plays in the banner. Three ids have their own drawn animation in the
+  app instead (`DRAWN_BANNERS` in the validator; art in treatprezi `whatsNewBanners.tsx`).
+- No app deploy needed: the Launchpad reads this file live once it's on `main`.
 
 ## 6. Ship
 
